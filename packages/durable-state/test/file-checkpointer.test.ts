@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { FileCheckpointer } from "../src/state/file-checkpointer.js";
 import { createSnapshot } from "../src/state/checkpoint.js";
-import { runCheckpointerConformance } from "./helpers/conformance.js";
+import { runCheckpointerConformance } from "../src/testing/index.js";
 import type { GraphConfig } from "../src/state/checkpoint.js";
 
 let dir: string;
