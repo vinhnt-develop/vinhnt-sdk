@@ -1377,6 +1377,9 @@ export async function runLoop(
         // session's runs without an O(runs) snapshot lookup (legacy runs fall
         // back to snapshot.state.sessionId).
         ...(sessionId !== undefined ? { sessionId } : {}),
+        // The schema already had maxSteps; omitting it made the effective
+        // limit invisible in the run log (debugging step-limit failures).
+        maxSteps: runMaxSteps,
       });
 
       await deps.pluginManager?.fireHook("onRunStarted", { runId, prompt });
