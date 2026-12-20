@@ -93,11 +93,20 @@ export function shouldCompactMessages(
     readonly contextLimit?: number | undefined;
   },
   options: {
-    readonly contextBudget?: { readonly compactionThreshold: number };
+    readonly contextBudget?: {
+      readonly compactionThreshold: number;
+      readonly maxContextTokens?: number;
+    };
     readonly compactionThreshold?: number;
   } = {},
 ): boolean {
-  const contextWindow = runModel.contextLimit ?? DEFAULT_CONTEXT_WINDOW;
+  // maxContextTokens is the documented compaction budget: prefer it over the
+  // provider window (which is often a conservative SDK default and made the
+  // setting ineffective).
+  const contextWindow =
+    options.contextBudget?.maxContextTokens ??
+    runModel.contextLimit ??
+    DEFAULT_CONTEXT_WINDOW;
   const ratio =
     options.contextBudget?.compactionThreshold ??
     options.compactionThreshold ??
