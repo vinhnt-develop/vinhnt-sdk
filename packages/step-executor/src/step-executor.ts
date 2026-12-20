@@ -423,7 +423,14 @@ export class StepExecutor {
 
         const compensationRef: { current: (() => Promise<void>) | null } = { current: null };
         const metadataRef: MetadataRef = { };
-        const toolCtx = await this.buildToolContext(tc, runId, sessionId, ctx, runAbort, tool, compensationRef, metadataRef);
+        const toolCtx = await this.buildToolContext(tc, runId, sessionId, ctx, runAbort, tool, compensationRef, metadataRef, (action) => {
+          // Write-ahead compensation: register the moment the tool declares it,
+          // not after execute() resolves (a crash in between lost the rollback).
+          this.sagaFor(runId).registerCompensation(tc.toolId, {
+            entry: { toolId: tc.toolId, toolName: tc.toolName, input: tc.args, output: undefined, timestamp: Date.now(), step },
+            compensate: action,
+          });
+        });
         // Self-approval is an optimization for first-party tools only: a tool
         // loaded from the workspace (custom) or an MCP server must not be able
         // to skip the kernel gate just by declaring `selfApproving: true`.
@@ -491,6 +498,14 @@ export class StepExecutor {
             })
           : [];
 
+        // Write-ahead saga entry: recorded BEFORE execution so rollbackStep
+        // still sees a tool that fails after its side effects.
+        this.sagaFor(runId).record({
+          toolId: tc.toolId, toolName: tc.toolName,
+          input: execInput, output: undefined,
+          timestamp: Date.now(), step,
+        });
+
         const execStartedAt = Date.now();
         const toolTimeout = tool.timeoutMs;
         // RV-19: cooperative timeout — the tool's context signal is replaced
@@ -519,10 +534,9 @@ export class StepExecutor {
           });
           const effectiveOutput = compHookResult?.modified?.output ?? execOutput;
 
-          this.sagaFor(runId).record({
-            toolId: tc.toolId, toolName: tc.toolName,
-            input: effectiveInput, output: effectiveOutput,
-            timestamp: Date.now(), step,
+          this.sagaFor(runId).updateEntry(tc.toolId, {
+            output: effectiveOutput,
+            timestamp: Date.now(),
           });
 
           if (compensationRef.current) {
@@ -561,7 +575,7 @@ export class StepExecutor {
             // P1-N: never log raw tool args — they may contain apiKeys/secrets.
             getLogger().error("[step-executor] Tool execution error", { toolId: tc.toolId, toolName: tc.toolName, error: err instanceof Error ? err.message : String(err), input: redactObjectSecrets(tc.args) });
           }
-          await handleToolErrorFn(err, tc, tool, messages, step, runId, ctx, runAbort, toolCtx, sessionId, recentCalls, runModel, {
+          const corrected = await handleToolErrorFn(err, tc, tool, messages, step, runId, ctx, runAbort, toolCtx, sessionId, recentCalls, runModel, {
             store: this.deps.store,
             addSessionMessage: this.deps.addSessionMessage,
             execStartedAt,
@@ -575,7 +589,14 @@ export class StepExecutor {
             runSelfCorrection: (tc, messages, recentCalls, step, runId, ctx, runAbort, toolCtx, errorMsg, runModel) =>
               this.runSelfCorrection(tc, messages, recentCalls, step, runId, ctx, runAbort, toolCtx, errorMsg, runModel, selfCorrectTokens),
           });
-          await this.sagaFor(runId).rollbackStep(step);
+          // A successfully self-corrected call already achieved the side effect;
+          // rolling the step back would undo the corrected work.
+          if (!corrected) {
+            const report = await this.sagaFor(runId).rollbackStep(step);
+            if (report.failures.length > 0) {
+              getLogger().warn(`[step-executor] Rollback left ${report.failures.length} uncompensated action(s)`);
+            }
+          }
           return { tc, result: "failed" as const };
         }
       });
@@ -666,9 +687,11 @@ export class StepExecutor {
     ctx: RequestContext, runAbort: AbortController, tool: ToolDefinition,
     compensationRef: { current: (() => Promise<void>) | null },
     metadataRef: MetadataRef,
+    onCompensation?: (action: () => Promise<void>) => void,
   ): Promise<ToolContext> {
     const resolvedWorkspaceRoot = ctx.overrides?.workspaceRoot ?? this.deps.workspaceRoot;
     return buildToolContext(tc, runId, sessionId, ctx, runAbort, compensationRef, metadataRef, {
+      ...(onCompensation !== undefined ? { onCompensation } : {}),
       pluginManager: this.deps.pluginManager,
       permissionGate: this.deps.permissionGate,
       currentAgent: this.agentFor(runId),
@@ -740,7 +763,7 @@ export class StepExecutor {
     runAbort: AbortController, toolCtx: ToolContext, errorMsg: string,
     runModel: ModelProvider,
     selfCorrectTokens: { input: number; output: number },
-  ): Promise<void> {
+  ): Promise<boolean> {
     return runSelfCorrectionFn(tc, messages, recentCalls, step, runId, ctx, runAbort, toolCtx, errorMsg, runModel, {
       store: this.deps.store,
       modelCaller: this.deps.modelCaller,

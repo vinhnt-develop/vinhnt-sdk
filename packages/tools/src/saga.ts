@@ -55,6 +55,17 @@ export class ToolSaga {
     this.compensations.set(toolId, action);
   }
 
+  /** Patch a recorded entry (e.g. attach the output once the tool resolved). */
+  updateEntry(toolId: string, patch: Partial<Omit<SagaEntry, "toolId">>): void {
+    for (const entries of this.steps.values()) {
+      const entry = entries.find((e) => e.toolId === toolId);
+      if (entry) {
+        Object.assign(entry, patch);
+        return;
+      }
+    }
+  }
+
   getEntries(step?: number): SagaEntry[] {
     if (step !== undefined) return this.steps.get(step) ?? [];
     const all: SagaEntry[] = [];

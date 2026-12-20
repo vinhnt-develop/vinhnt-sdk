@@ -30,7 +30,7 @@ export interface ToolErrorRouterDeps {
     step: number, runId: RunId, ctx: RequestContext,
     runAbort: AbortController, toolCtx: ToolContext, errorMsg: string,
     runModel: ModelProvider,
-  ) => Promise<void>;
+  ) => Promise<boolean>;
 }
 
 export async function handleToolError(
@@ -47,18 +47,18 @@ export async function handleToolError(
   recentCalls: RecentCall[],
   runModel: ModelProvider,
   deps: ToolErrorRouterDeps,
-): Promise<void> {
+): Promise<boolean> {
   // Structural code check — the error may originate from a different copy of
   // @vinhnt-sdk/schema (duplicate installs), where `instanceof` always fails.
   const isPermissionDenied = hasErrorCode(err, "TOOL_PERMISSION_DENIED");
-  if (hasErrorCode(err, "RUN_ABORTED")) return;
+  if (hasErrorCode(err, "RUN_ABORTED")) return false;
 
   const errorMsg = err instanceof Error ? err.message : String(err);
 
   if (tc.toolName === "edit_file" && errorMsg.includes("not found") && !isPermissionDenied) {
     if (await tryReadFileFallback(tc, runAbort, runId, ctx, sessionId, messages, errorMsg, runModel, deps)) {
       recentCalls.push({ id: tc.toolName, args: tc.args, argsKey: hashArgs(tc.args) });
-      return;
+      return true;
     }
   }
 
@@ -86,8 +86,9 @@ export async function handleToolError(
   });
 
   if (!isPermissionDenied && deps.selfCorrectOnFailure) {
-    await deps.runSelfCorrection(tc, messages, recentCalls, step, runId, ctx, runAbort, toolCtx, errorMsg, runModel);
+    return await deps.runSelfCorrection(tc, messages, recentCalls, step, runId, ctx, runAbort, toolCtx, errorMsg, runModel);
   }
+  return false;
 }
 
 export async function tryReadFileFallback(

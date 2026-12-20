@@ -57,6 +57,13 @@ describe("ToolSaga", () => {
     expect(report.failures[0]!.error.message).toBe("boom");
   });
 
+  it("patches a recorded entry in place", () => {
+    const saga = new ToolSaga();
+    saga.record(entry("a", 1));
+    saga.updateEntry("a", { output: { done: true } });
+    expect(saga.getEntries(1)[0]!.output).toEqual({ done: true });
+  });
+
   it("is idempotent for an already rolled-back tool", async () => {
     const compensate = vi.fn(async () => {});
     const saga = new ToolSaga();

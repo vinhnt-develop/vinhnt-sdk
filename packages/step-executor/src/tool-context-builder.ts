@@ -33,6 +33,12 @@ export interface ToolContextBuilderDeps {
   readonly planTimeoutMs?: number | undefined;
   /** Persist + publish a durable run event (used to emit question.* / plan.* events). */
   readonly emitEvent?: ((event: Omit<KnownRunEvent, "sequence">) => Promise<void>) | undefined;
+  /**
+   * Called as soon as a tool declares a compensating action, BEFORE the tool
+   * resolves. Lets the saga register it write-ahead so a tool that crashes
+   * after side effects can still be rolled back.
+   */
+  readonly onCompensation?: ((action: () => Promise<void>) => void) | undefined;
 }
 
 /** Mutable ref through which tools attach observability metadata. */
@@ -339,6 +345,9 @@ export async function buildToolContext(
         ...(input.title ? { title: input.title } : {}),
       };
     },
-    setCompensation: (action) => { compensationRef.current = action; },
+    setCompensation: (action) => {
+      compensationRef.current = action;
+      deps.onCompensation?.(action);
+    },
   };
 }

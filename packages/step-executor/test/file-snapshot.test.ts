@@ -274,7 +274,9 @@ describe("StepExecutor + FileSnapshotRecorder integration (G7.2)", () => {
       currentAgent: undefined,
       saga: new (class {
         record(): void {}
+        updateEntry(): void {}
         registerCompensation(): void {}
+        async rollbackStep() { return { rolledBack: 0, failures: [] }; }
       })(),
       findTool: vi.fn(),
       hasTool: vi.fn().mockReturnValue(false),

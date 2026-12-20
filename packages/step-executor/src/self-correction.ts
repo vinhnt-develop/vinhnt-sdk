@@ -62,7 +62,7 @@ export async function runSelfCorrection(
   runModel: ModelProvider,
   deps: SelfCorrectionDeps,
   selfCorrectTokens: SelfCorrectionTokens,
-): Promise<void> {
+): Promise<boolean> {
   let corrected = false;
   for (let attempt = 1; attempt <= deps.maxSelfCorrectAttempts; attempt++) {
     await deps.store.emitEvent({
@@ -256,4 +256,5 @@ export async function runSelfCorrection(
   if (!corrected) {
     getLogger().warn(`[kernel] Self-correction exhausted after ${deps.maxSelfCorrectAttempts} attempts for tool "${tc.toolName}"`);
   }
+  return corrected;
 }
