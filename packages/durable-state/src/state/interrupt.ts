@@ -1,4 +1,23 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { GraphInterrupt } from "../errors.js";
+
+/** Resume value delivered to `interrupt()` when an interrupted node is re-run. */
+interface ResumeContext {
+  readonly interruptId?: string;
+  readonly value: unknown;
+  /** A resume value satisfies at most one interrupt() call. */
+  consumed: boolean;
+}
+
+const resumeContext = new AsyncLocalStorage<ResumeContext>();
+
+/**
+ * Run a node with the resume value available to `interrupt()`.
+ * @internal Used by `StateGraphExecutor.resume`.
+ */
+export function runWithResumeValue<T>(context: Omit<ResumeContext, "consumed">, fn: () => T): T {
+  return resumeContext.run({ ...context, consumed: false }, fn);
+}
 
 /**
  * A Command returned by a node or passed to resume a graph.
@@ -106,9 +125,19 @@ export function interrupt<T = unknown>(
   value: T,
   options?: { nodeId?: string; interruptId?: string },
 ): never {
+  // Re-executed after `resume()`: hand the resume value back to the node.
+  const resume = resumeContext.getStore();
+  if (
+    resume !== undefined &&
+    !resume.consumed &&
+    (resume.interruptId === undefined || options?.interruptId === undefined || resume.interruptId === options.interruptId)
+  ) {
+    resume.consumed = true;
+    return resume.value as never;
+  }
   throw new GraphInterrupt(value, {
-    nodeId: options?.nodeId,
-    interruptId: options?.interruptId,
+    ...(options?.nodeId !== undefined ? { nodeId: options.nodeId } : {}),
+    ...(options?.interruptId !== undefined ? { interruptId: options.interruptId } : {}),
   }) as never;
 }
 

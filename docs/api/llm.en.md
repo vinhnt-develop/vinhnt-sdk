@@ -2,7 +2,7 @@
 title: "@vinhnt-sdk/llm"
 description: "LLM adapter abstraction, registry, retry"
 lang: "en"
-version: "0.5.10"
+version: "0.26.7"
 type: "reference"
 category: "API Reference"
 sidebarLabel: "llm"
@@ -219,3 +219,11 @@ async function callWithRetry(request: GenerateOptions, policy: RetryPolicy) {
 ## Dependencies
 
 - `@vinhnt-sdk/schema` — model types, error classes, branded IDs
+
+## Model-call telemetry
+
+`ModelCaller` emits a correlated `llm.request` / `llm.response` pair for each normalized generation call. The request snapshot contains the effective messages and tools after model-call hooks. `tokenBudget` records the requested and post-clamp output limit plus the context estimate used by the clamp. `attemptId` links the two events; `phase` distinguishes `thinking`, `main`, `repair`, and `self-correction` calls. Historical consumers may treat a missing phase as `main`.
+
+The SDK thinking prepass also emits `llm.request` with its effective prompt, no tools, and the configured `thinkingBudget` applied as a streaming or non-streaming output cap. `thinking.completed` records its outcome, finish reason, usage when available, and the same attempt ID. Provider-specific adapters remain responsible for logging the final serialized request body; a normalized SDK snapshot is not proof of the exact wire payload.
+
+`ModelResponse.callMetadata` carries the SDK attempt ID, phase, and outcome back to orchestration code, including paths that defer response-event persistence for output guardrails. Provider-specific `ModelResponse.metadata` should contain safe identifiers and finish-reason details only. Do not put credentials, full prompt bodies, or unfiltered provider response bodies in that field.

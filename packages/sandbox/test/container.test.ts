@@ -96,13 +96,14 @@ describe("container sandbox — settings resolution", () => {
     expect(settings.dockerBinary).toBe("docker");
     expect(settings.image).toBe(DEFAULT_CONTAINER_IMAGE);
     expect(settings.proxyUrl).toBeUndefined();
-    expect(settings.allowNetwork).toBe(true);
+    // Secure default: no egress unless explicitly enabled.
+    expect(settings.allowNetwork).toBe(false);
   });
 
   it("TC08_metadata_overrides", () => {
     const settings = resolveContainerSettings({
       defaultTimeoutMs: 5_000,
-      allowNetwork: false,
+      allowNetwork: true,
       metadata: {
         containerImage: "my/image:1",
         dockerBinary: "/opt/bin/docker",
@@ -112,7 +113,7 @@ describe("container sandbox — settings resolution", () => {
     expect(settings.dockerBinary).toBe("/opt/bin/docker");
     expect(settings.image).toBe("my/image:1");
     expect(settings.proxyUrl).toBe("http://allowlist:8080");
-    expect(settings.allowNetwork).toBe(false);
+    expect(settings.allowNetwork).toBe(true);
   });
 
   it("TC09_filter_container_env", () => {

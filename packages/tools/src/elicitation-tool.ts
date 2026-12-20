@@ -69,10 +69,8 @@ export function createElicitTool(handlerOrOptions?: ElicitationHandler | ElicitT
     name: "elicit",
     label: "Elicitation",
     description:
-      "Request structured input from the user and get their response. Use this when you need a small set of typed values " +
-      "(e.g. a name, an amount, a yes/no choice) rather than a free-form question. " +
-      "Provide a flat `requestedSchema` (JSON Schema object with primitive string/number/integer/boolean properties) to render a form, " +
-      "or `mode: \"url\"` with a `url` to ask the user to open a link. The user may accept, decline, or cancel.",
+      "Request structured input from the user. Pass a flat `requestedSchema` of primitive fields to render a form, " +
+      "or mode 'url' plus url. Use for a few typed values instead of free-form questions. The user may accept, decline, or cancel.",
     risk: "external",
     input: z.unknown(),
     jsonSchema: {

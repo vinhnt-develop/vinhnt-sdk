@@ -52,8 +52,9 @@
 
 - [Minimal Agent](examples/minimal-agent.md) - Simplest working agent
 - [Custom Tools](examples/custom-tools.md) - Step-by-step tool creation
-- [Plugin Example](examples/plugin-example.md) - Plugin with hooks
-- [Multi-Agent](examples/multi-agent.md) - Agent hierarchy and delegation
+- [Multi-Model](examples/multi-model.md) - Multiple model configurations
+- [Full Stack](examples/full-stack.md) - NestJS service integration example
+- [Reference Product](examples/reference-product.md) - How vinhnt-agent and vinhnt-webui use the SDK
 
 ## More
 

@@ -58,7 +58,7 @@ export function createAttachmentRef(
     path: init.path,
     name: init.name,
     size: init.size,
-    mimeType: init.mimeType,
+    ...(init.mimeType !== undefined ? { mimeType: init.mimeType } : {}),
     kind: init.kind,
     createdAt: init.createdAt ?? new Date().toISOString(),
   };
@@ -110,7 +110,7 @@ export class InMemoryBinaryAttachmentStore implements BinaryAttachmentStore {
       name,
       path: `memory://${sessionId}/${name}`,
       size: bytes.length,
-      mimeType: options?.mimeType,
+      ...(options?.mimeType !== undefined ? { mimeType: options.mimeType } : {}),
       kind: options?.kind ?? "file",
     });
     this.attachments.set(ref.id, ref);
@@ -121,17 +121,11 @@ export class InMemoryBinaryAttachmentStore implements BinaryAttachmentStore {
   async get(attachmentId: string): Promise<{ ref: AttachmentRef; content: ReadableStream<Uint8Array> }> {
     const ref = this.attachments.get(attachmentId);
     if (ref === undefined) {
-      throw new AttachmentRefError(attachmentId, `Attachment not found: ${attachmentId}`, {
-        requestId: undefined,
-        traceId: undefined,
-      });
+      throw new AttachmentRefError(attachmentId, `Attachment not found: ${attachmentId}`);
     }
     const content = this.contents.get(attachmentId);
     if (content === undefined) {
-      throw new AttachmentRefError(attachmentId, `Attachment content missing: ${attachmentId}`, {
-        requestId: undefined,
-        traceId: undefined,
-      });
+      throw new AttachmentRefError(attachmentId, `Attachment content missing: ${attachmentId}`);
     }
     return {
       ref,
@@ -145,10 +139,7 @@ export class InMemoryBinaryAttachmentStore implements BinaryAttachmentStore {
 
   async delete(attachmentId: string): Promise<void> {
     if (!this.attachments.has(attachmentId)) {
-      throw new AttachmentRefError(attachmentId, `Attachment not found: ${attachmentId}`, {
-        requestId: undefined,
-        traceId: undefined,
-      });
+      throw new AttachmentRefError(attachmentId, `Attachment not found: ${attachmentId}`);
     }
     this.attachments.delete(attachmentId);
     this.contents.delete(attachmentId);

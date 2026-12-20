@@ -11,6 +11,7 @@ import {
   StateGraphBuilder,
   StateGraphExecutor,
   createChannel,
+  createChannelWithReducer,
   overwriteReducer,
   appendReducer,
   createMemoryCheckpointer,
@@ -25,14 +26,8 @@ const baseConfig: GraphConfig = { threadId: "exec-1", checkpointNs: "" };
 describe("TC30_stateGraphExecutor", () => {
   it("TC30_01_run_executes_nodes_and_applies_deltas", async () => {
     const builder = new StateGraphBuilder("ex-graph", "Executor Graph");
-    builder.addChannel("step", createChannel<number>("step", 0, {
-      reducer: overwriteReducer(),
-      default: 0,
-    }));
-    builder.addChannel("log", createChannel<string[]>("log", [], {
-      reducer: appendReducer(),
-      default: [],
-    }));
+    builder.addChannel("step", createChannelWithReducer("step", overwriteReducer<number>(), 0));
+    builder.addChannel("log", createChannelWithReducer("log", appendReducer<string>(), []));
     const def = builder.build();
 
     const executor = new StateGraphExecutor(def, createMemoryCheckpointer());
@@ -43,14 +38,14 @@ describe("TC30_stateGraphExecutor", () => {
     executor.addNode("b", async (state) => ({
       update: {
         step: (state.step as number) + 1,
-        log: [...(state.log as string[]), "b"],
+        log: ["b"],
       },
       goto: "c",
     }));
     executor.addNode("c", async (state) => ({
       update: {
         step: (state.step as number) + 1,
-        log: [...(state.log as string[]), "c"],
+        log: ["c"],
       },
     }));
 
@@ -63,10 +58,7 @@ describe("TC30_stateGraphExecutor", () => {
 
   it("TC30_02_run_checkpoints_before_and_after_each_node", async () => {
     const builder = new StateGraphBuilder("cp-graph", "CP Graph");
-    builder.addChannel("n", createChannel<number>("n", 0, {
-      reducer: overwriteReducer(),
-      default: 0,
-    }));
+    builder.addChannel("n", createChannelWithReducer("n", overwriteReducer<number>(), 0));
     const def = builder.build();
     const cp = createMemoryCheckpointer();
     const executor = new StateGraphExecutor(def, cp);
@@ -89,14 +81,8 @@ describe("TC30_stateGraphExecutor", () => {
 
   it("TC30_03_interrupt_pauses_and_resume_continues", async () => {
     const builder = new StateGraphBuilder("hitl-graph", "HITL Graph");
-    builder.addChannel("approved", createChannel<boolean>("approved", false, {
-      reducer: overwriteReducer(),
-      default: false,
-    }));
-    builder.addChannel("step", createChannel<number>("step", 0, {
-      reducer: overwriteReducer(),
-      default: 0,
-    }));
+    builder.addChannel("approved", createChannelWithReducer("approved", overwriteReducer<boolean>(), false));
+    builder.addChannel("step", createChannelWithReducer("step", overwriteReducer<number>(), 0));
     const def = builder.build();
     const cp = createMemoryCheckpointer();
     const executor = new StateGraphExecutor(def, cp);
@@ -125,10 +111,7 @@ describe("TC30_stateGraphExecutor", () => {
 
   it("TC30_04_history_time_travel", async () => {
     const builder = new StateGraphBuilder("tt-graph", "Time Travel");
-    builder.addChannel("v", createChannel<number>("v", 0, {
-      reducer: overwriteReducer(),
-      default: 0,
-    }));
+    builder.addChannel("v", createChannelWithReducer("v", overwriteReducer<number>(), 0));
     const def = builder.build();
     const cp = createMemoryCheckpointer();
     const executor = new StateGraphExecutor(def, cp);
@@ -154,10 +137,7 @@ describe("TC30_stateGraphExecutor", () => {
 
   it("TC30_05_executor_history_returns_snapshots", async () => {
     const builder = new StateGraphBuilder("h-graph", "H Graph");
-    builder.addChannel("x", createChannel<number>("x", 0, {
-      reducer: overwriteReducer(),
-      default: 0,
-    }));
+    builder.addChannel("x", createChannelWithReducer("x", overwriteReducer<number>(), 0));
     const def = builder.build();
     const cp = createMemoryCheckpointer();
     const executor = new StateGraphExecutor(def, cp);

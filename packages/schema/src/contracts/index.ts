@@ -23,6 +23,7 @@ export type {
   PermissionRequestedData, PermissionRepliedData, StepTypeChangedData,
   TurnStartedData, TurnEndedData, AgentHandoffData,
   LlmRetryData, LlmRetryStartedData, LlmFailoverData,
+  LlmCallPhase,
   ApprovalAskedData, ApprovalDecidedData,
   TodoItem, TodoUpdatedData,
   QuestionOption, QuestionItem, QuestionRequestedData, QuestionAnswer, QuestionRepliedData,
@@ -33,7 +34,7 @@ export type {
   UiSurfaceTone, UiSurfaceActionItem, UiSurfaceComponent, UiSurface, UiSurfaceData,
   // Snapshot types
   LlmSnapshotMessage, LlmSnapshotToolDef, LlmSnapshotSelection,
-  LlmResponseData,
+  LlmRequestData, LlmResponseData,
 } from "./events.js";
 
 export type {

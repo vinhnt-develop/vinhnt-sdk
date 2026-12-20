@@ -4,7 +4,7 @@ description: "Quy tắc permission và store phê duyệt"
 lang: "vi"
 type: "reference"
 category: "API Reference"
-version: "0.5.1"
+version: "0.26.7"
 sidebarLabel: "permission"
 ---
 

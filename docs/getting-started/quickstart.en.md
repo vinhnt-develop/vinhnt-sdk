@@ -95,11 +95,14 @@ The `AgentKernel` orchestrates LLM calls, tool execution, and permissions.
 // src/kernel.ts
 import { AgentKernel } from "@vinhnt-sdk/core";
 import { NullRunEventStore } from "@vinhnt-sdk/session";
-import { createDeepSeekProvider } from "@vinhnt-sdk/provider-openai-compatible";
+import { OpenAICompatibleProvider } from "@vinhnt-sdk/provider-openai-compatible";
 import { calculatorTool } from "./tools.js";
 
-const model = createDeepSeekProvider({
-  apiKey: process.env.DEEPSEEK_API_KEY!,
+const model = new OpenAICompatibleProvider({
+  baseUrl: process.env.MODEL_BASE_URL!,
+  apiKey: process.env.MODEL_API_KEY,
+  defaultModel: process.env.MODEL_NAME!,
+  contextLimit: Number(process.env.MODEL_CONTEXT_LIMIT ?? 32000),
 });
 
 const kernel = new AgentKernel({
@@ -165,7 +168,7 @@ Full `src/index.ts`:
 ```typescript
 import { AgentKernel } from "@vinhnt-sdk/core";
 import { NullRunEventStore } from "@vinhnt-sdk/session";
-import { createDeepSeekProvider } from "@vinhnt-sdk/provider-openai-compatible";
+import { OpenAICompatibleProvider } from "@vinhnt-sdk/provider-openai-compatible";
 import { defineTool } from "@vinhnt-sdk/tools";
 import { z } from "zod";
 const calculator = defineTool({
@@ -186,7 +189,12 @@ const calculator = defineTool({
     }
   },
 });
-const model = createDeepSeekProvider({ apiKey: process.env.DEEPSEEK_API_KEY! });
+const model = new OpenAICompatibleProvider({
+  baseUrl: process.env.MODEL_BASE_URL!,
+  apiKey: process.env.MODEL_API_KEY,
+  defaultModel: process.env.MODEL_NAME!,
+  contextLimit: Number(process.env.MODEL_CONTEXT_LIMIT ?? 32000),
+});
 const kernel = new AgentKernel({
   model,
   store: new NullRunEventStore(),

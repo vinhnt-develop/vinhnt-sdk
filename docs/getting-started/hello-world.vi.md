@@ -32,7 +32,7 @@ Một agent đơn giản:
 ```bash
 mkdir my-agent && cd my-agent
 pnpm init
-pnpm add @vinhnt-sdk/core @vinhnt-sdk/schema zod
+pnpm add @vinhnt-sdk/core @vinhnt-sdk/session @vinhnt-sdk/provider-openai-compatible @vinhnt-sdk/schema zod
 pnpm add -D typescript @types/node
 ```
 

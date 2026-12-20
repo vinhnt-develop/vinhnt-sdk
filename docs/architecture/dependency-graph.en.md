@@ -116,7 +116,7 @@ graph TD
 - **Feature**: 12 packages
 - **Extension**: 6 packages
 - **Core**: 3 packages (including `plugin`)
-- **Total**: 22 packages
+- **Total**: 23 packages
 
 ## DAG Verification
 

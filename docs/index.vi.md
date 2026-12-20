@@ -8,11 +8,11 @@ category: Getting Started
 
 # Xây dựng agent AI với TypeScript
 
-vinhnt-sdk là một SDK modular, có thể mở rộng để xây dựng agent AI trong TypeScript. Nó cung cấp 23 packages hoạt động cùng nhau để mang đến cho bạn bộ công cụ hoàn chỉnh để tạo, triển khai và quản lý các agent thông minh.
+vinhnt-sdk là bộ thư viện TypeScript có thể kết hợp để xây dựng runtime agent AI. Sản phẩm tham chiếu là [`vinhnt-agent`](https://github.com/vinhnt-develop/vinhnt-agent) cùng giao diện [`vinhnt-webui`](https://github.com/vinhnt-develop/vinhnt-webui): hai dự án này minh họa cách tích hợp SDK thành một agent có API, lưu trữ và trải nghiệm người dùng hoàn chỉnh. Chúng là ứng dụng tiêu thụ SDK, không phải package bên trong SDK.
 
 ## vinhnt-sdk là gì?
 
-vinhnt-sdk được thiết kế từ đầu cho các lập trình viên TypeScript. Nó cung cấp kiến trúc type-safe, có thể kết hợp, mở rộng từ nguyên mẫu đơn giản đến triển khai sản phẩm. Dù bạn đang xây dựng chatbot, agent tự động hóa, hay hệ thống multi-agent phức tạp, vinhnt-sdk cung cấp các khối xây dựng bạn cần.
+vinhnt-sdk được thiết kế cho ứng dụng TypeScript cần tự làm chủ host, API và persistence. Các package cung cấp kernel, tool execution, permission, session, provider seam, MCP, guardrails, tracing và workflow. Agent và WebUI tham chiếu cho thấy các capability này được lắp vào một sản phẩm thực tế như thế nào.
 
 ### Các tính năng chính
 
@@ -21,6 +21,12 @@ vinhnt-sdk được thiết kế từ đầu cho các lập trình viên TypeScr
 - **Driven by Event** - Phản ứng đến các sự kiện lifecycle agent và sự kiện tùy chỉnh
 - **Security-first** - Hệ thống permission tích hợp với phân loại risk-level
 - **Observable** - Logging, metrics, và tracing toàn diện
+
+## Sản phẩm tham chiếu: Agent + WebUI
+
+`vinhnt-agent` là runtime/service NestJS sử dụng các package `@vinhnt-sdk/*`; nó kết nối kernel với tool, cấu hình, lưu trữ, MCP, permission, run lifecycle và API HTTP/WebSocket. `vinhnt-webui` là client riêng tiêu thụ API và event stream đó để hiển thị chat, trajectory, artifacts, settings và các thao tác HITL.
+
+Đây là bằng chứng tích hợp và ví dụ kiến trúc, không phải tuyên bố rằng mọi tính năng demo đều được SDK tự cung cấp. Ví dụ, SQLite persistence và API thuộc agent app; UI và schema settings được sinh/tiêu thụ ở lớp ứng dụng. Xem [hướng dẫn sản phẩm tham chiếu](/docs/examples/reference-product) để biết ranh giới từng lớp.
 
 ## Cài đặt nhanh
 
@@ -71,6 +77,7 @@ await handle.completed
 - [Kiến trúc](/docs/architecture) - Hiểu thiết kế của SDK
 - [Tham chiếu API](/docs/api) - Khám phá API hoàn chỉnh
 - [Ví dụ](/docs/examples) - Xem các mẫu sử dụng thực tế
+- [Sản phẩm tham chiếu](/docs/examples/reference-product) - Xem `vinhnt-agent` và `vinhnt-webui` tích hợp SDK như thế nào
 
 ## Cộng đồng
 

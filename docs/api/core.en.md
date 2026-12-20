@@ -1,7 +1,7 @@
 ---
 title: "@vinhnt-sdk/core"
 description: "AgentKernel, plugin manager, orchestration"
-version: "0.10.9"
+version: "0.26.7"
 lang: "en"
 type: "reference"
 category: "API Reference"
@@ -84,6 +84,10 @@ for await (const event of handle.events()) {
 
 The `events()` method returns an `AsyncIterable<AgentEvent>` yielding lifecycle updates (`agent.started`, `agent.completed`, `agent.error`). For the full run event stream (steps, tools, tokens), see `streamRun`.
 
+### Request snapshot retention
+
+`AgentKernelConfig.captureRequestSnapshot` controls whether persisted `llm.request` events include full prompt messages, tool schemas, and system prompt content. It defaults to `true` for compatibility. Set it to `false` to keep request metadata, counts, lengths, and generation parameters while omitting prompt and tool contents from the event store. Provider-specific wire diagnostics are controlled by the provider adapter separately.
+
 ---
 
 ## defineTool
@@ -113,6 +117,8 @@ const registry = new ToolRegistry();
 registry.register(myTool);
 const tool = registry.get("my_tool");
 ```
+
+Related public types include `ToolAnnotations` for runtime/UI-facing tool annotations that must stay off the provider wire, and `MemoryScope` / `MemoryScopeFilter` from `@vinhnt-sdk/knowledge` for constraining memory data and searches.
 
 ---
 
@@ -228,9 +234,14 @@ The core module depends on the following vinhnt-sdk packages:
 ```ts
 import { AgentKernel } from "@vinhnt-sdk/core";
 import { NullRunEventStore } from "@vinhnt-sdk/session";
-import { createDeepSeekProvider } from "@vinhnt-sdk/provider-openai-compatible";
+import { OpenAICompatibleProvider } from "@vinhnt-sdk/provider-openai-compatible";
 
-const model = createDeepSeekProvider({ apiKey: process.env.DEEPSEEK_API_KEY! });
+const model = new OpenAICompatibleProvider({
+  baseUrl: process.env.MODEL_BASE_URL!,
+  apiKey: process.env.MODEL_API_KEY,
+  defaultModel: process.env.MODEL_NAME!,
+  contextLimit: Number(process.env.MODEL_CONTEXT_LIMIT ?? 32000),
+});
 const kernel = new AgentKernel({
   model,
   store: new NullRunEventStore(),

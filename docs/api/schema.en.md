@@ -2,7 +2,7 @@
 title: "@vinhnt-sdk/schema"
 description: "Foundational types, contracts, branded IDs"
 lang: "en"
-version: "0.5.13"
+version: "0.26.7"
 type: "reference"
 category: "API Reference"
 sidebarLabel: "schema"
@@ -35,6 +35,7 @@ type ToolId = string & { readonly __brand: "ToolId" };
 | `assertAgentId(value)` | Throws `VntError` if value is not a valid `AgentId` |
 | `isToolId(value)` | Returns `true` if value is a valid `ToolId` |
 | `assertToolId(value)` | Throws `VntError` if value is not a valid `ToolId` |
+| `assertModelId(value)` | Asserts that a value is a valid `ModelId`, throwing when it is not |
 
 ### Error Classes
 
@@ -72,6 +73,7 @@ interface ModelRequest {
   temperature?: number;
   maxTokens?: number;
   tools?: ToolSchema[];
+  callMetadata?: { attemptId: string; phase: "thinking" | "main" | "repair" | "self-correction" }; // SDK diagnostics only; adapters must not send it upstream
   signal?: AbortSignal;
 }
 
@@ -82,6 +84,12 @@ interface ModelResponse {
   usage: TokenUsage;
   model: string;
   finishReason: "stop" | "tool_calls" | "length" | "error";
+  callMetadata?: {
+    attemptId: string;
+    phase: "thinking" | "main" | "repair" | "self-correction";
+    outcome?: "completed" | "failed" | "incomplete";
+  };
+  metadata?: Record<string, unknown>; // provider diagnostics; omit secrets and prompt bodies
 }
 
 interface TokenUsage {
@@ -248,3 +256,40 @@ try {
 ## Dependencies
 
 - `zod` — schema validation and type inference
+
+## Model-call attempt events
+
+`llm.request` and `llm.response` describe one normalized model-call attempt. New fields are optional so events persisted by earlier SDK releases remain valid. A missing `phase` is interpreted as the main generation call.
+
+```typescript
+type LlmCallPhase = "thinking" | "main" | "repair" | "self-correction";
+
+interface LlmRequestData {
+  step: number;
+  attemptId?: string;
+  phase?: LlmCallPhase;
+  model: string;
+  provider?: string;
+  params?: { maxTokens?: number; maxCompletionTokens?: number; thinkingBudget?: number; /* other generation settings */ };
+  tokenBudget?: {
+    requestedMaxTokens?: number;
+    effectiveMaxTokens?: number;
+    contextLimit?: number;
+    estimatedInputTokens?: number;
+    clampMargin?: number;
+  };
+  messages?: LlmSnapshotMessage[];
+  tools?: LlmSnapshotToolDef[];
+}
+
+interface LlmResponseData {
+  attemptId?: string;
+  phase?: LlmCallPhase;
+  outcome?: "completed" | "failed" | "incomplete";
+  error?: string; // safe error name/code, not a raw provider body
+  finishReason?: string;
+  metadata?: Record<string, unknown>; // provider diagnostics; omit secrets and prompt bodies
+}
+```
+
+`thinking.completed` correlates to its request through `attemptId`. Its `source` distinguishes the SDK-created thinking prepass from provider-emitted reasoning. The prepass content is not a record of all hidden reasoning generated inside a provider.

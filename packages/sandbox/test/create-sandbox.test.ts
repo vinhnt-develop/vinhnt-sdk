@@ -17,9 +17,9 @@ describe("createSandbox (fail-closed factory)", () => {
     expect(sandbox.scope).toBe("host");
   });
 
-  it("defaults to host scope", () => {
-    const sandbox = createSandbox({ defaultTimeoutMs: 1000 }, { host: () => makeStub("host") });
-    expect(sandbox.scope).toBe("host");
+  it("defaults to process scope (never unisolated host)", () => {
+    const sandbox = createSandbox({ defaultTimeoutMs: 1000 }, { process: () => makeStub("process") });
+    expect(sandbox.scope).toBe("process");
   });
 
   it("throws SandboxUnavailableError for an unwired scope (no silent downgrade)", () => {
@@ -45,13 +45,13 @@ describe("createSandbox (fail-closed factory)", () => {
 
   it("passes the config to the backend factory", () => {
     let receivedConfig: unknown;
-    const sandbox = createSandbox({ defaultTimeoutMs: 5000 }, {
+    const sandbox = createSandbox({ defaultTimeoutMs: 5000, scope: "host" }, {
       host: (config) => {
         receivedConfig = config;
         return makeStub("host");
       },
     });
     expect(sandbox.scope).toBe("host");
-    expect(receivedConfig).toEqual({ defaultTimeoutMs: 5000 });
+    expect(receivedConfig).toEqual({ defaultTimeoutMs: 5000, scope: "host" });
   });
 });

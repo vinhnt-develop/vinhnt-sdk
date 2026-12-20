@@ -81,6 +81,8 @@ export const SELF_CORRECT_PROMPT = `A tool call just failed. Analyze the error a
 
 Guidelines:
 - If the error is about arguments, fix the arguments and retry.
+- If the error names a prerequisite, use an appropriate available tool to satisfy it before retrying the failed action.
+- Keep large generated content in tool arguments; do not restate it as prose while correcting a separate prerequisite.
 - If the tool is unavailable, suggest an alternative tool.
 - If the problem is permanent (e.g., invalid request), explain to the user.
 - Do NOT repeat the same failing call.`;

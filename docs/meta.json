@@ -55,8 +55,9 @@
       "items": [
         { "id": "examples/minimal-agent", "label": "Minimal Agent" },
         { "id": "examples/custom-tools", "label": "Custom Tools" },
-        { "id": "examples/plugin-example", "label": "Plugin Example" },
-        { "id": "examples/multi-agent", "label": "Multi-Agent" }
+        { "id": "examples/multi-model", "label": "Multi-Model" },
+        { "id": "examples/full-stack", "label": "Full Stack" },
+        { "id": "examples/reference-product", "label": "Reference Product: Agent + Web UI" }
       ]
     },
     {

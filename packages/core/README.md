@@ -27,7 +27,8 @@ pnpm add @vinhnt-sdk/core
 ## Quick Start
 
 ```typescript
-import { AgentKernel, InMemoryEventBus } from "@vinhnt-sdk/core";
+import { AgentKernel } from "@vinhnt-sdk/core";
+import { NullRunEventStore } from "@vinhnt-sdk/session";
 import { defineTool } from "@vinhnt-sdk/tools";
 import { z } from "zod";
 
@@ -56,7 +57,7 @@ const calculatorTool = defineTool({
 
 const kernel = new AgentKernel({
   model: yourModelProvider,
-  store: new InMemoryEventBus(),
+  store: new NullRunEventStore(),
   tools: [calculatorTool],
   maxSteps: 10,
 });
@@ -233,11 +234,12 @@ if (result.blocked) {
 ### Basic Agent Run
 
 ```typescript
-import { AgentKernel, InMemoryEventBus } from "@vinhnt-sdk/core";
+import { AgentKernel } from "@vinhnt-sdk/core";
+import { NullRunEventStore } from "@vinhnt-sdk/session";
 
 const kernel = new AgentKernel({
   model: yourModelProvider,
-  store: new InMemoryEventBus(),
+  store: new NullRunEventStore(),
 });
 
 const handle = kernel.createRunHandle("Write a hello world program", {

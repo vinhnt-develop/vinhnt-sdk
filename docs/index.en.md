@@ -8,11 +8,11 @@ category: Getting Started
 
 # Build AI agents with TypeScript
 
-vinhnt-sdk is a modular, extensible SDK for building AI agents in TypeScript. It provides 23 packages that work together to give you a complete toolkit for creating, deploying, and managing intelligent agents.
+vinhnt-sdk is a composable set of TypeScript libraries for building AI agent runtimes. The reference product is [`vinhnt-agent`](https://github.com/vinhnt-develop/vinhnt-agent) together with [`vinhnt-webui`](https://github.com/vinhnt-develop/vinhnt-webui): these projects demonstrate how the SDK can be integrated into an agent with APIs, persistence, and a user experience. They are SDK consumers, not packages inside the SDK.
 
 ## What is vinhnt-sdk?
 
-vinhnt-sdk is designed from the ground up for TypeScript developers. It offers a type-safe, composable architecture that scales from simple prototypes to production deployments. Whether you're building a chatbot, an automation agent, or a complex multi-agent system, vinhnt-sdk provides the building blocks you need.
+vinhnt-sdk is designed for TypeScript applications that want to own their host, APIs, and persistence. Its packages provide a kernel, tool execution, permissions, sessions, provider seams, MCP, guardrails, tracing, and workflow primitives. The reference agent and Web UI show how these capabilities fit together in a real product.
 
 ### Key Features
 
@@ -21,6 +21,12 @@ vinhnt-sdk is designed from the ground up for TypeScript developers. It offers a
 - **Event-driven** - React to agent lifecycle events and custom events
 - **Security-first** - Built-in permission system with risk-level classifications
 - **Observable** - Comprehensive logging, metrics, and tracing capabilities
+
+## Reference Product: Agent + Web UI
+
+`vinhnt-agent` is a NestJS runtime/service that uses `@vinhnt-sdk/*` packages and connects the kernel to tools, settings, persistence, MCP, permissions, run lifecycle, and HTTP/WebSocket APIs. `vinhnt-webui` is a separate client that consumes those APIs and event streams to provide chat, trajectory, artifacts, settings, and human-in-the-loop controls.
+
+This is evidence of an end-to-end integration and an architecture example, not a claim that every demonstrated feature is supplied by the SDK itself. For example, SQLite persistence and the API belong to the agent application; the UI and generated settings schema belong to the application layer. See the [reference product guide](/docs/examples/reference-product) for the capability boundary.
 
 ## Quick Install
 
@@ -71,6 +77,7 @@ await handle.completed
 - [Architecture](/docs/architecture) - Understand the SDK's design
 - [API Reference](/docs/api) - Explore the complete API
 - [Examples](/docs/examples) - See real-world usage patterns
+- [Reference Product](/docs/examples/reference-product) - See how `vinhnt-agent` and `vinhnt-webui` integrate the SDK
 
 ## Community
 

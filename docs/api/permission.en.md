@@ -4,7 +4,7 @@ description: "Permission rules and approval stores"
 lang: "en"
 type: "reference"
 category: "API Reference"
-version: "0.5.1"
+version: "0.26.7"
 sidebarLabel: "permission"
 ---
 

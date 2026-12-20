@@ -2,6 +2,7 @@ import { z } from "zod";
 import { defineTool } from "./index.js";
 import { sanitizeForLLM } from "@vinhnt-sdk/guard";
 import { NetworkError } from "@vinhnt-sdk/schema";
+import { safeFetch } from "./url-policy.js";
 
 const WebFetchSchema = z.object({
   url: z.string().url().or(z.string().min(1)),
@@ -13,6 +14,12 @@ const WebFetchSchema = z.object({
 export interface WebFetchToolConfig {
   /** Maximum response size in bytes (default: 524288) */
   maxResponseSize?: number;
+  /**
+   * Allow loopback/private/link-local destinations (default: false).
+   * Keep false unless the agent is intentionally browsing the local network:
+   * otherwise prompt injection turns web_fetch into SSRF.
+   */
+  allowPrivateNetwork?: boolean;
 }
 
 /**
@@ -39,10 +46,10 @@ export function createWebFetchTool(config?: WebFetchToolConfig) {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), v.timeout ?? 15000);
       try {
-        const response = await fetch(v.url, {
+        const response = await safeFetch(v.url, {
           signal: controller.signal,
           headers: { "User-Agent": "VNT-Agent/0.1" },
-        });
+        }, { allowPrivateNetwork: config?.allowPrivateNetwork === true });
         if (!response.ok) {
           throw new NetworkError(`HTTP ${response.status}: ${response.statusText}`);
         }

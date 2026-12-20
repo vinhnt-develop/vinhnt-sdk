@@ -75,10 +75,8 @@ export function createTodoWriteTool(options: TodoWriteToolOptions = {}) {
     name: "todowrite",
     label: "Todo Write",
     description:
-      "Manage a structured task list with priorities and status. " +
-      "Preferred: pass the full `todos` array to replace the list (whole-list semantics — include every task on each call, preserving order; keep exactly one task `in_progress`). " +
-      "Also supports single-item actions: create, list, update, complete, delete. " +
-      "Every call returns the full `todos` snapshot plus a `summary`.",
+      "Manage the task list. Pass the full `todos` array to replace it (include every task; keep one in_progress), " +
+      "or use a single-item action: create, update, complete, delete. Returns the full snapshot plus a summary.",
     risk: "read",
     input: z.unknown(),
     jsonSchema: {

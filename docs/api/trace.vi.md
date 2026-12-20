@@ -4,7 +4,7 @@ description: "Telemetry, timeline, chi phí"
 lang: "vi"
 type: "reference"
 category: "API Reference"
-version: "0.4.4"
+version: "0.26.7"
 sidebarLabel: "trace"
 ---
 

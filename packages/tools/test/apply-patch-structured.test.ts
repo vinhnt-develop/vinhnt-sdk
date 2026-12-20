@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { createApplyPatchTool } from "../src/file-tools.js";
 import { detectApplyPatchFormat, parseApplyPatch, applyHunkToContent } from "../src/apply-patch-grammar.js";
 import { FileReadTracker } from "../src/read-tracker.js";
-import { ToolPermissionDenied } from "@vinhnt-sdk/schema";
+import { ToolExecutionError, ToolPermissionDenied } from "@vinhnt-sdk/schema";
 import type { ToolContext, PermissionReply } from "../src/context.js";
 
 interface ApplyPatchResult {
@@ -339,7 +339,7 @@ describe("apply_patch tool - structured format", () => {
       const tool = createApplyPatchTool(() => dir, tracker);
       const patch = "*** Begin Patch\n*** Update File: a.txt\n@@\n-one\n+ONE\n two\n*** End Patch";
       const { ctx } = makeCtx();
-      await expect(tool.execute({ patch }, ctx)).rejects.toBeInstanceOf(ToolPermissionDenied);
+      await expect(tool.execute({ patch }, ctx)).rejects.toBeInstanceOf(ToolExecutionError);
       await tracker.trackRead(join(dir, "a.txt"), await stat(join(dir, "a.txt")));
       const res = await tool.execute({ patch }, ctx) as ApplyPatchResult;
       expect(res.patched).toBe("a.txt");

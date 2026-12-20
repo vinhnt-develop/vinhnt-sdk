@@ -154,6 +154,13 @@ export interface AgentKernelConfig {
   readonly model: ModelProvider;
   /** Event store for persisting run events and session state. */
   readonly store: RunEventStore;
+  /**
+   * Include full prompt messages, tool schemas, and system prompt content in
+   * `llm.request` events. Counts, lengths, and generation parameters are always
+   * recorded. Defaults to `true` for backward compatibility; set `false` when
+   * event storage should not retain prompt contents.
+   */
+  readonly captureRequestSnapshot?: boolean;
   /** Tool definitions available to the agent. */
   readonly tools?: readonly ToolDefinition[];
   /** ToolProviderRegistry — single source of truth for all tools. */

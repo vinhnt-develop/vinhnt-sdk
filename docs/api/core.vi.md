@@ -1,7 +1,7 @@
 ---
 title: "@vinhnt-sdk/core"
 description: "AgentKernel, quản lý plugin, điều phối"
-version: "0.10.9"
+version: "0.26.7"
 lang: "vi"
 type: "reference"
 category: "API Reference"
@@ -82,6 +82,10 @@ for await (const event of handle.events()) {
 
 Phương thức `events()` trả về `AsyncIterable<AgentEvent>` với các cập nhật vòng đời (`agent.started`, `agent.completed`, `agent.error`). Để lấy stream sự kiện run đầy đủ (step, tool, token), xem `streamRun`.
 
+### Lưu snapshot request
+
+`AgentKernelConfig.captureRequestSnapshot` điều khiển việc lưu toàn bộ message prompt, schema tool và nội dung system prompt trong event `llm.request`. Mặc định là `true` để giữ tương thích. Đặt thành `false` để vẫn lưu metadata, số lượng, độ dài và tham số generation nhưng bỏ nội dung prompt/tool khỏi event store. Wire diagnostics riêng của provider được cấu hình ở adapter tương ứng.
+
 ---
 
 ## defineTool
@@ -111,6 +115,8 @@ const registry = new ToolRegistry();
 registry.register(myTool);
 const tool = registry.get("my_tool");
 ```
+
+Các type public liên quan gồm `ToolAnnotations` cho annotation tool dành cho UI/runtime (không gửi lên provider), cùng `MemoryScope` / `MemoryScopeFilter` từ `@vinhnt-sdk/knowledge` để giới hạn dữ liệu và truy vấn memory.
 
 ---
 
@@ -226,9 +232,14 @@ Module cốt lõi phụ thuộc vào các gói sau của vinhnt-sdk:
 ```ts
 import { AgentKernel } from "@vinhnt-sdk/core";
 import { NullRunEventStore } from "@vinhnt-sdk/session";
-import { createDeepSeekProvider } from "@vinhnt-sdk/provider-openai-compatible";
+import { OpenAICompatibleProvider } from "@vinhnt-sdk/provider-openai-compatible";
 
-const model = createDeepSeekProvider({ apiKey: process.env.DEEPSEEK_API_KEY! });
+const model = new OpenAICompatibleProvider({
+  baseUrl: process.env.MODEL_BASE_URL!,
+  apiKey: process.env.MODEL_API_KEY,
+  defaultModel: process.env.MODEL_NAME!,
+  contextLimit: Number(process.env.MODEL_CONTEXT_LIMIT ?? 32000),
+});
 const kernel = new AgentKernel({
   model,
   store: new NullRunEventStore(),

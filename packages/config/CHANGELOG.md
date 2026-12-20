@@ -1,5 +1,62 @@
 # @vinhnt-sdk/config
 
+## 0.26.7
+
+### Patch Changes
+
+- @vinhnt-sdk/schema@0.26.7
+
+## 0.26.6
+
+### Patch Changes
+
+- Updated dependencies
+  - @vinhnt-sdk/schema@0.26.6
+
+## 0.26.5
+
+### Patch Changes
+
+- Updated dependencies
+  - @vinhnt-sdk/schema@0.26.5
+
+## 0.26.4
+
+### Patch Changes
+
+- @vinhnt-sdk/schema@0.26.4
+
+## 0.26.3
+
+### Patch Changes
+
+- @vinhnt-sdk/schema@0.26.3
+
+## 0.26.2
+
+### Patch Changes
+
+- @vinhnt-sdk/schema@0.26.2
+
+## 0.26.1
+
+### Patch Changes
+
+- @vinhnt-sdk/schema@0.26.1
+
+## 0.26.0
+
+### Patch Changes
+
+- Updated dependencies
+  - @vinhnt-sdk/schema@0.26.0
+
+## 0.25.3
+
+### Patch Changes
+
+- @vinhnt-sdk/schema@0.25.3
+
 ## 0.25.2
 
 ### Patch Changes

@@ -2,7 +2,7 @@
 title: "@vinhnt-sdk/schema"
 description: "Các kiểu cơ bản, hợp đồng, ID được đóng gói"
 lang: "vi"
-version: "0.5.13"
+version: "0.26.7"
 type: "reference"
 category: "API Reference"
 sidebarLabel: "schema"
@@ -35,6 +35,7 @@ type ToolId = string & { readonly __brand: "ToolId" };
 | `assertAgentId(value)` | Ném `VntError` nếu giá trị không phải `AgentId` hợp lệ |
 | `isToolId(value)` | Trả về `true` nếu giá trị là `ToolId` hợp lệ |
 | `assertToolId(value)` | Ném `VntError` nếu giá trị không phải `ToolId` hợp lệ |
+| `assertModelId(value)` | Xác nhận giá trị là `ModelId` hợp lệ và ném lỗi nếu không đúng |
 
 ### Các lớp lỗi
 
@@ -72,6 +73,7 @@ interface ModelRequest {
   temperature?: number;
   maxTokens?: number;
   tools?: ToolSchema[];
+  callMetadata?: { attemptId: string; phase: "thinking" | "main" | "repair" | "self-correction" }; // chỉ dùng chẩn đoán SDK; adapter không gửi lên provider
   signal?: AbortSignal;
 }
 
@@ -82,6 +84,12 @@ interface ModelResponse {
   usage: TokenUsage;
   model: string;
   finishReason: "stop" | "tool_calls" | "length" | "error";
+  callMetadata?: {
+    attemptId: string;
+    phase: "thinking" | "main" | "repair" | "self-correction";
+    outcome?: "completed" | "failed" | "incomplete";
+  };
+  metadata?: Record<string, unknown>; // chẩn đoán provider; không chứa secret hoặc prompt
 }
 
 interface TokenUsage {
@@ -248,3 +256,40 @@ try {
 ## Phụ thuộc
 
 - `zod` — xác thực schema và suy luận kiểu
+
+## Event cho từng lần gọi model
+
+`llm.request` và `llm.response` mô tả một lần gọi model ở định dạng chuẩn hóa. Các trường mới đều tùy chọn để event từ những phiên bản SDK cũ vẫn hợp lệ. Nếu thiếu `phase`, consumer hiểu đó là lượt sinh chính.
+
+```typescript
+type LlmCallPhase = "thinking" | "main" | "repair" | "self-correction";
+
+interface LlmRequestData {
+  step: number;
+  attemptId?: string;
+  phase?: LlmCallPhase;
+  model: string;
+  provider?: string;
+  params?: { maxTokens?: number; maxCompletionTokens?: number; thinkingBudget?: number; /* các thiết lập sinh khác */ };
+  tokenBudget?: {
+    requestedMaxTokens?: number;
+    effectiveMaxTokens?: number;
+    contextLimit?: number;
+    estimatedInputTokens?: number;
+    clampMargin?: number;
+  };
+  messages?: LlmSnapshotMessage[];
+  tools?: LlmSnapshotToolDef[];
+}
+
+interface LlmResponseData {
+  attemptId?: string;
+  phase?: LlmCallPhase;
+  outcome?: "completed" | "failed" | "incomplete";
+  error?: string; // tên/mã lỗi an toàn, không phải raw body từ provider
+  finishReason?: string;
+  metadata?: Record<string, unknown>; // chẩn đoán provider; không chứa secret hay prompt body
+}
+```
+
+`thinking.completed` liên kết với request bằng `attemptId`. Trường `source` phân biệt lượt thinking do SDK gọi với reasoning do provider phát ra. Nội dung prepass không đại diện cho toàn bộ reasoning ẩn bên trong provider.

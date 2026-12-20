@@ -2,7 +2,7 @@
 title: "@vinhnt-sdk/llm"
 description: "Trừu tượng hóa adapter LLM, registry, thử lại"
 lang: "vi"
-version: "0.5.10"
+version: "0.26.7"
 type: "reference"
 category: "API Reference"
 sidebarLabel: "llm"
@@ -215,3 +215,11 @@ async function callWithRetry(request: GenerateOptions, policy: RetryPolicy) {
 ## Phụ thuộc
 
 - `@vinhnt-sdk/schema` — kiểu model, lớp lỗi, ID được đóng gói
+
+## Telemetry cho lần gọi model
+
+`ModelCaller` phát cặp event `llm.request` / `llm.response` liên kết cho mỗi lần sinh ở định dạng chuẩn hóa. Snapshot request chứa messages và tools hiệu lực sau các model-call hook. `tokenBudget` ghi giới hạn output được yêu cầu, giới hạn sau clamp và ước lượng context được dùng. `attemptId` nối hai event; `phase` phân biệt lượt `thinking`, `main`, `repair` và `self-correction`. Consumer cũ có thể hiểu event thiếu phase là lượt `main`.
+
+Lượt thinking prepass của SDK cũng phát `llm.request`, gồm prompt hiệu lực, không có tools và áp dụng `thinkingBudget` làm giới hạn output cho cả stream lẫn generate. `thinking.completed` ghi outcome, finish reason, usage nếu có và cùng attempt ID. Provider adapter chịu trách nhiệm log body đã serialize cuối cùng; snapshot chuẩn hóa của SDK không chứng minh chính xác payload trên wire.
+
+`ModelResponse.callMetadata` mang attempt ID, phase và outcome của SDK về orchestration, kể cả nhánh trì hoãn lưu response event để chạy output guardrail. `ModelResponse.metadata` dành cho chẩn đoán riêng của provider và chỉ nên chứa ID an toàn cùng finish reason. Không đặt credential, toàn bộ prompt hay provider response body chưa lọc vào trường này.

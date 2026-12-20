@@ -82,10 +82,22 @@ export interface OpenAICompatibleProviderOptions {
   readonly stripParameters?: ReadonlySet<string>;
   /**
    * Called with the exact wire body right before POST (for debug/trajectory).
+   * May be async; the provider waits for it and isolates diagnostic failures.
    * `url` is the endpoint; headers are NOT passed — redact secrets yourself
    * if you log beyond the JSON body.
    */
-  readonly onWireRequest?: (url: string, body: OpenAICompatibleRequestBody) => void;
+  readonly onWireRequest?: (
+    url: string,
+    body: OpenAICompatibleRequestBody,
+    callMetadata?: ModelRequest["callMetadata"],
+  ) => void | Promise<void>;
+  /** Called with parsed upstream response bodies; request headers and credentials are never included. May be async. */
+  readonly onWireResponse?: (
+    url: string,
+    status: number,
+    body: unknown,
+    callMetadata?: ModelRequest["callMetadata"],
+  ) => void | Promise<void>;
   readonly metadata?: Record<string, unknown>;
   /**
    * Authentication style for the API key.
@@ -143,7 +155,10 @@ export class OpenAICompatibleProvider implements ModelProvider {
   private readonly promptCache: PromptCacheShaping | undefined;
   private readonly fetchImpl: typeof fetch;
   private readonly stripParameters: ReadonlySet<string>;
-  private readonly onWireRequest?: ((url: string, body: OpenAICompatibleRequestBody) => void) | undefined;
+  private readonly onWireRequest?: (
+    (url: string, body: OpenAICompatibleRequestBody, callMetadata?: ModelRequest["callMetadata"]) => void
+  ) | undefined;
+  private readonly onWireResponse?: OpenAICompatibleProviderOptions["onWireResponse"];
   private readonly authStyle: 'bearer' | 'query' | 'header-x-goog' | 'header-x-api-key';
   private readonly nativeChatUrl: string | undefined;
 
@@ -166,6 +181,7 @@ export class OpenAICompatibleProvider implements ModelProvider {
     this.includeUsage = opts.includeUsage ?? true;
     this.promptCache = opts.promptCache;
     this.onWireRequest = opts.onWireRequest;
+    this.onWireResponse = opts.onWireResponse;
     this.authStyle = opts.authStyle ?? 'bearer';
     this.nativeChatUrl = opts.nativeChatUrl;
     const globalFetch = (globalThis as { fetch?: typeof fetch }).fetch;
@@ -182,6 +198,7 @@ export class OpenAICompatibleProvider implements ModelProvider {
   async generate(request: ModelRequest, signal?: AbortSignal): Promise<ModelResponse> {
     const res = await this.postCompletion(request, { stream: false, includeUsage: this.usageFor(request) }, signal);
     const body = await parseBody(res);
+    await this.notifyWireResponse(this.nativeChatUrl ?? `${this.baseUrl}/chat/completions`, res.status, body, request.callMetadata);
     if (!res.ok) {
       throw toUpstreamError(res.status, body, res.headers);
     }
@@ -193,13 +210,27 @@ export class OpenAICompatibleProvider implements ModelProvider {
     if (!res.ok) {
       // Reading the body consumes the stream — only do it for the error path.
       const body = await parseBody(res);
+      await this.notifyWireResponse(this.nativeChatUrl ?? `${this.baseUrl}/chat/completions`, res.status, body, request.callMetadata);
       throw toUpstreamError(res.status, body, res.headers);
     }
     if (!res.body) {
       yield { type: "error", error: "Empty response body from upstream" };
       return;
     }
-    yield* toModelStreamEvents(res.body, signal);
+    const captureResponse = this.onWireResponse
+      ? res.clone().text()
+        .then((rawBody) => this.notifyWireResponse(this.nativeChatUrl ?? `${this.baseUrl}/chat/completions`, res.status, {
+          rawBody,
+          contentType: res.headers.get("content-type"),
+        }, request.callMetadata))
+        .catch(() => undefined)
+      : Promise.resolve();
+    try {
+      yield* toModelStreamEvents(res.body, signal);
+    } finally {
+      // Do not let a completed/cancelled model stream race its durable wire trace.
+      await captureResponse;
+    }
   }
 
   /** Effective usage-request flag: per-call override wins, else the provider default. */
@@ -223,18 +254,21 @@ export class OpenAICompatibleProvider implements ModelProvider {
       ...(this.promptCache !== undefined ? { promptCache: this.promptCache } : {}),
       ...(this.stripParameters.size > 0 ? { stripParameters: this.stripParameters } : {}),
     } satisfies BuildRequestOptions);
-    try {
-      this.onWireRequest?.(url, body);
-    } catch {
-      // debug hook must never break the call
-    }
     const init: RequestInit = {
       method: "POST",
       headers: this.buildHeaders(),
       body: JSON.stringify(body),
       ...(signal !== undefined ? { signal } : {}),
     };
-    return this.fetchWithRetry(fetchUrl, init, signal);
+    return this.fetchWithRetry(fetchUrl, init, signal, url, body, request.callMetadata);
+  }
+
+  private async notifyWireResponse(url: string, status: number, body: unknown, metadata?: ModelRequest["callMetadata"]): Promise<void> {
+    try { await this.onWireResponse?.(url, status, body, metadata); } catch { /* diagnostics must not break model calls */ }
+  }
+
+  private async notifyWireRequest(url: string, body: OpenAICompatibleRequestBody, metadata?: ModelRequest["callMetadata"]): Promise<void> {
+    try { await this.onWireRequest?.(url, body, metadata); } catch { /* diagnostics must not break model calls */ }
   }
 
   private buildHeaders(): Record<string, string> {
@@ -254,7 +288,14 @@ export class OpenAICompatibleProvider implements ModelProvider {
     return headers;
   }
 
-  private async fetchWithRetry(url: string, init: RequestInit, signal?: AbortSignal): Promise<Response> {
+  private async fetchWithRetry(
+    url: string,
+    init: RequestInit,
+    signal?: AbortSignal,
+    diagnosticUrl?: string,
+    diagnosticBody?: OpenAICompatibleRequestBody,
+    callMetadata?: ModelRequest["callMetadata"],
+  ): Promise<Response> {
     const statusSet = retryableStatusSet(this.retry);
     const maxRetries = this.retry?.maxRetries ?? 3;
     let attempt = 0;
@@ -262,6 +303,7 @@ export class OpenAICompatibleProvider implements ModelProvider {
     for (;;) {
       let res: Response;
       try {
+        if (diagnosticUrl && diagnosticBody) await this.notifyWireRequest(diagnosticUrl, diagnosticBody, callMetadata);
         res = await fetchWithTimeout(this.fetchImpl, url, init, signal, this.timeoutMs);
       } catch (err) {
         if (signal?.aborted) throw err;
@@ -288,6 +330,17 @@ export class OpenAICompatibleProvider implements ModelProvider {
       // the caller maps it to ERR_BILLING_REQUIRED instead of burning attempts.
       if (res.status === 429 && (await isBillingResponse(res))) {
         return res;
+      }
+
+      try {
+        await this.notifyWireResponse(
+          diagnosticUrl ?? url,
+          res.status,
+          await parseBody(res.clone()),
+          callMetadata,
+        );
+      } catch {
+        // Preserve retry behavior if a diagnostic body cannot be read.
       }
 
       const retryAfterMs = parseRetryAfterMs(res.headers.get("retry-after"));

@@ -1,5 +1,180 @@
 # @vinhnt-sdk/core
 
+## 0.26.7
+
+### Patch Changes
+
+- Reject empty provider-filtered turns instead of completing runs successfully, record filtered response outcomes, and improve prerequisite-aware tool repair guidance.
+- Updated dependencies
+  - @vinhnt-sdk/llm@0.26.7
+  - @vinhnt-sdk/step-executor@0.26.7
+  - @vinhnt-sdk/event@0.26.7
+  - @vinhnt-sdk/guard@0.26.7
+  - @vinhnt-sdk/guardrails@0.26.7
+  - @vinhnt-sdk/knowledge@0.26.7
+  - @vinhnt-sdk/permission@0.26.7
+  - @vinhnt-sdk/sandbox@0.26.7
+  - @vinhnt-sdk/schema@0.26.7
+  - @vinhnt-sdk/session@0.26.7
+  - @vinhnt-sdk/tools@0.26.7
+  - @vinhnt-sdk/trace@0.26.7
+  - @vinhnt-sdk/workflow@0.26.7
+
+## 0.26.6
+
+### Patch Changes
+
+- Prevent false-success when an agent promises a file action without a successful tool result, correlate each model attempt with its terminal outcome, and make full request snapshots configurable while preserving existing SDK defaults.
+- Updated dependencies
+  - @vinhnt-sdk/llm@0.26.6
+  - @vinhnt-sdk/schema@0.26.6
+  - @vinhnt-sdk/step-executor@0.26.6
+  - @vinhnt-sdk/event@0.26.6
+  - @vinhnt-sdk/guard@0.26.6
+  - @vinhnt-sdk/guardrails@0.26.6
+  - @vinhnt-sdk/knowledge@0.26.6
+  - @vinhnt-sdk/permission@0.26.6
+  - @vinhnt-sdk/sandbox@0.26.6
+  - @vinhnt-sdk/session@0.26.6
+  - @vinhnt-sdk/tools@0.26.6
+  - @vinhnt-sdk/trace@0.26.6
+  - @vinhnt-sdk/workflow@0.26.6
+
+## 0.26.5
+
+### Patch Changes
+
+- Improve model-attempt tracing and OpenAI-compatible wire diagnostics, reject incomplete or malformed model turns, preserve redacted response correlation for guardrail outcomes, and let file-write precondition failures enter self-correction instead of being misclassified as permission denials. Also tighten optional-field handling in durable state results.
+- Updated dependencies
+  - @vinhnt-sdk/schema@0.26.5
+  - @vinhnt-sdk/llm@0.26.5
+  - @vinhnt-sdk/step-executor@0.26.5
+  - @vinhnt-sdk/tools@0.26.5
+  - @vinhnt-sdk/event@0.26.5
+  - @vinhnt-sdk/guard@0.26.5
+  - @vinhnt-sdk/guardrails@0.26.5
+  - @vinhnt-sdk/knowledge@0.26.5
+  - @vinhnt-sdk/permission@0.26.5
+  - @vinhnt-sdk/sandbox@0.26.5
+  - @vinhnt-sdk/session@0.26.5
+  - @vinhnt-sdk/trace@0.26.5
+  - @vinhnt-sdk/workflow@0.26.5
+
+## 0.26.4
+
+### Patch Changes
+
+- Updated dependencies
+  - @vinhnt-sdk/tools@0.26.4
+  - @vinhnt-sdk/llm@0.26.4
+  - @vinhnt-sdk/step-executor@0.26.4
+  - @vinhnt-sdk/event@0.26.4
+  - @vinhnt-sdk/guard@0.26.4
+  - @vinhnt-sdk/guardrails@0.26.4
+  - @vinhnt-sdk/knowledge@0.26.4
+  - @vinhnt-sdk/permission@0.26.4
+  - @vinhnt-sdk/sandbox@0.26.4
+  - @vinhnt-sdk/schema@0.26.4
+  - @vinhnt-sdk/session@0.26.4
+  - @vinhnt-sdk/trace@0.26.4
+  - @vinhnt-sdk/workflow@0.26.4
+
+## 0.26.3
+
+### Patch Changes
+
+- Use a provider-neutral upstream finish reason in redacted diagnostics for rejected model responses.
+- @vinhnt-sdk/event@0.26.3
+  - @vinhnt-sdk/guard@0.26.3
+  - @vinhnt-sdk/guardrails@0.26.3
+  - @vinhnt-sdk/knowledge@0.26.3
+  - @vinhnt-sdk/llm@0.26.3
+  - @vinhnt-sdk/permission@0.26.3
+  - @vinhnt-sdk/sandbox@0.26.3
+  - @vinhnt-sdk/schema@0.26.3
+  - @vinhnt-sdk/session@0.26.3
+  - @vinhnt-sdk/step-executor@0.26.3
+  - @vinhnt-sdk/tools@0.26.3
+  - @vinhnt-sdk/trace@0.26.3
+  - @vinhnt-sdk/workflow@0.26.3
+
+## 0.26.2
+
+### Patch Changes
+
+- Republish the SDK patch with redacted diagnostics for rejected provider responses. npm left several `0.26.1` package versions unavailable after publish staging, so the fixed package group needs a fresh patch version for consumers.
+- @vinhnt-sdk/event@0.26.2
+  - @vinhnt-sdk/guard@0.26.2
+  - @vinhnt-sdk/guardrails@0.26.2
+  - @vinhnt-sdk/knowledge@0.26.2
+  - @vinhnt-sdk/llm@0.26.2
+  - @vinhnt-sdk/permission@0.26.2
+  - @vinhnt-sdk/sandbox@0.26.2
+  - @vinhnt-sdk/schema@0.26.2
+  - @vinhnt-sdk/session@0.26.2
+  - @vinhnt-sdk/step-executor@0.26.2
+  - @vinhnt-sdk/tools@0.26.2
+  - @vinhnt-sdk/trace@0.26.2
+  - @vinhnt-sdk/workflow@0.26.2
+
+## 0.26.1
+
+### Patch Changes
+
+- Persist redacted `llm.response` diagnostics when output guardrails defer response events and the model returns a failed or incomplete finish reason. Correlation, usage, provider finish-reason metadata, and tool-call count remain available without storing rejected response content or arguments.
+- @vinhnt-sdk/event@0.26.1
+  - @vinhnt-sdk/guard@0.26.1
+  - @vinhnt-sdk/guardrails@0.26.1
+  - @vinhnt-sdk/knowledge@0.26.1
+  - @vinhnt-sdk/llm@0.26.1
+  - @vinhnt-sdk/permission@0.26.1
+  - @vinhnt-sdk/sandbox@0.26.1
+  - @vinhnt-sdk/schema@0.26.1
+  - @vinhnt-sdk/session@0.26.1
+  - @vinhnt-sdk/step-executor@0.26.1
+  - @vinhnt-sdk/tools@0.26.1
+  - @vinhnt-sdk/trace@0.26.1
+  - @vinhnt-sdk/workflow@0.26.1
+
+## 0.26.0
+
+### Patch Changes
+
+- Add correlated model-call attempt telemetry with phase and token-budget diagnostics, expose SDK call metadata to provider wire callbacks without serializing it upstream, keep output-guardrail responses redacted but correlated, cap streaming thinking with `thinkingBudget`, and prevent truncated or malformed model responses or partial tool calls from being treated as successful.
+- Updated dependencies
+  - @vinhnt-sdk/schema@0.26.0
+  - @vinhnt-sdk/llm@0.26.0
+  - @vinhnt-sdk/event@0.26.0
+  - @vinhnt-sdk/guard@0.26.0
+  - @vinhnt-sdk/guardrails@0.26.0
+  - @vinhnt-sdk/knowledge@0.26.0
+  - @vinhnt-sdk/permission@0.26.0
+  - @vinhnt-sdk/sandbox@0.26.0
+  - @vinhnt-sdk/session@0.26.0
+  - @vinhnt-sdk/step-executor@0.26.0
+  - @vinhnt-sdk/tools@0.26.0
+  - @vinhnt-sdk/trace@0.26.0
+  - @vinhnt-sdk/workflow@0.26.0
+
+## 0.25.3
+
+### Patch Changes
+
+- Treat model responses with an error finish reason as failed runs instead of successful no-tool completions.
+- @vinhnt-sdk/event@0.25.3
+  - @vinhnt-sdk/guard@0.25.3
+  - @vinhnt-sdk/guardrails@0.25.3
+  - @vinhnt-sdk/knowledge@0.25.3
+  - @vinhnt-sdk/llm@0.25.3
+  - @vinhnt-sdk/permission@0.25.3
+  - @vinhnt-sdk/sandbox@0.25.3
+  - @vinhnt-sdk/schema@0.25.3
+  - @vinhnt-sdk/session@0.25.3
+  - @vinhnt-sdk/step-executor@0.25.3
+  - @vinhnt-sdk/tools@0.25.3
+  - @vinhnt-sdk/trace@0.25.3
+  - @vinhnt-sdk/workflow@0.25.3
+
 ## 0.25.2
 
 ### Patch Changes

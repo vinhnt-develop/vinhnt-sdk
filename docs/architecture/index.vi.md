@@ -1,190 +1,57 @@
 ---
 title: Kiến trúc
-description: Kiến trúc hệ thống và nguyên tắc thiết kế
+description: Kiến trúc hiện tại của vinhnt-sdk và ranh giới với ứng dụng tham chiếu
 lang: vi
 type: concept
 category: Architecture
 sidebarPosition: 1
 ---
 
-## Nguyên tắc thiết kế
+# Kiến trúc
 
-vinhnt-sdk được xây dựng trên bốn nguyên tắc nền tảng, chi phối mọi quyết định kiến trúc.
+`vinhnt-sdk` là thư viện runtime agent cho TypeScript. Nó cung cấp capability và hợp đồng; ứng dụng tiêu thụ quyết định cách host agent, lưu trạng thái, cung cấp API và xây UI. [vinhnt-agent](https://github.com/vinhnt-develop/vinhnt-agent) và [vinhnt-webui](https://github.com/vinhnt-develop/vinhnt-webui) là sản phẩm tham chiếu minh họa ranh giới này.
 
-### Injection phụ thuộc
-
-Tất cả phụ thuộc được inject thay vì import trực tiếp. Điều này giúp kiểm thử, tính mô-đun và linh hoạt thời gian chạy.
-
-```ts
-const kernel = createKernel({
-  model: openaiProvider({ apiKey: process.env.OPENAI_API_KEY }),
-  tools: [searchTool, calculatorTool],
-});
-```
-
-### Không hardcode giá trị
-
-Cấu hình, prompt, tham số model và URL endpoint không bao giờ được hardcode. Mọi thứ thông qua đối tượng cấu hình và biến môi trường.
-
-### Quyết định của người dùng
-
-Agent không thể tự động đưa ra quyết định về hành động phá hủy. Người dùng giữ quyền kiểm soát thông qua cổng xác nhận và nhắc nhở.
-
-### Mở rộng
-
-Mỗi lớp có thể được mở rộng hoặc thay thế. Provider, tool, guard và plugin tùy chỉnh tích hợp thông qua giao diện được xác định rõ.
-
-## Hệ sinh thái gói
-
-SDK gồm **18 gói** được tổ chức thành hai tầng.
-
-| Tầng | Gói | Mục đích |
-|------|-----|----------|
-| Core (11) | kernel, agent, model, tool, memory, event, guard, config, provider, adapter, shared | Runtime nền tảng |
-| Extension (7) | openai, anthropic, pinecone, web-browser, filesystem, mcp, logger | Tích hợp nền tảng |
-
-## Kiến trúc tổng quan
-
-```mermaid
-graph TB
-    subgraph "Tầng Provider"
-        P1[OpenAI Provider]
-        P2[Anthropic Provider]
-        P3[Custom Providers]
-    end
-
-    subgraph "Tầng Extension"
-        E1[Web Browser]
-        E2[Filesystem]
-        E3[MCP Protocol]
-        E4[Vector Store]
-    end
-
-    subgraph "Tầng Core"
-        K[AgentKernel]
-        SE[StepExecutor]
-        TR[ToolRegistry]
-        PG[PermissionGate]
-        EB[EventBus]
-        MS[MemoryStore]
-    end
-
-    P1 --> K
-    P2 --> K
-    P3 --> K
-    E1 --> TR
-    E2 --> TR
-    E3 --> TR
-    E4 --> MS
-    K --> SE
-    SE --> PG
-    SE --> EB
-```
-
-## Vòng lặp Kernel
-
-Kernel điều phối chu kỳ thực thi agent. Mỗi lần lặp xử lý một bước qua pipeline.
+## Mô hình theo lớp
 
 ```mermaid
 flowchart LR
-    A[Input Người dùng] --> B[AgentKernel]
-    B --> C[StepExecutor]
-    C --> D[Model Provider]
-    D --> E{Gọi Tool?}
-    E -->|Có| F[ToolRegistry]
-    F --> G[PermissionGate]
-    G --> H[Sandbox]
-    H --> I[Thực thi Tool]
-    I --> J[Kết quả]
-    J --> C
-    E -->|Không| K[Kiểm tra Guard]
-    K --> L[Output]
+  APP["Ứng dụng host\nAPI · auth · persistence · policy"] --> CORE["@vinhnt-sdk/core\nAgentKernel · run lifecycle"]
+  CORE --> EXEC["step-executor\nModel/tool dispatch · guards"]
+  EXEC --> CONTRACTS["schema · llm · tools\ncontracts and tool definitions"]
+  EXEC --> PERM["permission · guardrails · sandbox"]
+  CORE --> SESSION["session · event"]
+  CORE --> OBS["trace"]
+  CORE --> EXT["MCP · plugin · knowledge\nworkflow · durable-state · LSP"]
+  APP --> UI["Client / UI"]
 ```
 
-**Luồng từng bước:**
+Sơ đồ mô tả capability và hướng tích hợp ở mức khái niệm, không phải đồ thị dependency chính xác của từng package. Xem [dependency graph](/docs/architecture/dependency-graph) để tra quan hệ package.
 
-1. **Input Người dùng** — Tin nhắn thô enters kernel
-2. **AgentKernel** — Tải cấu hình, khởi tạo context
-3. **StepExecutor** — Quản lý thực thi đơn bước và lịch sử
-4. **Model Provider** — Gửi prompt đến LLM, nhận phản hồi
-5. **Quyết định gọi Tool** — Kiểm tra model có yêu cầu gọi tool không
-6. **Thực thi Tool** — Giải quyết tool, kiểm tra quyền, chạy trong sandbox
-7. **Kiểm tra Guard** — Xác thực output theo quy tắc an toàn
-8. **Output** — Trả về phản hồi cuối cùng hoặc lặp lại bước tiếp theo
+## Trách nhiệm của SDK
 
-## Luồng Hệ thống Tool
+- **Kernel và thực thi:** `core` điều phối run; `step-executor` xử lý vòng lặp, model calls, tool dispatch, permission checks và sự kiện run.
+- **Hợp đồng và tích hợp:** `schema`, `llm`, `tools` và provider packages định nghĩa type/schema cùng seam để host cung cấp model và tool.
+- **Kiểm soát:** `permission`, `guard`, `guardrails` và `sandbox` cung cấp các primitive có thể cấu hình. Ứng dụng vẫn phải chọn policy và backend phù hợp.
+- **Trạng thái và quan sát:** `session`, `event`, `trace` cung cấp interface/event/tracing; ứng dụng chọn lưu trữ và exporter.
+- **Mở rộng:** `mcp`, `plugin`, `knowledge`, `workflow`, `tools-browser`, `lsp` và `durable-state` bổ sung khả năng tùy nhu cầu. Một số package có trạng thái beta hoặc deprecated; kiểm tra README package trước khi chọn.
 
-Tool được đăng ký, xác thực, kiểm soát và thực thi qua pipeline có cấu trúc.
+## Trách nhiệm của ứng dụng host
 
-```mermaid
-flowchart TD
-    A[defineTool] --> B[ToolRegistry]
-    B --> C[PermissionGate]
-    C --> D{Người dùng chấp thuận?}
-    D -->|Không| E[Bị từ chối]
-    D -->|Có| F[Sandbox]
-    F --> G[Thực thi]
-    G --> H[Kết quả]
-    H --> I[EventBus]
-```
+SDK không tự tạo sản phẩm chạy được. Host app chịu trách nhiệm ghép các package cần dùng, cấp credentials/model/storage, cung cấp auth/tenant context, API và persistence adapter, hiển thị các event cần cho người dùng, cũng như cấu hình sandbox/permission.
 
-**Các giai đoạn chính:**
+Trong sản phẩm tham chiếu, `vinhnt-agent` làm runtime NestJS và persistence/API; `vinhnt-webui` tiêu thụ HTTP/WebSocket, hiển thị trajectory và HITL. Xem [hướng dẫn sản phẩm tham chiếu](/docs/examples/reference-product).
 
-- **defineTool** — Khai báo schema tool, tham số và handler
-- **ToolRegistry** — Lưu trữ và tìm tool theo tên
-- **PermissionGate** — Kiểm tra tool có cần xác nhận người dùng không
-- **Sandbox** — Cô lập thực thi với giới hạn tài nguyên
-- **Thực thi** — Chạy handler tool với tham số đã xác thực
-- **Kết quả** — Trả về output có cấu trúc cho step executor
+## Quy tắc thiết kế
 
-## Hệ thống Event
+1. Inject model, storage và policy qua interface/config; không buộc app dùng một nhà cung cấp hoặc persistence cụ thể.
+2. Giữ wire schema cho model tách khỏi metadata runtime/tool provenance.
+3. Dùng event/schema có kiểu để app có thể lưu, truyền và render lifecycle.
+4. Xem sandbox như một backend cần được lựa chọn và cấu hình; abstraction không tự chứng minh mức cô lập.
+5. Xem `durable-state` là package beta độc lập với session runtime hiện có; cần checkpointer bền do app hoặc adapter cung cấp để tồn tại qua restart.
 
-Event bus cho phép giao tiếp phi kết nối giữa các thành phần.
+## Tài liệu liên quan
 
-```mermaid
-flowchart LR
-    A[EventDefinition] --> B[EventBus]
-    B --> C[Handler 1]
-    B --> D[Handler 2]
-    B --> E[Handler N]
-```
-
-Event được định nghĩa rõ ràng và có kiểu dữ liệu. Handler đăng ký theo tên event cụ thể và nhận payload phù hợp với schema.
-
-```ts
-const toolCalled = defineEvent<{
-  toolName: string;
-  params: Record<string, unknown>;
-  timestamp: number;
-}>("tool:called");
-
-eventBus.on(toolCalled, (payload) => {
-  logger.info(`Tool ${payload.toolName} đã được gọi`);
-});
-```
-
-## Dòng dữ liệu
-
-```mermaid
-flowchart TD
-    U[Tin nhắn Người dùng] -->|string| K[Cấu hình Kernel]
-    K -->|context| S[Step Executor]
-    S -->|prompt| M[Model Provider]
-    M -->|phản hồi| S
-    S -->|gọi tool| T[Tool Registry]
-    T -->|tham số đã xác thực| P[Permission Gate]
-    P -->|chấp thuận| X[Thực thi Sandbox]
-    X -->|kết quả| S
-    S -->|cuối cùng| G[Pipeline Guard]
-    G -->|an toàn| O[Output]
-    G -->|bị chặn| R[Bị từ chối]
-    S -->|metadata| E[Event Bus]
-    E -->|thông báo| H[Handlers]
-    S -->|lịch sử| MEM[Memory Store]
-```
-
-## Trang liên quan
-
-- [Đồ thị phụ thuộc](/architecture/dependency-graph) — Bản đồ phụ thuộc đầy đủ giữa các gói
-- [Mẫu thiết kế](/architecture/design-patterns) — Các mẫu được sử dụng trong SDK
-- [Lớp gói](/architecture/package-layers) — Phân tích chi tiết các lớp
+- [Package layers](/docs/architecture/package-layers)
+- [Dependency graph](/docs/architecture/dependency-graph)
+- [Design patterns](/docs/architecture/design-patterns)
+- [Reference product: Agent + WebUI](/docs/examples/reference-product)

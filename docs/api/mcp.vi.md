@@ -1,7 +1,7 @@
 ---
 title: "@vinhnt-sdk/mcp"
 description: "Khách MCP cho Model Context Protocol 2026-07-28"
-version: "0.4.6"
+version: "0.26.7"
 lang: "vi"
 type: "reference"
 category: "API Reference"

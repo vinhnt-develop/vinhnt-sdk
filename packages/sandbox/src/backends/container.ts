@@ -42,6 +42,8 @@ export function buildContainerRunArgs(spec: ContainerRunSpec): string[] {
   const hostPath = spec.hostCwd.replace(/\\/g, "/");
   const args: string[] = ["run", "--rm", "--name", spec.containerName];
   if (!spec.allowNetwork) args.push("--network", "none");
+  // Least privilege: no Linux capabilities, no setuid privilege escalation.
+  args.push("--cap-drop", "ALL", "--security-opt", "no-new-privileges");
   args.push("-v", `${hostPath}:${CONTAINER_WORKSPACE}`, "-w", CONTAINER_WORKSPACE);
   for (const [key, value] of Object.entries(spec.env)) {
     args.push("-e", `${key}=${value}`);
@@ -90,7 +92,9 @@ export function resolveContainerSettings(config: SandboxConfig): ContainerSettin
     dockerBinary: metadataString(config, "dockerBinary") ?? "docker",
     image: metadataString(config, "containerImage") ?? DEFAULT_CONTAINER_IMAGE,
     proxyUrl: metadataString(config, "egressProxyUrl"),
-    allowNetwork: config.allowNetwork !== false,
+    // Deny egress unless the caller explicitly opts in: a sandbox that leaks
+    // the host network by default is not a sandbox.
+    allowNetwork: config.allowNetwork === true,
   };
 }
 

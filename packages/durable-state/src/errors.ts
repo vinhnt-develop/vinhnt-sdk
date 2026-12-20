@@ -11,6 +11,13 @@ export type DurableStateDomain = string;
  */
 export type DurableStateCategory = "user" | "system" | "dependency" | "config";
 
+function correlationOptions(options?: { requestId?: string; traceId?: string }) {
+  return {
+    ...(options?.requestId !== undefined ? { requestId: options.requestId } : {}),
+    ...(options?.traceId !== undefined ? { traceId: options.traceId } : {}),
+  };
+}
+
 /**
  * Base error for all @vinhnt-sdk/durable-state errors.
  *
@@ -29,7 +36,7 @@ export type DurableStateCategory = "user" | "system" | "dependency" | "config";
  */
 export class DurableStateError extends SdkError {
   /** Additional structured context attached to the error. */
-  readonly context?: Record<string, unknown>;
+  readonly context: Record<string, unknown> | undefined;
 
   constructor(
     code: string,
@@ -45,9 +52,9 @@ export class DurableStateError extends SdkError {
   ) {
     super(code, message, {
       retryable: options?.retryable ?? false,
-      cause: options?.cause,
-      requestId: options?.requestId as import("@vinhnt-sdk/schema").RequestId | undefined,
-      traceId: options?.traceId as import("@vinhnt-sdk/schema").TraceId | undefined,
+      ...(options?.cause !== undefined ? { cause: options.cause } : {}),
+      ...(options?.requestId !== undefined ? { requestId: options.requestId as import("@vinhnt-sdk/schema").RequestId } : {}),
+      ...(options?.traceId !== undefined ? { traceId: options.traceId as import("@vinhnt-sdk/schema").TraceId } : {}),
     });
     this.name = "DurableStateError";
     this.context = options?.context;
@@ -70,8 +77,7 @@ export class ChannelNotFoundError extends DurableStateError {
       "CHANNEL_NOT_FOUND",
       `Channel "${channel}" not declared in state graph "${graphId}"`,
       {
-        requestId: ctx?.requestId,
-        traceId: ctx?.traceId,
+        ...correlationOptions(ctx),
         context: { channel, graphId },
       },
     );
@@ -89,8 +95,8 @@ export class ChannelNotFoundError extends DurableStateError {
  * Thrown when a checkpoint operation fails (storage unavailable, corrupt data).
  */
 export class CheckpointError extends DurableStateError {
-  readonly checkpointId?: string;
-  readonly threadId?: string;
+  readonly checkpointId: string | undefined;
+  readonly threadId: string | undefined;
 
   constructor(
     message: string,
@@ -109,8 +115,7 @@ export class CheckpointError extends DurableStateError {
       {
         retryable: options?.retryable ?? true,
         cause: options?.cause,
-        requestId: options?.requestId,
-        traceId: options?.traceId,
+        ...correlationOptions(options),
         context: {
           ...(options?.checkpointId !== undefined ? { checkpointId: options.checkpointId } : {}),
           ...(options?.threadId !== undefined ? { threadId: options.threadId } : {}),
@@ -155,8 +160,7 @@ export class GraphInterrupt extends DurableStateError {
       `Graph interrupted at node "${options?.nodeId ?? "unknown"}"`,
       {
         retryable: false,
-        requestId: options?.requestId,
-        traceId: options?.traceId,
+        ...correlationOptions(options),
         context: {
           interruptId: options?.interruptId,
           nodeId: options?.nodeId,
@@ -195,8 +199,7 @@ export class CommandError extends DurableStateError {
       message,
       {
         retryable: false,
-        requestId: options?.requestId,
-        traceId: options?.traceId,
+        ...correlationOptions(options),
         context: { ...options?.context, commandType },
       },
     );
@@ -229,9 +232,8 @@ export class AttachmentRefError extends DurableStateError {
       message,
       {
         retryable: false,
-        cause: options?.cause,
-        requestId: options?.requestId,
-        traceId: options?.traceId,
+        ...(options?.cause !== undefined ? { cause: options.cause } : {}),
+        ...correlationOptions(options),
         context: { attachmentId },
       },
     );

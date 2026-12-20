@@ -5,7 +5,7 @@ lang: vi
 type: "reference"
 category: "API Reference"
 sidebarLabel: tools
-version: "0.4.10"
+version: "0.26.7"
 ---
 
 # @vinhnt-sdk/tools

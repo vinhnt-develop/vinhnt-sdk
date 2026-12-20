@@ -346,6 +346,9 @@ export class AgentKernel {
       maxTokens,
       thinkingBudget: this.thinkingBudget,
       thinkingPrompt,
+      ...(normalized.captureRequestSnapshot !== undefined
+        ? { captureRequestSnapshot: normalized.captureRequestSnapshot }
+        : {}),
       // LLM generation settings (from nested modelSettings)
       ...(normalized.modelSettings?.temperature !== undefined ? { temperature: normalized.modelSettings.temperature } : {}),
       ...(normalized.modelSettings?.topP !== undefined ? { topP: normalized.modelSettings.topP } : {}),
@@ -1501,6 +1504,7 @@ this.stepExecutor = new StepExecutor({
     runSaga?: ToolSaga,
     resume?: boolean,
     systemPrompt?: string,
+    carryTokens?: { readonly inputTokens: number; readonly outputTokens: number },
   ): Promise<RunLoopResult> {
     const runModel = this.modelCaller.getActiveModel(runId);
     const runSessionState = this.getRunSession(runId);
@@ -1594,6 +1598,7 @@ this.stepExecutor = new StepExecutor({
         ...(userContentParts !== undefined ? { userContentParts } : {}),
         ...(resume !== undefined ? { resume } : {}),
         ...(systemPrompt !== undefined ? { systemPrompt } : {}),
+        ...(carryTokens !== undefined ? { carryTokens } : {}),
         runModel,
         ...(runSessionState !== undefined ? { runSessionState } : {}),
         addSessionMessage: (sid, role, content, extra?: Record<string, unknown>) => this.addSessionMessage(sid, role, content, extra as SessionMessageExtra | undefined),
@@ -1691,9 +1696,15 @@ this.stepExecutor = new StepExecutor({
         // `finally` (which drops runContexts/handoffTrackers for runId) would
         // run as soon as the recursion PROMISE is returned, wiping the state
         // the continuation still needs (rc.agent, cycle tracker).
+        // Carry this leg's usage into the continuation so the logical run's
+        // totals and final run.completed stay cumulative across handoffs.
         return await this.runLoop(
           result.handoff.summary ?? prompt, runId, ctx, runAbort,
           sessionId, userContentParts, targetAgent, runSaga, true, newSystemPrompt,
+          {
+            inputTokens: result.totalInputTokens ?? 0,
+            outputTokens: result.totalOutputTokens ?? 0,
+          },
         );
       }
 

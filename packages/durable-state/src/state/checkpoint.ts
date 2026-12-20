@@ -134,6 +134,15 @@ export class MemoryCheckpointer implements Checkpointer {
     const key = this.key(config);
     const snapshots = this.snapshots.get(key);
     if (snapshots === undefined || snapshots.length === 0) return null;
+    // Honor an explicit checkpointId (resume/time-travel) instead of always
+    // returning the newest snapshot for the thread.
+    if (config.checkpointId !== undefined && config.checkpointId.length > 0) {
+      for (let i = snapshots.length - 1; i >= 0; i--) {
+        const snapshot = snapshots[i]!;
+        if (snapshot.config.checkpointId === config.checkpointId) return snapshot;
+      }
+      return null;
+    }
     return snapshots[snapshots.length - 1] ?? null;
   }
 
@@ -144,7 +153,12 @@ export class MemoryCheckpointer implements Checkpointer {
         results.push(...snapshots);
       }
     }
-    return results.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    // Newest first. createdAt has millisecond resolution, so several snapshots
+    // can share a timestamp: tie-break on insertion order (later = newer).
+    return results
+      .map((snapshot, index) => ({ snapshot, index }))
+      .sort((a, b) => b.snapshot.createdAt.localeCompare(a.snapshot.createdAt) || b.index - a.index)
+      .map(({ snapshot }) => snapshot);
   }
 
   async delete(config: GraphConfig): Promise<void> {
@@ -184,10 +198,7 @@ export function serializeSnapshot(snapshot: StateSnapshot): unknown {
  */
 export function deserializeSnapshot(raw: unknown): StateSnapshot {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
-    throw new CheckpointError("Snapshot must be an object", {
-      requestId: undefined,
-      traceId: undefined,
-    });
+    throw new CheckpointError("Snapshot must be an object");
   }
   const v = raw as Record<string, unknown>;
   return {

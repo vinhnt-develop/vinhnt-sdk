@@ -5,7 +5,7 @@ lang: en
 type: "reference"
 category: "API Reference"
 sidebarLabel: guardrails
-version: "0.4.2"
+version: "0.26.7"
 ---
 
 # @vinhnt-sdk/guardrails

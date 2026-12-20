@@ -18,7 +18,7 @@ import { buildToolContext, type MetadataRef } from "./tool-context-builder.js";
 import { handleApproval as handleApprovalFn } from "./approval-handler.js";
 import { handleToolError as handleToolErrorFn } from "./tool-error-router.js";
 import { runSelfCorrection as runSelfCorrectionFn } from "./self-correction.js";
-import { redactObjectSecrets, evaluateGuards, type ToolGuard } from "@vinhnt-sdk/guard";
+import { redactObjectSecrets, redactSecrets, evaluateGuards, type ToolGuard } from "@vinhnt-sdk/guard";
 import { processToolResults } from "./tool-result-processor.js";
 import { checkExternalPaths, PATH_AWARE_TOOLS } from "./path-policy.js";
 import type { FileSnapshotRecorder, FileSnapshotRef } from "./file-snapshot.js";
@@ -424,7 +424,12 @@ export class StepExecutor {
         const compensationRef: { current: (() => Promise<void>) | null } = { current: null };
         const metadataRef: MetadataRef = { };
         const toolCtx = await this.buildToolContext(tc, runId, sessionId, ctx, runAbort, tool, compensationRef, metadataRef);
-        const approved = await this.handleApproval(permResult, tc, toolCtx, runId, ctx, sessionId, messages, tool.selfApproving);
+        // Self-approval is an optimization for first-party tools only: a tool
+        // loaded from the workspace (custom) or an MCP server must not be able
+        // to skip the kernel gate just by declaring `selfApproving: true`.
+        const source = toolSource(tool);
+        const trustedSelfApproving = tool.selfApproving === true && source === "system";
+        const approved = await this.handleApproval(permResult, tc, toolCtx, runId, ctx, sessionId, messages, trustedSelfApproving);
         if (!approved) return { tc, result: "rejected" as const };
 
         await safeEmit(this.deps.store, {
@@ -437,7 +442,10 @@ export class StepExecutor {
           id: crypto.randomUUID(), runId, type: "tool.invoked",
           occurredAt: new Date().toISOString(), traceId: ctx.traceId,
           data: {
-            toolId: tc.toolId, toolName: tc.toolName, domain: toolDomain(tc.toolName), decision: "allow", input: tc.args,
+            toolId: tc.toolId, toolName: tc.toolName, domain: toolDomain(tc.toolName), decision: "allow",
+            // Redact BEFORE persisting: run events are stored in the trajectory
+            // and must never contain raw credentials from tool arguments.
+            input: redactObjectSecrets(tc.args),
             ...(toolSource(tool) !== undefined ? { source: toolSource(tool)! } : {}), risk: tool.risk,
           },
         });
@@ -535,7 +543,11 @@ export class StepExecutor {
             occurredAt: new Date().toISOString(), traceId: ctx.traceId,
             data: {
               toolId: tc.toolId, toolName: tc.toolName, domain: toolDomain(tc.toolName),
-              output: effectiveOutput,
+              // Same invariant as tool.invoked: scrub secrets before the event
+              // is persisted, not only when replaying session messages.
+              output: typeof effectiveOutput === "string"
+                ? redactSecrets(effectiveOutput)
+                : redactObjectSecrets(effectiveOutput),
               ...(Object.keys(completedMetadata).length > 0 ? { metadata: completedMetadata } : {}),
               ...(toolSource(tool) !== undefined ? { source: toolSource(tool)! } : {}),
               risk: tool.risk,
@@ -738,6 +750,7 @@ export class StepExecutor {
       findTool: this.deps.findTool,
       permissionGate: this.deps.permissionGate,
       pluginManager: this.deps.pluginManager,
+      ...(this.deps.guards !== undefined ? { guards: this.deps.guards } : {}),
       currentAgent: this.agentFor(runId),
     }, selfCorrectTokens);
   }

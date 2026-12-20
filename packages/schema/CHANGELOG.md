@@ -1,5 +1,47 @@
 # @vinhnt-sdk/schema
 
+## 0.26.7
+
+No changes in this release.
+
+## 0.26.6
+
+### Patch Changes
+
+- Prevent false-success when an agent promises a file action without a successful tool result, correlate each model attempt with its terminal outcome, and make full request snapshots configurable while preserving existing SDK defaults.
+
+## 0.26.5
+
+### Patch Changes
+
+- Improve model-attempt tracing and OpenAI-compatible wire diagnostics, reject incomplete or malformed model turns, preserve redacted response correlation for guardrail outcomes, and let file-write precondition failures enter self-correction instead of being misclassified as permission denials. Also tighten optional-field handling in durable state results.
+
+## 0.26.4
+
+No changes in this release.
+
+## 0.26.3
+
+No changes in this release.
+
+## 0.26.2
+
+No changes in this release.
+
+## 0.26.1
+
+No changes in this release.
+
+## 0.26.0
+
+### Minor Changes
+
+- Add correlated model-call attempt telemetry with phase and token-budget diagnostics, expose SDK call metadata to provider wire callbacks without serializing it upstream, keep output-guardrail responses redacted but correlated, cap streaming thinking with `thinkingBudget`, and prevent truncated or malformed model responses or partial tool calls from being treated as successful.
+
+## 0.25.3
+
+No changes in this release.
+
 ## 0.25.2
 
 No changes in this release.

@@ -1,190 +1,57 @@
 ---
 title: Architecture
-description: System architecture and design principles
+description: Current vinhnt-sdk architecture and its boundary with the reference application
 lang: en
 type: concept
 category: Architecture
 sidebarPosition: 1
 ---
 
-## Design Principles
+# Architecture
 
-vinhnt-sdk is built on four foundational principles that guide every architectural decision.
+`vinhnt-sdk` is a TypeScript agent runtime library. It supplies capabilities and contracts; the consuming application decides how to host the agent, persist state, expose APIs, and build a UI. [vinhnt-agent](https://github.com/vinhnt-develop/vinhnt-agent) and [vinhnt-webui](https://github.com/vinhnt-develop/vinhnt-webui) are the reference product demonstrating this boundary.
 
-### Dependency Injection
-
-All dependencies are injected rather than imported directly. This enables testability, modularity, and runtime flexibility.
-
-```ts
-const kernel = createKernel({
-  model: openaiProvider({ apiKey: process.env.OPENAI_API_KEY }),
-  tools: [searchTool, calculatorTool],
-});
-```
-
-### No Hardcoded Values
-
-Configuration, prompts, model parameters, and endpoint URLs are never hardcoded. Everything flows through configuration objects and environment variables.
-
-### User Decisions
-
-The agent cannot make autonomous decisions about destructive actions. Users retain control through permission gates and confirmation prompts.
-
-### Extensibility
-
-Every layer can be extended or replaced. Custom providers, tools, guards, and plugins integrate through well-defined interfaces.
-
-## Package Ecosystem
-
-The SDK consists of **18 packages** organized into two tiers.
-
-| Tier | Packages | Purpose |
-|------|----------|---------|
-| Core (11) | kernel, agent, model, tool, memory, event, guard, config, provider, adapter, shared | Foundational runtime |
-| Extension (7) | openai, anthropic, pinecone, web-browser, filesystem, mcp, logger | Platform integrations |
-
-## High-Level Architecture
-
-```mermaid
-graph TB
-    subgraph "Provider Layer"
-        P1[OpenAI Provider]
-        P2[Anthropic Provider]
-        P3[Custom Providers]
-    end
-
-    subgraph "Extension Layer"
-        E1[Web Browser]
-        E2[Filesystem]
-        E3[MCP Protocol]
-        E4[Vector Store]
-    end
-
-    subgraph "Core Layer"
-        K[AgentKernel]
-        SE[StepExecutor]
-        TR[ToolRegistry]
-        PG[PermissionGate]
-        EB[EventBus]
-        MS[MemoryStore]
-    end
-
-    P1 --> K
-    P2 --> K
-    P3 --> K
-    E1 --> TR
-    E2 --> TR
-    E3 --> TR
-    E4 --> MS
-    K --> SE
-    SE --> PG
-    SE --> EB
-```
-
-## Kernel Run-Loop
-
-The kernel orchestrates the agent execution cycle. Each iteration processes one step through the pipeline.
+## Capability layers
 
 ```mermaid
 flowchart LR
-    A[User Input] --> B[AgentKernel]
-    B --> C[StepExecutor]
-    C --> D[Model Provider]
-    D --> E{Tool Call?}
-    E -->|Yes| F[ToolRegistry]
-    F --> G[PermissionGate]
-    G --> H[Sandbox]
-    H --> I[Tool Execute]
-    I --> J[Result]
-    J --> C
-    E -->|No| K[Guard Check]
-    K --> L[Output]
+  APP["Host application\nAPI · auth · persistence · policy"] --> CORE["@vinhnt-sdk/core\nAgentKernel · run lifecycle"]
+  CORE --> EXEC["step-executor\nModel/tool dispatch · guards"]
+  EXEC --> CONTRACTS["schema · llm · tools\ncontracts and tool definitions"]
+  EXEC --> PERM["permission · guardrails · sandbox"]
+  CORE --> SESSION["session · event"]
+  CORE --> OBS["trace"]
+  CORE --> EXT["MCP · plugin · knowledge\nworkflow · durable-state · LSP"]
+  APP --> UI["Client / UI"]
 ```
 
-**Step-by-step flow:**
+This is a conceptual capability and integration view, not an exact package dependency graph. See the [dependency graph](/docs/architecture/dependency-graph) for package-level relationships.
 
-1. **User Input** — Raw message enters the kernel
-2. **AgentKernel** — Loads configuration, initializes context
-3. **StepExecutor** — Manages single-step execution and history
-4. **Model Provider** — Sends prompt to LLM, receives response
-5. **Tool Call Decision** — Checks if model requests a tool invocation
-6. **Tool Execution** — Resolves tool, checks permissions, runs in sandbox
-7. **Guard Check** — Validates output against safety rules
-8. **Output** — Returns final response or loops back for next step
+## SDK responsibilities
 
-## Tool System Flow
+- **Kernel and execution:** `core` coordinates runs; `step-executor` handles the loop, model calls, tool dispatch, permission checks, and run events.
+- **Contracts and integrations:** `schema`, `llm`, `tools`, and provider packages define types/schemas and seams through which the host supplies models and tools.
+- **Controls:** `permission`, `guard`, `guardrails`, and `sandbox` provide configurable primitives. The application still chooses the policy and backend.
+- **State and observability:** `session`, `event`, and `trace` provide interfaces, events, and tracing; the application chooses storage and exporters.
+- **Extensions:** `mcp`, `plugin`, `knowledge`, `workflow`, `tools-browser`, `lsp`, and `durable-state` add optional capabilities. Some packages are beta or deprecated; check each package README before adopting it.
 
-Tools are registered, validated, gated, and executed through a structured pipeline.
+## Host application responsibilities
 
-```mermaid
-flowchart TD
-    A[defineTool] --> B[ToolRegistry]
-    B --> C[PermissionGate]
-    C --> D{User Approved?}
-    D -->|No| E[Rejected]
-    D -->|Yes| F[Sandbox]
-    F --> G[Execute]
-    G --> H[Result]
-    H --> I[EventBus]
-```
+The SDK does not create a runnable product by itself. The host application composes the packages it needs, provides credentials/model/storage, supplies auth and tenant context, implements API and persistence adapters, presents relevant events to users, and configures permission and sandbox behavior.
 
-**Key stages:**
+In the reference product, `vinhnt-agent` provides the NestJS runtime, persistence, and APIs; `vinhnt-webui` consumes HTTP/WebSocket streams and presents trajectory and HITL flows. See the [reference product guide](/docs/examples/reference-product).
 
-- **defineTool** — Declare tool schema, parameters, and handler
-- **ToolRegistry** — Store and lookup tools by name
-- **PermissionGate** — Check if tool requires user confirmation
-- **Sandbox** — Isolate execution with resource limits
-- **Execute** — Run tool handler with validated parameters
-- **Result** — Return structured output to the step executor
+## Design rules
 
-## Event System
+1. Inject models, storage, and policy through interfaces/configuration; do not bind the app to one provider or persistence system.
+2. Keep model wire schemas separate from runtime metadata and tool provenance.
+3. Use typed events/schemas so applications can persist, transport, and render lifecycle changes.
+4. Treat sandbox as a backend that must be selected and configured; an abstraction alone does not prove isolation.
+5. Treat `durable-state` as a standalone beta package, separate from the existing session runtime. A durable checkpointer supplied by the app or an adapter is required to survive restarts.
 
-The event bus enables decoupled communication between components.
+## Related documentation
 
-```mermaid
-flowchart LR
-    A[EventDefinition] --> B[EventBus]
-    B --> C[Handler 1]
-    B --> D[Handler 2]
-    B --> E[Handler N]
-```
-
-Events are typed and strongly defined. Handlers subscribe to specific event names and receive payloads matching the event schema.
-
-```ts
-const toolCalled = defineEvent<{
-  toolName: string;
-  params: Record<string, unknown>;
-  timestamp: number;
-}>("tool:called");
-
-eventBus.on(toolCalled, (payload) => {
-  logger.info(`Tool ${payload.toolName} invoked`);
-});
-```
-
-## Data Flow
-
-```mermaid
-flowchart TD
-    U[User Message] -->|string| K[Kernel Config]
-    K -->|context| S[Step Executor]
-    S -->|prompt| M[Model Provider]
-    M -->|response| S
-    S -->|tool call| T[Tool Registry]
-    T -->|validated params| P[Permission Gate]
-    P -->|approved| X[Sandbox Execute]
-    X -->|result| S
-    S -->|final| G[Guard Pipeline]
-    G -->|safe| O[Output]
-    G -->|blocked| R[Rejection]
-    S -->|metadata| E[Event Bus]
-    E -->|notifications| H[Handlers]
-    S -->|history| MEM[Memory Store]
-```
-
-## Related Pages
-
-- [Dependency Graph](/architecture/dependency-graph) — Full package dependency map
-- [Design Patterns](/architecture/design-patterns) — Patterns used across the SDK
-- [Package Layers](/architecture/package-layers) — Detailed layer breakdown
+- [Package layers](/docs/architecture/package-layers)
+- [Dependency graph](/docs/architecture/dependency-graph)
+- [Design patterns](/docs/architecture/design-patterns)
+- [Reference product: Agent + Web UI](/docs/examples/reference-product)

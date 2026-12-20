@@ -101,6 +101,7 @@ export type TokenStreamedData = z.infer<typeof TokenStreamedDataSchema>;
 /** Data payload for the `thinking.started` event. */
 export const ThinkingStartedDataSchema = z.object({
   step: z.number(),
+  attemptId: z.string().optional(),
 });
 /** Inferred type of {@link ThinkingStartedDataSchema}. */
 export type ThinkingStartedData = z.infer<typeof ThinkingStartedDataSchema>;
@@ -117,6 +118,18 @@ export type ThinkingContentData = z.infer<typeof ThinkingContentDataSchema>;
 export const ThinkingCompletedDataSchema = z.object({
   content: z.string(),
   step: z.number(),
+  attemptId: z.string().optional(),
+  phase: z.enum(["thinking", "main", "repair", "self-correction"]).optional(),
+  source: z.enum(["sdk-prepass", "provider"]).optional(),
+  outcome: z.enum(["completed", "failed"]).optional(),
+  error: z.string().optional(),
+  finishReason: z.string().optional(),
+  durationMs: z.number().optional(),
+  usage: z.object({
+    inputTokens: z.number(),
+    outputTokens: z.number(),
+    reasoningTokens: z.number().optional(),
+  }).optional(),
 });
 /** Inferred type of {@link ThinkingCompletedDataSchema}. */
 export type ThinkingCompletedData = z.infer<typeof ThinkingCompletedDataSchema>;
@@ -743,8 +756,17 @@ export type RequestContextData = z.infer<typeof RequestContextDataSchema>;
  */
 export const LlmRequestDataSchema = z.object({
   step: z.number(),
+  attemptId: z.string().optional(),
+  phase: z.enum(["thinking", "main", "repair", "self-correction"]).optional(),
   model: z.string(),
   provider: z.string().optional(),
+  tokenBudget: z.object({
+    requestedMaxTokens: z.number().optional(),
+    effectiveMaxTokens: z.number().optional(),
+    contextLimit: z.number().optional(),
+    estimatedInputTokens: z.number().optional(),
+    clampMargin: z.number().optional(),
+  }).optional(),
 
   /** Generation / sampling knobs (wire may still differ in casing). */
   params: z
@@ -752,6 +774,7 @@ export const LlmRequestDataSchema = z.object({
       temperature: z.number().optional(),
       maxTokens: z.number().optional(),
       maxCompletionTokens: z.number().optional(),
+      thinkingBudget: z.number().optional(),
       topP: z.number().optional(),
       stopSequences: z.array(z.string()).optional(),
       frequencyPenalty: z.number().optional(),
@@ -836,6 +859,10 @@ export type RunCompletedData = z.infer<typeof RunCompletedDataSchema>;
 export const LlmResponseDataSchema = z.object({
   /** Step number this response belongs to (matches llm.request.step). */
   step: z.number().optional(),
+  attemptId: z.string().optional(),
+  phase: z.enum(["thinking", "main", "repair", "self-correction"]).optional(),
+  outcome: z.enum(["completed", "failed", "incomplete"]).optional(),
+  error: z.string().optional(),
   /** Full assistant response text. */
   content: z.string(),
   /** Tool calls requested by the model. */

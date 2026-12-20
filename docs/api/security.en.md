@@ -4,7 +4,7 @@ description: "Secret redactor and injection detection (deprecated — use guard)
 lang: "en"
 type: "reference"
 category: "API Reference"
-version: "0.4.2"
+version: "0.26.7"
 sidebarLabel: "security"
 ---
 

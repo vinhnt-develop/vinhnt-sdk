@@ -6,7 +6,7 @@ import type {
   PendingTask,
   InterruptRecord,
 } from "./checkpoint.js";
-import type { Command } from "./interrupt.js";
+import { runWithResumeValue, type Command } from "./interrupt.js";
 import {
   DurableStateError,
   CheckpointError,
@@ -91,7 +91,7 @@ export class StateGraphExecutor {
         config,
       );
       await this.checkpointer.put(config, finalSnapshot);
-      return { snapshot: finalSnapshot, completed, output: undefined, interrupt: undefined };
+      return { snapshot: finalSnapshot, completed };
     }
 
     while (next.length > 0) {
@@ -178,7 +178,12 @@ export class StateGraphExecutor {
     );
     await this.checkpointer.put(config, finalSnapshot);
 
-    return { snapshot: finalSnapshot, completed, output, interrupt };
+    return {
+      snapshot: finalSnapshot,
+      completed,
+      ...(output !== undefined ? { output } : {}),
+      ...(interrupt !== undefined ? { interrupt } : {}),
+    };
   }
 
   /** Resume from an interrupt with a Command value. */
@@ -201,10 +206,18 @@ export class StateGraphExecutor {
       current = this.applyDelta(current, command.update);
     }
 
-    const tasks: PendingTask[] = existing.tasks.map((t) => ({
+    // Keep the interrupts un-resumed until the node that raised them actually
+    // runs again and consumes the resume value.
+    let tasks: PendingTask[] = existing.tasks.map((t) => ({
       ...t,
-      interrupts: t.interrupts.map((i) => ({ ...i, resumed: true })),
+      interrupts: t.interrupts.map((i) => ({ ...i })),
     }));
+
+    const pendingTask = tasks.find((t) => t.interrupts.some((i) => !i.resumed));
+    if (command.resume !== undefined && pendingTask !== undefined) {
+      // Re-run the interrupted node so interrupt() can return the resume value.
+      next = [pendingTask.name, ...next];
+    }
 
     let output: unknown;
     let completed = next.length === 0;
@@ -225,11 +238,32 @@ export class StateGraphExecutor {
         );
       }
 
-      const preSnapshot = this.makeSnapshot(config, current, next, config, tasks);
+      const preSnapshot = this.ensureCheckpointId(
+        this.makeSnapshot(config, current, next, config, tasks),
+        config,
+      );
       await this.checkpointer.put(config, preSnapshot);
 
+      const resumeTarget = pendingTask?.name === nodeId
+        ? pendingTask.interrupts.find((i) => !i.resumed)
+        : undefined;
+
       try {
-        const result = await node(current, config);
+        const result = resumeTarget !== undefined && command.resume !== undefined
+          ? await runWithResumeValue(
+              {
+                ...(resumeTarget.id !== undefined ? { interruptId: resumeTarget.id } : {}),
+                value: command.resume,
+              },
+              () => node(current, config),
+            )
+          : await node(current, config);
+
+        if (resumeTarget !== undefined && pendingTask !== undefined) {
+          tasks = tasks.map((t) => t.id === pendingTask.id
+            ? { ...t, interrupts: t.interrupts.map((i) => i.id === resumeTarget.id ? { ...i, resumed: true } : i) }
+            : t);
+        }
 
         if (this.isCommandLike(result)) {
           if (result.resume !== undefined) {
@@ -272,6 +306,12 @@ export class StateGraphExecutor {
             value: err.interruptValue,
             resumed: false,
           };
+          tasks.push({
+            id: err.interruptId,
+            name: nodeId,
+            interrupts: [{ id: err.interruptId, value: err.interruptValue, resumed: false }],
+            state: current,
+          });
           break;
         }
         throw err;
@@ -284,7 +324,12 @@ export class StateGraphExecutor {
     );
     await this.checkpointer.put(config, finalSnapshot);
 
-    return { snapshot: finalSnapshot, completed, output, interrupt };
+    return {
+      snapshot: finalSnapshot,
+      completed,
+      ...(output !== undefined ? { output } : {}),
+      ...(interrupt !== undefined ? { interrupt } : {}),
+    };
   }
 
   /** List all snapshots for a thread (time-travel history). */

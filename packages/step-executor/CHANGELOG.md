@@ -1,5 +1,120 @@
 # @vinhnt-sdk/step-executor
 
+## 0.26.7
+
+### Patch Changes
+
+- Reject empty provider-filtered turns instead of completing runs successfully, record filtered response outcomes, and improve prerequisite-aware tool repair guidance.
+- Updated dependencies
+  - @vinhnt-sdk/llm@0.26.7
+  - @vinhnt-sdk/event@0.26.7
+  - @vinhnt-sdk/guard@0.26.7
+  - @vinhnt-sdk/permission@0.26.7
+  - @vinhnt-sdk/schema@0.26.7
+  - @vinhnt-sdk/session@0.26.7
+  - @vinhnt-sdk/tools@0.26.7
+
+## 0.26.6
+
+### Patch Changes
+
+- Updated dependencies
+  - @vinhnt-sdk/llm@0.26.6
+  - @vinhnt-sdk/schema@0.26.6
+  - @vinhnt-sdk/event@0.26.6
+  - @vinhnt-sdk/guard@0.26.6
+  - @vinhnt-sdk/permission@0.26.6
+  - @vinhnt-sdk/session@0.26.6
+  - @vinhnt-sdk/tools@0.26.6
+
+## 0.26.5
+
+### Patch Changes
+
+- Improve model-attempt tracing and OpenAI-compatible wire diagnostics, reject incomplete or malformed model turns, preserve redacted response correlation for guardrail outcomes, and let file-write precondition failures enter self-correction instead of being misclassified as permission denials. Also tighten optional-field handling in durable state results.
+- Updated dependencies
+  - @vinhnt-sdk/schema@0.26.5
+  - @vinhnt-sdk/llm@0.26.5
+  - @vinhnt-sdk/tools@0.26.5
+  - @vinhnt-sdk/event@0.26.5
+  - @vinhnt-sdk/guard@0.26.5
+  - @vinhnt-sdk/permission@0.26.5
+  - @vinhnt-sdk/session@0.26.5
+
+## 0.26.4
+
+### Patch Changes
+
+- Updated dependencies
+  - @vinhnt-sdk/tools@0.26.4
+  - @vinhnt-sdk/llm@0.26.4
+  - @vinhnt-sdk/event@0.26.4
+  - @vinhnt-sdk/guard@0.26.4
+  - @vinhnt-sdk/permission@0.26.4
+  - @vinhnt-sdk/schema@0.26.4
+  - @vinhnt-sdk/session@0.26.4
+
+## 0.26.3
+
+### Patch Changes
+
+- @vinhnt-sdk/event@0.26.3
+  - @vinhnt-sdk/guard@0.26.3
+  - @vinhnt-sdk/llm@0.26.3
+  - @vinhnt-sdk/permission@0.26.3
+  - @vinhnt-sdk/schema@0.26.3
+  - @vinhnt-sdk/session@0.26.3
+  - @vinhnt-sdk/tools@0.26.3
+
+## 0.26.2
+
+### Patch Changes
+
+- @vinhnt-sdk/event@0.26.2
+  - @vinhnt-sdk/guard@0.26.2
+  - @vinhnt-sdk/llm@0.26.2
+  - @vinhnt-sdk/permission@0.26.2
+  - @vinhnt-sdk/schema@0.26.2
+  - @vinhnt-sdk/session@0.26.2
+  - @vinhnt-sdk/tools@0.26.2
+
+## 0.26.1
+
+### Patch Changes
+
+- @vinhnt-sdk/event@0.26.1
+  - @vinhnt-sdk/guard@0.26.1
+  - @vinhnt-sdk/llm@0.26.1
+  - @vinhnt-sdk/permission@0.26.1
+  - @vinhnt-sdk/schema@0.26.1
+  - @vinhnt-sdk/session@0.26.1
+  - @vinhnt-sdk/tools@0.26.1
+
+## 0.26.0
+
+### Patch Changes
+
+- Updated dependencies
+  - @vinhnt-sdk/schema@0.26.0
+  - @vinhnt-sdk/llm@0.26.0
+  - @vinhnt-sdk/event@0.26.0
+  - @vinhnt-sdk/guard@0.26.0
+  - @vinhnt-sdk/permission@0.26.0
+  - @vinhnt-sdk/session@0.26.0
+  - @vinhnt-sdk/tools@0.26.0
+
+## 0.25.3
+
+### Patch Changes
+
+- @vinhnt-sdk/event@0.25.3
+  - @vinhnt-sdk/guard@0.25.3
+  - @vinhnt-sdk/llm@0.25.3
+  - @vinhnt-sdk/permission@0.25.3
+  - @vinhnt-sdk/schema@0.25.3
+  - @vinhnt-sdk/session@0.25.3
+  - @vinhnt-sdk/tools@0.25.3
+
 ## 0.25.2
 
 ### Patch Changes

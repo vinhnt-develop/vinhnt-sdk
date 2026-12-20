@@ -1,7 +1,7 @@
 ---
 title: "@vinhnt-sdk/plugin"
 description: "Hook plugin và vòng đời"
-version: "0.4.2"
+version: "0.26.7"
 lang: "vi"
 type: "reference"
 category: "API Reference"

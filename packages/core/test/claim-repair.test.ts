@@ -130,6 +130,76 @@ describe("P0'-1 claim-vs-action repair", () => {
     expect(repairText).toMatch(/write_file|did not call/i);
   });
 
+  it.each([
+    "Tôi sẽ ghi nội dung vào file index.html.",
+    "Tôi đang tiến hành tạo file index.html cho bạn.",
+    "I will create the index.html file for you.",
+    "I'm going to write the file now.",
+  ])("repairs a future/progress file-action statement without a tool call: %s", async (content) => {
+    const model = new CapturingModel([
+      { content, finishReason: "stop" },
+      { content: "I need to use the file tool.", finishReason: "stop" },
+    ]);
+    const deps = makeDeps(model, [new FakeTool("write_file", undefined, undefined, "write")]);
+
+    await runLoop(deps, makeInput({ runModel: model }));
+
+    expect(model.seen).toHaveLength(2);
+    const repairText = model.seen[1]!
+      .map((message) => typeof message.content === "string" ? message.content : "")
+      .join("\n");
+    expect(repairText).toMatch(/did not call write_file/i);
+  });
+
+  it("repairs the observed read-then-future-write narration when the file is referenced first", async () => {
+    const model = new CapturingModel([
+      {
+        content: "Được rồi, tôi đã đọc file `index.html`. Bây giờ tôi sẽ ghi nội dung wireframe bố cục shadcn vào đó.",
+        finishReason: "stop",
+      },
+      {
+        content: "",
+        finishReason: "tool-calls",
+        toolCalls: [{ id: "write-1", name: "write_file", args: { path: "index.html", content: "wireframe" } }],
+      },
+      { content: "Đã ghi xong file index.html.", finishReason: "stop" },
+    ]);
+    const deps = makeDeps(model, [new FakeTool("write_file", undefined, undefined, "write")]);
+
+    const result = await runLoop(deps, makeInput({ runModel: model }));
+
+    expect(result.status).toBe("succeeded");
+    expect(model.seen).toHaveLength(3);
+    expect(model.requests[1]?.toolChoice).toBe("required");
+  });
+
+  it("does not repair generic file explanations without a direct file-action promise", async () => {
+    const model = new CapturingModel([
+      { content: "File này liên quan đến cấu hình. Bây giờ tôi sẽ giải thích cách ghi dữ liệu vào tệp đó.", finishReason: "stop" },
+    ]);
+    const deps = makeDeps(model, [new FakeTool("write_file", undefined, undefined, "write")]);
+
+    await runLoop(deps, makeInput({ runModel: model }));
+
+    expect(model.seen).toHaveLength(1);
+  });
+
+  it("fails truthfully when the model keeps promising a file action after bounded repair", async () => {
+    const promise = "Tôi sẽ ghi nội dung vào file index.html.";
+    const model = new CapturingModel([
+      { content: promise, finishReason: "stop" },
+      { content: promise, finishReason: "stop" },
+      { content: promise, finishReason: "stop" },
+    ]);
+    const deps = makeDeps(model, [new FakeTool("write_file", undefined, undefined, "write")]);
+
+    const result = await runLoop(deps, makeInput({ runModel: model }));
+
+    expect(result.status).toBe("failed");
+    expect(result.error).toMatch(/promised a file action but made no successful file-tool call/i);
+    expect(model.seen).toHaveLength(3);
+  });
+
   it("does NOT repair when finish_reason=tool_calls (handled by toolCallRepair path)", async () => {
     const model = new CapturingModel([
       { content: PROSE_FILE_CLAIM, finishReason: "tool-calls" },

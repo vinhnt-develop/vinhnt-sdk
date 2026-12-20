@@ -7,6 +7,7 @@ import type {
   RequestId,
   RunId,
   TraceId,
+  KnownRunEvent,
 } from "@vinhnt-sdk/schema";
 
 const testCtx: RequestContext = {
@@ -33,7 +34,7 @@ function makeProvider(contextLimit: number | undefined): { model: ModelProvider;
   return { model, generate };
 }
 
-function makeCaller(model: ModelProvider, maxTokens: number): ModelCaller {
+function makeCaller(model: ModelProvider, maxTokens: number, events?: Array<Omit<KnownRunEvent, "sequence">>): ModelCaller {
   const deps: ModelCallerDeps = {
     defaultModel: model,
     modelRegistry: undefined,
@@ -42,7 +43,7 @@ function makeCaller(model: ModelProvider, maxTokens: number): ModelCaller {
     thinkingPrompt: "",
     pluginManager: undefined,
     logger: undefined,
-    emitEvent: async () => {},
+    emitEvent: async (event) => { events?.push(event as Omit<KnownRunEvent, "sequence">); },
     modelForRun: () => undefined,
     setModelForRun: () => {},
     getAvailableTools: () => [],
@@ -109,5 +110,30 @@ describe("E5b maxTokens context clamp", () => {
     );
     const sent = generate.mock.calls[0]![0] as ModelRequest;
     expect(sent.maxTokens).toBe(4_952);
+  });
+
+  it("TC06_records_requested_and_effective_token_budgets_and_correlates_response", async () => {
+    const { model } = makeProvider(8_000);
+    const events: Array<Omit<KnownRunEvent, "sequence">> = [];
+    const caller = makeCaller(model, 16_384, events);
+    await caller.callModelStream(
+      [{ role: "user", content: "x".repeat(4_000) }],
+      1, "run_e5b" as RunId, testCtx, new AbortController().signal,
+    );
+    const request = events.find((event) => event.type === "llm.request");
+    const response = events.find((event) => event.type === "llm.response");
+    expect(request?.data).toMatchObject({
+      phase: "main",
+      tokenBudget: {
+        requestedMaxTokens: 16_384,
+        effectiveMaxTokens: 4_952,
+        contextLimit: 8_000,
+        estimatedInputTokens: 1_000,
+        clampMargin: 2_048,
+      },
+      params: { maxTokens: 4_952 },
+    });
+    expect((response?.data as { attemptId?: string }).attemptId)
+      .toBe((request?.data as { attemptId?: string }).attemptId);
   });
 });

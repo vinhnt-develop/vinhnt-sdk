@@ -1,5 +1,86 @@
 # @vinhnt-sdk/provider-openai-compatible
 
+## 0.26.7
+
+### Patch Changes
+
+- @vinhnt-sdk/config@0.26.7
+  - @vinhnt-sdk/guard@0.26.7
+  - @vinhnt-sdk/schema@0.26.7
+
+## 0.26.6
+
+### Patch Changes
+
+- Prevent false-success when an agent promises a file action without a successful tool result, correlate each model attempt with its terminal outcome, and make full request snapshots configurable while preserving existing SDK defaults.
+- Updated dependencies
+  - @vinhnt-sdk/schema@0.26.6
+  - @vinhnt-sdk/config@0.26.6
+  - @vinhnt-sdk/guard@0.26.6
+
+## 0.26.5
+
+### Patch Changes
+
+- Improve model-attempt tracing and OpenAI-compatible wire diagnostics, reject incomplete or malformed model turns, preserve redacted response correlation for guardrail outcomes, and let file-write precondition failures enter self-correction instead of being misclassified as permission denials. Also tighten optional-field handling in durable state results.
+- Updated dependencies
+  - @vinhnt-sdk/schema@0.26.5
+  - @vinhnt-sdk/config@0.26.5
+  - @vinhnt-sdk/guard@0.26.5
+
+## 0.26.4
+
+### Patch Changes
+
+- @vinhnt-sdk/config@0.26.4
+  - @vinhnt-sdk/guard@0.26.4
+  - @vinhnt-sdk/schema@0.26.4
+
+## 0.26.3
+
+### Patch Changes
+
+- @vinhnt-sdk/config@0.26.3
+  - @vinhnt-sdk/guard@0.26.3
+  - @vinhnt-sdk/schema@0.26.3
+
+## 0.26.2
+
+### Patch Changes
+
+- @vinhnt-sdk/config@0.26.2
+  - @vinhnt-sdk/guard@0.26.2
+  - @vinhnt-sdk/schema@0.26.2
+
+## 0.26.1
+
+### Patch Changes
+
+- @vinhnt-sdk/config@0.26.1
+  - @vinhnt-sdk/guard@0.26.1
+  - @vinhnt-sdk/schema@0.26.1
+
+## 0.26.0
+
+### Minor Changes
+
+- The `onWireRequest` callback now receives optional SDK `callMetadata` (`attemptId` and `phase`) as a third argument. The metadata remains diagnostic-only and is not serialized in the upstream request body.
+
+### Patch Changes
+
+- Updated dependencies
+  - @vinhnt-sdk/schema@0.26.0
+  - @vinhnt-sdk/config@0.26.0
+  - @vinhnt-sdk/guard@0.26.0
+
+## 0.25.3
+
+### Patch Changes
+
+- @vinhnt-sdk/config@0.25.3
+  - @vinhnt-sdk/guard@0.25.3
+  - @vinhnt-sdk/schema@0.25.3
+
 ## 0.25.2
 
 ### Patch Changes

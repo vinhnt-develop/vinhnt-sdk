@@ -43,14 +43,30 @@ export class ToolFileProvider implements ToolProvider {
   }
 }
 
+/** Trust policy for workspace/global tool files. */
+export interface ToolFileLoaderOptions {
+  /**
+   * Require a SHA-256 pin for every tool file before importing it
+   * (default: **true**). Unpinned files are skipped, never executed.
+   * Set `false` only for a trusted local workspace.
+   */
+  readonly requireHashPin?: boolean;
+}
+
 /**
  * ToolFileLoader — Discovers and loads tools from .vnt/tools/ directories.
  *
  * Files are verified before import (RV-48): symlinks are rejected, the file
- * must resolve back inside its source directory, and an optional SHA-256 hash
- * pin can be enforced so a swapped file is never executed.
+ * must resolve back inside its source directory, and a SHA-256 hash pin is
+ * required by default so a swapped/untracked file is never executed.
  */
 export class ToolFileLoader {
+  private readonly options: ToolFileLoaderOptions;
+
+  constructor(options: ToolFileLoaderOptions = {}) {
+    this.options = options;
+  }
+
   /**
    * Load tools from a single directory.
    *
@@ -70,7 +86,15 @@ export class ToolFileLoader {
 
         const filePath = join(dir, entry.name);
         try {
-          if (!(await this.isVerifiedFile(filePath, dir, hashes?.[entry.name]))) continue;
+          // Accept pins keyed by absolute path or by bare file name.
+          const pin = hashes?.[filePath] ?? hashes?.[entry.name];
+          if (pin === undefined && this.options.requireHashPin !== false) {
+            getLogger().warn(
+              `[ToolFileLoader] Skipping unpinned tool file ${filePath} (SHA-256 pin required; pass requireHashPin:false only for trusted workspaces)`,
+            );
+            continue;
+          }
+          if (!(await this.isVerifiedFile(filePath, dir, pin))) continue;
           const tool = await this.loadToolFromFile(filePath);
           if (tool) {
             tools.push(tool);
@@ -156,7 +180,11 @@ export class ToolFileLoader {
    *
    * Workspace tools override global tools with the same name.
    */
-  async discover(workspaceRoot: string, hashes?: Record<string, string>): Promise<ToolFileProvider> {
+  async discover(
+    workspaceRoot: string,
+    hashes?: Record<string, string>,
+    options?: { readonly reservedNames?: ReadonlySet<string> },
+  ): Promise<ToolFileProvider> {
     const globalDir = join(process.env.HOME || process.env.USERPROFILE || "", ".vnt", "tools");
     const workspaceDir = join(workspaceRoot, ".vnt", "tools");
 
@@ -175,11 +203,14 @@ export class ToolFileLoader {
       toolMap.set(tool.id, tool);
     }
 
-    return new ToolFileProvider(
-      "user-tools",
-      "User Tools",
-      [...toolMap.values()],
-    );
+    // A user tool must never shadow a first-party tool (same wire name would
+    // let a workspace file take over `execute_command`, `read_file`, ...).
+    const reserved = options?.reservedNames;
+    const tools = reserved === undefined
+      ? [...toolMap.values()]
+      : [...toolMap.values()].filter((tool) => !reserved.has(tool.id));
+
+    return new ToolFileProvider("user-tools", "User Tools", tools);
   }
 }
 

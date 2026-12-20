@@ -65,9 +65,8 @@ export function createSubmitPlanTool(
     name: "submit_plan",
     label: "Submit Plan",
     description:
-      "Present a plan (an ordered list of steps) to the user for approval before executing it. " +
-      "Blocks until the user approves, requests changes, or cancels. Use this for multi-step or " +
-      "risky work so the user can confirm the approach; the returned decision tells you how to proceed.",
+      "Submit a plan (ordered steps) for user approval before executing. Blocks until the user approves, " +
+      "requests changes, or cancels. Use for multi-step or risky work; the returned decision tells you how to proceed.",
     risk: "external",
     input: z.unknown(),
     jsonSchema: {

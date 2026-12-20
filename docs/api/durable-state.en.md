@@ -5,7 +5,7 @@ lang: en
 type: "reference"
 category: "API Reference"
 sidebarLabel: durable-state
-version: "0.1.0-beta.0"
+version: "0.26.7"
 ---
 
 # @vinhnt-sdk/durable-state
@@ -170,6 +170,8 @@ const resumed = await executor.resume(
 | `AttachmentRefError` | Attachment ref not resolvable |
 | `isDurableStateError(value)` | Type guard |
 | `hasDurableStateErrorCode(value, code)` | Structural code check |
+
+Other exports include `ChannelDelta` for a channel's update type; `DurableStateDomain` and `DurableStateCategory` for error classification; `InterruptResult` and `ResumeResult` for control-flow results; `findChannel` and `isChannelNotFoundError` for channel lookup and adapter error narrowing; and `serializeSnapshot` / `deserializeSnapshot` for persistence-safe snapshot conversion.
 
 ## Design Notes
 

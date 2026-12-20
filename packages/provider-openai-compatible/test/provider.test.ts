@@ -83,6 +83,54 @@ describe("OpenAICompatibleProvider.baseUrl validation (RV-50)", () => {
 });
 
 describe("OpenAICompatibleProvider.generate", () => {
+  it("waits for async wire diagnostics before a streamed call completes", async () => {
+    const sse = [
+      'data: {"choices":[{"index":0,"delta":{"content":"ok"},"finish_reason":null}]}',
+      'data: {"choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}',
+      "data: [DONE]",
+      "",
+    ].join("\n\n");
+    let responsePersisted = false;
+    const p = new OpenAICompatibleProvider({
+      baseUrl: "https://api.example.com/v1",
+      apiKey: "test-key",
+      defaultModel: "model-x",
+      fetchImpl: vi.fn(async () => sseBody(sse)) as unknown as typeof fetch,
+      onWireResponse: async (_url, _status, body) => {
+        expect(body).toMatchObject({ rawBody: sse });
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        responsePersisted = true;
+      },
+    });
+
+    for await (const _event of p.stream(request())) {
+      // Consume through the terminal stream event.
+    }
+
+    expect(responsePersisted).toBe(true);
+  });
+
+  it("passes SDK call correlation to diagnostics without serializing it into the wire body", async () => {
+    const fetchMock = vi.fn(async () => jsonBody({
+      id: "resp-correlation", object: "chat.completion", created: 1, model: "model-x",
+      choices: [{ index: 0, message: { role: "assistant", content: "ok" }, finish_reason: "stop" }],
+    }));
+    let observedAttemptId: string | undefined;
+    const p = new OpenAICompatibleProvider({
+      baseUrl: "https://api.example.com/v1",
+      apiKey: "test-key",
+      defaultModel: "model-x",
+      fetchImpl: fetchMock as unknown as typeof fetch,
+      onWireRequest: (_url, _body, callMetadata) => { observedAttemptId = callMetadata?.attemptId; },
+    });
+
+    await p.generate(request({ callMetadata: { attemptId: "attempt-wire-1", phase: "repair" } }));
+
+    expect(observedAttemptId).toBe("attempt-wire-1");
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(JSON.parse(init.body as string)).not.toHaveProperty("callMetadata");
+  });
+
   it("POSTs an OpenAI body to /chat/completions with Bearer auth", async () => {
     const fetchMock = vi.fn(async () => jsonBody({
       id: "resp-1", object: "chat.completion", created: 1, model: "model-x",

@@ -1,11 +1,11 @@
 /**
- * Memory tier â€” string type, NOT closed union.
+ * Memory tier — string type, NOT closed union.
  * Users can register custom tiers via MemoryStore adapter.
  */
 export type MemoryTier = string;
 
 /**
- * Default memory tiers â€” exported for convenience.
+ * Default memory tiers — exported for convenience.
  */
 export const KNOWN_MEMORY_TIERS = ["working", "session", "long-term"] as const;
 

@@ -53,6 +53,14 @@ function validateStructuredOutput(schema: z.ZodTypeAny, output: string): unknown
 /** Data-free transcript row stored when a denied output cannot be sanitized. */
 export const GUARDRAIL_OUTPUT_PLACEHOLDER = "[Output blocked by output guardrail]";
 
+const TRUNCATED_FINISH_REASONS = new Set([
+  "length",
+  "max-tokens",
+  "max-token",
+  "max-output-tokens",
+  "max-completion-tokens",
+]);
+
 /** Use guardrail-provided sanitized content when available; never fall back to the denied candidate. */
 function sanitizedGuardrailOutput(result: GuardrailResult): string {
   if (result.modifiedContent === undefined) return "";
@@ -128,6 +136,12 @@ export interface RunLoopInput {
   userContentParts?: readonly { type: string; text?: string; image?: string; mimeType?: string }[];
   runModel: ModelProvider;
   runSessionState?: SessionRuntimeState;
+  /**
+   * Tokens already spent earlier in the same logical run (handoff legs).
+   * Seeded into the totals so the continuation's `run.completed` and returned
+   * usage are cumulative instead of resetting to this leg only.
+   */
+  carryTokens?: { readonly inputTokens: number; readonly outputTokens: number };
   addSessionMessage: (sid: string | undefined, role: string, content: string, extra?: Record<string, unknown>) => Promise<void>;
   emitEvent: (event: { id: string; runId: RunId; type: string; occurredAt: string; traceId: string; data: Record<string, unknown> }, persist?: boolean) => Promise<void>;
   setState: (runId: RunId, state: string) => void;
@@ -430,6 +444,25 @@ const VN_CLAIM_PATTERN =
 const VN_CLAIM_RE = new RegExp(VN_CLAIM_PATTERN, "i");
 const VN_CLAIM_ASCII_RE = new RegExp(stripDiacritics(VN_CLAIM_PATTERN), "i");
 const EN_CLAIM_RE = /(?:created?|wrote|saved|generated|written)\s+(?:one\s+|a\s+|the\s+)?(?:new\s+)?file/i;
+/** Future/progress statements can falsely read like a completed file action. */
+const VN_FILE_INTENT_RE = new RegExp(
+  String.raw`(?:tôi|mình|ta|tớ|tao|em)\s+(?:(?:sẽ|đang|sắp)\s+|đang\s+tiến\s+hành\s+)?(?:${VN_FILE_VERBS})(?:\s+\S+){0,5}\s+${VN_FILE_OBJECT}`,
+  "i",
+);
+const VN_FILE_INTENT_ASCII_RE = new RegExp(stripDiacritics(VN_FILE_INTENT_RE.source), "i");
+// Handle progress narration that refers back to a file mentioned immediately
+// before the action clause ("đã đọc file X. Bây giờ tôi sẽ ghi ... vào đó").
+// Requiring a nearby deictic destination avoids matching generic explanations
+// that merely discuss files and future actions in the same paragraph.
+const VN_REFERENCED_FILE_INTENT_RE = new RegExp(
+  String.raw`${VN_FILE_OBJECT}\b[^\n]{0,140}?(?:bây\s+giờ\s+)?(?:tôi|mình|ta|tớ|tao|em)\s+(?:sẽ|đang|sắp)\s+(?:${VN_FILE_VERBS})[^\n.!?]{0,120}?(?:vào\s+(?:đó|nó)|vào\s+(?:file|tập\s+tin)\b)`,
+  "i",
+);
+const VN_REFERENCED_FILE_INTENT_ASCII_RE = new RegExp(
+  stripDiacritics(VN_REFERENCED_FILE_INTENT_RE.source),
+  "i",
+);
+const EN_FILE_INTENT_RE = /(?:\b(?:i['’]ll|we['’]ll|i|we)\s+(?:will\s+)?(?:create|write|edit|update|save|generate|modify)\b[\s\S]{0,80}\bfile\b|\b(?:i['’]m|we['’]re)\s+(?:going\s+to\s+)?(?:create|write|edit|update|save|generate|modify)\b[\s\S]{0,80}\bfile\b|\b(?:i\s+am|we\s+are)\s+(?:going\s+to\s+)?(?:create|write|edit|update|save|generate|modify)\b[\s\S]{0,80}\bfile\b|\b(?:creating|writing|editing|updating|saving|generating|modifying)\s+(?:the\s+|a\s+|an\s+)?file\b)/i;
 
 /**
  * File-mutating tools: once one of these succeeded earlier in the run, a later
@@ -455,7 +488,12 @@ function detectMissedFileAction(content: string, finishReason: string | undefine
   const hasClaim =
     VN_CLAIM_RE.test(norm) ||
     VN_CLAIM_ASCII_RE.test(stripDiacritics(norm)) ||
-    EN_CLAIM_RE.test(norm);
+    EN_CLAIM_RE.test(norm) ||
+    VN_FILE_INTENT_RE.test(norm) ||
+    VN_FILE_INTENT_ASCII_RE.test(stripDiacritics(norm)) ||
+    VN_REFERENCED_FILE_INTENT_RE.test(norm) ||
+    VN_REFERENCED_FILE_INTENT_ASCII_RE.test(stripDiacritics(norm)) ||
+    EN_FILE_INTENT_RE.test(norm);
   // An explicit claim ("Đã tạo file X." = 25 chars) must repair even when
   // short — the length floor only guards the heuristic paths below.
   if (!hasClaim && text.length < 40) return false;
@@ -558,6 +596,10 @@ async function processStep(deps: RunLoopDeps, input: StepInput): Promise<StepOut
           input.disableTools,
           toolChoiceOverride,
           !outputGuardrailsActive,
+          input.forceToolChoice || (input.toolCallRepairAttempts ?? 0) > 0 ||
+            (input.claimRepairAttempts ?? 0) > 0 || (input.suppressedRepairAttempts ?? 0) > 0
+            ? "repair"
+            : "main",
         ), stepTimeoutController.signal);
     } catch (err: unknown) {
       if (stepTimeoutController.signal.aborted && !runAbort.signal.aborted) {
@@ -628,6 +670,10 @@ async function processStep(deps: RunLoopDeps, input: StepInput): Promise<StepOut
                 input.disableTools,
                 toolChoiceOverride,
                 !outputGuardrailsActive,
+                input.forceToolChoice || (input.toolCallRepairAttempts ?? 0) > 0 ||
+                  (input.claimRepairAttempts ?? 0) > 0 || (input.suppressedRepairAttempts ?? 0) > 0
+                  ? "repair"
+                  : "main",
               ), stepTimeoutController.signal);
             break;
           } catch {
@@ -675,6 +721,10 @@ async function processStep(deps: RunLoopDeps, input: StepInput): Promise<StepOut
               input.disableTools,
               toolChoiceOverride,
               !outputGuardrailsActive,
+              input.forceToolChoice || (input.toolCallRepairAttempts ?? 0) > 0 ||
+                (input.claimRepairAttempts ?? 0) > 0 || (input.suppressedRepairAttempts ?? 0) > 0
+                ? "repair"
+                : "main",
             ),
             stepTimeoutController.signal,
           );
@@ -682,6 +732,80 @@ async function processStep(deps: RunLoopDeps, input: StepInput): Promise<StepOut
           throw err;
         }
       }
+    }
+
+    // A provider-declared error is not a valid final answer. Keep it distinct
+    // from an ordinary stop so malformed function calls cannot fall through
+    // the no-tool path and complete the run as succeeded.
+    const normalizedFinishReason = response.finishReason
+      ?.toLowerCase()
+      .replace(/_/g, "-");
+    const malformedFinish = normalizedFinishReason?.startsWith("malformed-") ?? false;
+    const truncatedFinish = TRUNCATED_FINISH_REASONS.has(normalizedFinishReason ?? "");
+    // Safety/recitation filters can return HTTP 200 with no candidate text or
+    // tool calls. Treating that shape as an ordinary stop creates a successful
+    // run with an empty answer after a tool failure (Google RECITATION is
+    // normalized to content_filter by its agent-owned adapter).
+    const filteredWithoutOutput =
+      normalizedFinishReason === "content-filter" &&
+      (response.toolCalls?.length ?? 0) === 0 &&
+      !(response.content ?? "").trim();
+    // A text-only response that hit an output limit is not a completed model
+    // turn. Tool calls on a truncated response are handled below by the
+    // existing suppression-and-repair path; malformed calls are never safe to
+    // execute, even if a provider also returned a partial call payload.
+    if (
+      normalizedFinishReason === "error" ||
+      malformedFinish ||
+      filteredWithoutOutput ||
+      (truncatedFinish && (response.toolCalls?.length ?? 0) === 0)
+    ) {
+      // ModelCaller defers successful response events while output guardrails
+      // are active so denied content cannot leak into the event store. A
+      // rejected provider response exits before the guardrail branch below,
+      // so persist a safe diagnostic event here with only outcome metadata.
+      if (outputGuardrailsActive) {
+        const upstreamFinishReason = response.metadata?.upstreamFinishReason;
+        await input.emitEvent?.({
+          id: crypto.randomUUID(),
+          runId,
+          type: "llm.response",
+          occurredAt: new Date().toISOString(),
+          traceId: ctx.traceId,
+          data: {
+            step: input.step,
+            ...(response.callMetadata ? {
+              attemptId: response.callMetadata.attemptId,
+              phase: response.callMetadata.phase,
+            } : {}),
+            outcome: truncatedFinish ? "incomplete" : "failed",
+            content: "",
+            finishReason: response.finishReason,
+            usage: {
+              inputTokens: response.usage?.promptTokens ?? response.usage?.inputTokens ?? 0,
+              outputTokens: response.usage?.completionTokens ?? response.usage?.outputTokens ?? 0,
+              ...(response.usage?.reasoningTokens !== undefined
+                ? { reasoningTokens: response.usage.reasoningTokens }
+                : {}),
+            },
+            durationMs: Math.max(0, Date.now() - chatStartMs),
+            model: response.model ?? runModel.model,
+            provider: response.provider ?? runModel.provider,
+            metadata: {
+              contentRedacted: true,
+              responseRejected: true,
+              toolCallCount: response.toolCalls?.length ?? 0,
+              ...(typeof upstreamFinishReason === "string" && upstreamFinishReason.length <= 128
+                ? { upstreamFinishReason }
+                : {}),
+            },
+          },
+        });
+      }
+      throw new KernelError(
+        "model_failed",
+        `Model response ended with finish_reason=${response.finishReason}; refusing to complete the run as successful.`,
+      );
     }
 
     // G3.1 — record the chat span for this step's model call (success path;
@@ -747,9 +871,34 @@ async function processStep(deps: RunLoopDeps, input: StepInput): Promise<StepOut
             `[run-loop] failed to persist rejected-output placeholder: ${persistErr instanceof Error ? persistErr.message : String(persistErr)}`,
           );
         }
-        // Halt the run. The denied candidate was never persisted as an
-        // `llm.response` event because response events are deferred while
-        // output guardrails are active.
+        // Record a redacted terminal model-call event so trajectory can pair
+        // this attempt with its request without persisting denied content.
+        await input.emitEvent?.({
+          id: crypto.randomUUID(),
+          runId,
+          type: "llm.response",
+          occurredAt: new Date().toISOString(),
+          traceId: ctx.traceId,
+          data: {
+            step: input.step,
+            ...(response.callMetadata ? {
+              attemptId: response.callMetadata.attemptId,
+              phase: response.callMetadata.phase,
+              ...(response.callMetadata.outcome ? { outcome: response.callMetadata.outcome } : {}),
+            } : {}),
+            content: "",
+            finishReason: response.finishReason,
+            usage: {
+              inputTokens: response.usage?.promptTokens ?? response.usage?.inputTokens ?? 0,
+              outputTokens: response.usage?.completionTokens ?? response.usage?.outputTokens ?? 0,
+            },
+            durationMs: Math.max(0, Date.now() - chatStartMs),
+            model: response.model ?? runModel.model,
+            provider: response.provider ?? runModel.provider,
+            metadata: { contentRedacted: true, outputGuardrail: "denied" },
+          },
+        });
+        // Halt the run; the denied candidate is never persisted.
         throw new KernelError("guardrail_denied", `Output guardrail denied: ${guardrailResult.reason ?? "unknown reason"}`);
       }
       // If guardrail modified content, use the modified version
@@ -768,6 +917,11 @@ async function processStep(deps: RunLoopDeps, input: StepInput): Promise<StepOut
         traceId: ctx.traceId,
         data: {
           step: input.step,
+          ...(response.callMetadata ? {
+            attemptId: response.callMetadata.attemptId,
+            phase: response.callMetadata.phase,
+            ...(response.callMetadata.outcome ? { outcome: response.callMetadata.outcome } : {}),
+          } : {}),
           content: finalContent,
           ...(response.toolCalls?.length ? { toolCalls: response.toolCalls } : {}),
           ...(response.finishReason ? { finishReason: response.finishReason } : {}),
@@ -804,8 +958,7 @@ async function processStep(deps: RunLoopDeps, input: StepInput): Promise<StepOut
     let effectiveToolCalls = toolCalls;
     if (
       toolCalls.length > 0 &&
-      (safetyFr === "content-filter" || safetyFr === "content_filter" ||
-        safetyFr === "length" || safetyFr === "max-tokens" || safetyFr === "max_tokens")
+      (safetyFr === "content-filter" || TRUNCATED_FINISH_REASONS.has(safetyFr))
     ) {
       effectiveToolCalls = [];
       suppressedToolCalls = true;
@@ -910,12 +1063,11 @@ async function processStep(deps: RunLoopDeps, input: StepInput): Promise<StepOut
       // P0'-1 Claim-vs-action: finish_reason=stop but content claims file work
       // and no tools ran — force a repair turn with tool_choice=required.
       const claimRepairs = input.claimRepairAttempts ?? 0;
-      if (
+      const missedFileAction =
         !input.disableTools &&
-        claimRepairs < 2 &&
         !input.fileActionSucceeded &&
-        detectMissedFileAction(finalContent, response.finishReason)
-      ) {
+        detectMissedFileAction(finalContent, response.finishReason);
+      if (missedFileAction && claimRepairs < 2) {
         messages.push({
           role: "user",
           content: `[System] You described creating or modifying a file in your last message, but you did not call write_file/edit_file/apply_patch — nothing was written to disk. Call the appropriate file tool NOW with the actual content. Do not repeat the file body only in chat.`,
@@ -933,6 +1085,12 @@ async function processStep(deps: RunLoopDeps, input: StepInput): Promise<StepOut
           claimRepairAttempts: claimRepairs + 1,
           forceToolChoiceNext: true,
         };
+      }
+      if (missedFileAction) {
+        throw new KernelError(
+          "missed_tool_calls",
+          `Model claimed or promised a file action but made no successful file-tool call after ${claimRepairs} repair attempts`,
+        );
       }
 
       return {
@@ -1111,8 +1269,8 @@ export async function runLoop(
     agentName: deps.currentAgent?.profile.name,
   });
   let runTraceStatus: RunTraceStatus = "ok";
-  let totalInputTokens = 0;
-  let totalOutputTokens = 0;
+  let totalInputTokens = input.carryTokens?.inputTokens ?? 0;
+  let totalOutputTokens = input.carryTokens?.outputTokens ?? 0;
   let messages: ChatMessage[] = [];
   let step = 0;
   let finalOutput = "";
@@ -1576,6 +1734,13 @@ export async function runLoop(
         await deps.pluginManager?.fireHook("onRunCompleted", { status: "succeeded", output: finalOutput });
         await finalizeSessionTitle(deps, sessionId, prompt);
         setState(runId, "completed");
+        // Same terminal bookkeeping as the end_turn path: a run that succeeded
+        // by exhausting maxSteps must not leave isRunning=true / stale messages.
+        if (runSessionState) {
+          runSessionState.resetMessages(messages);
+          runSessionState.step = step + 1;
+          runSessionState.isRunning = false;
+        }
         await saveFinalSnapshot("succeeded");
         return { totalSteps: step + 1, status: "succeeded", output: finalOutput, totalInputTokens, totalOutputTokens, durationMs, ...(handoffResult ? { handoff: handoffResult } : {}) };
       }

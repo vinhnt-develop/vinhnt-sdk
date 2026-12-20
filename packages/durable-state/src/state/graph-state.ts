@@ -68,7 +68,7 @@ export type { Overwrite } from "./channel.js";
 export class StateGraphBuilder {
   private readonly id: string;
   private readonly name: string;
-  private readonly description?: string;
+  private readonly description: string | undefined;
   private readonly channels = new Map<string, StateChannel<any, any>>();
   private readonly reducers = new Map<string, (current: any, delta: any) => any>();
 

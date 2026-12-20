@@ -4,7 +4,7 @@
  * generation, fire model-call hooks, count tokens and emit token/cost events.
  */
 
-import type { RunId, RequestContext, KnownRunEvent, ToolChoice, ResponseFormat, StreamOptions } from "@vinhnt-sdk/schema";
+import type { RunId, RequestContext, KnownRunEvent, ToolChoice, ResponseFormat, StreamOptions, LlmCallPhase } from "@vinhnt-sdk/schema";
 import { VntError, ConfigurationError, approximateTokens } from "@vinhnt-sdk/schema";
 import type {
   ChatMessage,
@@ -42,6 +42,20 @@ function estimateInputTokens(request: ModelRequest, model: ModelProvider): numbe
   return total;
 }
 
+function responseOutcome(finishReason: string | undefined): "completed" | "failed" | "incomplete" | undefined {
+  if (!finishReason) return undefined;
+  const normalized = finishReason.toLowerCase().replace(/_/g, "-");
+  if (
+    normalized === "error" ||
+    normalized === "content-filter" ||
+    normalized.startsWith("malformed-")
+  ) return "failed";
+  if (["length", "max-token", "max-tokens", "max-output-tokens", "max-completion-tokens"].includes(normalized)) {
+    return "incomplete";
+  }
+  return "completed";
+}
+
 /**
  * Minimal structural hook surface used by the model caller.
  *
@@ -67,6 +81,8 @@ export interface ModelCallerDeps {
   maxTokens: number;
   thinkingBudget: number;
   thinkingPrompt: string;
+  /** Include full prompt/tool contents in `llm.request` events; defaults to true. */
+  readonly captureRequestSnapshot?: boolean;
   readonly pluginManager: ModelCallerPluginHooks | undefined;
   readonly logger: ModelCallerLogger | undefined;
   emitEvent(event: Omit<KnownRunEvent, "sequence">, persist?: boolean): Promise<void>;
@@ -193,7 +209,9 @@ export class ModelCaller {
     disableTools?: boolean,
     toolChoiceOverride?: ToolChoice,
     persistResponseEvent = true,
+    phase: LlmCallPhase = "main",
   ): Promise<ModelResponse> {
+    const attemptId = crypto.randomUUID();
     const availableTools = disableTools ? [] : this.deps.getAvailableTools(runId);
     // Last/no-tools step: force tool_choice=none so the model cannot emit calls
     // that would be dropped. Repair paths may override with "required".
@@ -241,6 +259,9 @@ export class ModelCaller {
     if (beforeCallResult?.modified?.request) {
       request = beforeCallResult.modified.request as unknown as ModelRequest;
     }
+    // Re-apply SDK correlation after mutable plugin hooks; this metadata is
+    // consumed by provider diagnostics and must never become a wire field.
+    request = { ...request, callMetadata: { attemptId, phase, ...(runId ? { runId } : {}) } };
 
     // Resolve model: explicit provider from request/ctx takes precedence over agent config
     let model = this.getActiveModel(runId);
@@ -258,6 +279,14 @@ export class ModelCaller {
     let reasoningTokens = 0;
     let cacheReadTokens = 0;
     let cacheWriteTokens = 0;
+    let responseMetadata: Record<string, unknown> | undefined;
+    let tokenBudget: {
+      requestedMaxTokens: number;
+      effectiveMaxTokens: number;
+      contextLimit: number;
+      estimatedInputTokens: number;
+      clampMargin: number;
+    } | undefined;
 
     // E5b: clamp the requested completion budget so prompt + completion never
     // exceeds the model's context window (providers 400/overflow otherwise).
@@ -265,14 +294,23 @@ export class ModelCaller {
     // floor at MIN_COMPLETION_TOKENS so a huge prompt never yields ≤ 0.
     {
       const contextLimit = model.contextLimit ?? DEFAULT_CONTEXT_WINDOW;
-      const requestedMaxTokens = agentMaxTokens ?? this.deps.maxTokens;
-      const availableForOutput =
-        contextLimit - estimateInputTokens(request, model) - MAX_TOKENS_CLAMP_MARGIN;
+      const requestedMaxTokens = request.maxCompletionTokens ?? request.maxTokens ?? agentMaxTokens ?? this.deps.maxTokens;
+      const estimatedInputTokens = estimateInputTokens(request, model);
+      const availableForOutput = contextLimit - estimatedInputTokens - MAX_TOKENS_CLAMP_MARGIN;
       const effectiveMaxTokens = Math.max(
         MIN_COMPLETION_TOKENS,
         Math.min(requestedMaxTokens, availableForOutput),
       );
-      if (request.maxTokens !== effectiveMaxTokens) {
+      tokenBudget = {
+        requestedMaxTokens,
+        effectiveMaxTokens,
+        contextLimit,
+        estimatedInputTokens,
+        clampMargin: MAX_TOKENS_CLAMP_MARGIN,
+      };
+      if (request.maxCompletionTokens !== undefined && request.maxCompletionTokens !== effectiveMaxTokens) {
+        request = { ...request, maxCompletionTokens: effectiveMaxTokens };
+      } else if (request.maxTokens !== effectiveMaxTokens) {
         request = { ...request, maxTokens: effectiveMaxTokens };
       }
     }
@@ -282,13 +320,16 @@ export class ModelCaller {
     // Shape: params (generation) + prompt (assembly) + optional snapshot — AGENTS.md §2b.
     if (runId) {
       const snapMessages = request.messages ?? messages;
-      const promptSystem = snapMessages[0]?.role === "system"
-        ? getTextContent(snapMessages[0].content)
+      const captureRequestSnapshot = this.deps.captureRequestSnapshot !== false;
+      const systemMessage = snapMessages.find((message) => message.role === "system");
+      const promptSystem = systemMessage
+        ? getTextContent(systemMessage.content)
         : undefined;
       const genParams = {
         ...(request.temperature != null ? { temperature: request.temperature } : {}),
         ...(request.maxTokens != null ? { maxTokens: request.maxTokens } : {}),
         ...(request.maxCompletionTokens != null ? { maxCompletionTokens: request.maxCompletionTokens } : {}),
+        ...(request.thinkingBudget != null ? { thinkingBudget: request.thinkingBudget } : {}),
         ...(request.topP != null ? { topP: request.topP } : {}),
         ...(request.stopSequences?.length ? { stopSequences: [...request.stopSequences] } : {}),
         ...(request.frequencyPenalty != null ? { frequencyPenalty: request.frequencyPenalty } : {}),
@@ -308,41 +349,77 @@ export class ModelCaller {
         occurredAt: new Date().toISOString(), sequence: 0, traceId: ctx.traceId,
         data: {
           step,
+          attemptId,
+          phase,
           model: modelName,
           provider: model.provider,
+          ...(tokenBudget ? { tokenBudget } : {}),
           ...(Object.keys(genParams).length ? { params: genParams } : {}),
           prompt: {
             systemPromptLength: promptSystem ? promptSystem.length : undefined,
-            systemPrompt: promptSystem,
+            ...(captureRequestSnapshot && promptSystem ? { systemPrompt: promptSystem } : {}),
             messageCount: snapMessages.length,
             toolCount: request.tools?.length,
           },
-          // ─── Snapshot (wire + origin split) ─────────────────────
-          messages: snapMessages.map(m => ({
-            role: m.role,
-            content: getTextContent(m.content),
-            ...(m.toolCalls?.length ? { toolCalls: m.toolCalls } : {}),
-            ...(m.toolCallId ? { toolCallId: m.toolCallId } : {}),
-          })),
-          tools: request.tools?.map(t => {
-            const origin = {
-              ...(t.id ? { id: t.id } : {}),
-              ...(t.risk ? { risk: t.risk } : {}),
-              ...(t.metadata ? { metadata: t.metadata } : {}),
-              ...(t.annotations ? { annotations: t.annotations as Record<string, unknown> } : {}),
-            };
-            return {
-              name: t.function?.name ?? t.name ?? t.id,
-              description: t.description,
-              parameters: (t.function?.parameters ?? t.inputSchema) as Record<string, unknown>,
-              ...(Object.keys(origin).length ? { origin } : {}),
-            };
-          }),
+          ...(captureRequestSnapshot ? {
+            // ─── Snapshot (wire + origin split) ─────────────────────
+            messages: snapMessages.map(m => ({
+              role: m.role,
+              content: getTextContent(m.content),
+              ...(m.toolCalls?.length ? { toolCalls: m.toolCalls } : {}),
+              ...(m.toolCallId ? { toolCallId: m.toolCallId } : {}),
+            })),
+            tools: request.tools?.map(t => {
+              const origin = {
+                ...(t.id ? { id: t.id } : {}),
+                ...(t.risk ? { risk: t.risk } : {}),
+                ...(t.metadata ? { metadata: t.metadata } : {}),
+                ...(t.annotations ? { annotations: t.annotations as Record<string, unknown> } : {}),
+              };
+              return {
+                name: t.function?.name ?? t.name ?? t.id,
+                description: t.description,
+                parameters: (t.function?.parameters ?? t.inputSchema) as Record<string, unknown>,
+                ...(Object.keys(origin).length ? { origin } : {}),
+              };
+            }),
+          } : {}),
           ...(ctx.overrides?.selection ? { selection: ctx.overrides.selection } : {}),
           ...(ctx.overrides?.agent ? { agent: ctx.overrides.agent } : {}),
         },
       } as Omit<KnownRunEvent, "sequence">);
     }
+
+    const emitAttemptFailure = async (error: unknown): Promise<void> => {
+      if (!runId) return;
+      const errorName = error instanceof Error ? error.name : "UnknownError";
+      const rawErrorMessage = error instanceof Error ? error.message : String(error);
+      const errorMessage = rawErrorMessage
+        .replace(/\bBearer\s+[A-Za-z0-9._~-]+/gi, "Bearer [REDACTED]")
+        .replace(/\bAIza[0-9A-Za-z_-]{20,}\b/g, "[REDACTED_API_KEY]")
+        .replace(/\bsk-[A-Za-z0-9_-]{16,}\b/g, "[REDACTED_API_KEY]");
+      const errorCode = typeof error === "object" && error !== null && "code" in error
+        ? String((error as { code: unknown }).code)
+        : undefined;
+      await this.deps.emitEvent({
+        id: crypto.randomUUID(), runId, type: "llm.response" as const,
+        occurredAt: new Date().toISOString(), sequence: 0, traceId: ctx.traceId,
+        data: {
+          step,
+          attemptId,
+          phase,
+          outcome: "failed",
+          error: errorMessage || errorName,
+          content: "",
+          finishReason: "error",
+          usage: { inputTokens: 0, outputTokens: 0 },
+          durationMs: Math.round(performance.now() - startTime),
+          model: modelName,
+          provider: model.provider,
+          ...(errorCode ? { metadata: { errorCode } } : {}),
+        },
+      } as Omit<KnownRunEvent, "sequence">);
+    };
 
     const modelHasTokens = !!model.countTokens;
     // RV-42: the input count here is only a local FALLBACK estimate — the
@@ -358,7 +435,13 @@ export class ModelCaller {
     let finishReason: string | undefined;
 
     if (!model.stream) {
-      const res = await model.generate(request, signal);
+      let res: ModelResponse;
+      try {
+        res = await model.generate(request, signal);
+      } catch (error) {
+        await emitAttemptFailure(error);
+        throw error;
+      }
       // P1-F: onAfterModelCall — intercept/modify the response after the model call.
       const afterCallResult = await this.deps.pluginManager?.fireHook("onAfterModelCall", {
         response: res as unknown as Record<string, unknown>,
@@ -397,9 +480,12 @@ export class ModelCaller {
           occurredAt: new Date().toISOString(), sequence: 0, traceId: ctx.traceId,
           data: {
             step,
+            attemptId,
+            phase,
             content: effectiveRes.content ?? "",
             toolCalls: effectiveRes.toolCalls,
             finishReason: effectiveRes.finishReason,
+            ...(responseOutcome(effectiveRes.finishReason) ? { outcome: responseOutcome(effectiveRes.finishReason) } : {}),
             usage: {
               inputTokens,
               outputTokens,
@@ -410,22 +496,33 @@ export class ModelCaller {
             durationMs,
             model: modelName,
             provider: model.provider,
+            ...(effectiveRes.metadata ? { metadata: effectiveRes.metadata } : {}),
           },
         } as Omit<KnownRunEvent, "sequence">);
       }
 
       // RV-42: surface the authoritative usage on the response when the provider
       // did not already report it, so the run loop can budget without countTokens.
-      return effectiveRes.usage
+      const responseWithUsage = effectiveRes.usage
         ? effectiveRes
         : inputTokens > 0 || outputTokens > 0
           ? { ...effectiveRes, usage: { promptTokens: inputTokens, completionTokens: outputTokens } }
           : effectiveRes;
+      const callOutcome = responseOutcome(effectiveRes.finishReason);
+      return {
+        ...responseWithUsage,
+        callMetadata: {
+          attemptId,
+          phase,
+          ...(callOutcome ? { outcome: callOutcome } : {}),
+        },
+      };
     }
 
-    for await (const event of model.stream(request, signal)) {
-      if (signal?.aborted) break;
-      switch (event.type) {
+    try {
+      for await (const event of model.stream(request, signal)) {
+        if (signal?.aborted) break;
+        switch (event.type) {
         case "text":
           content += event.content;
           await this.deps.emitEvent({
@@ -446,6 +543,7 @@ export class ModelCaller {
         case "finish":
           // Carry finish_reason from the stream — needed for missed tool-call detection.
           finishReason = event.reason;
+          responseMetadata = event.metadata;
           break;
         case "usage":
           inputTokens = event.inputTokens;
@@ -456,11 +554,15 @@ export class ModelCaller {
           break;
         case "done":
           break;
-        case "error":
-          // Surface as a structured, non-retryable error so the circuit
-          // breaker never retries a truncated/malformed stream.
-          throw new VntError(event.error, { retryable: false });
+          case "error":
+            // Surface as a structured, non-retryable error so the circuit
+            // breaker never retries a truncated/malformed stream.
+            throw new VntError(event.error, { retryable: false });
+        }
       }
+    } catch (error) {
+      await emitAttemptFailure(error);
+      throw error;
     }
 
     // A cancelled stream must never commit partial content or partially
@@ -475,7 +577,16 @@ export class ModelCaller {
       await this.deps.emitEvent({
         id: crypto.randomUUID(), runId, type: "thinking.completed",
         occurredAt: new Date().toISOString(), traceId: ctx.traceId,
-        data: { content: thinkingContent, step },
+        data: {
+          content: thinkingContent,
+          step,
+          attemptId,
+          phase,
+          source: "provider",
+          outcome: "completed",
+          ...(finishReason ? { finishReason } : {}),
+          durationMs: Math.round(performance.now() - startTime),
+        },
       } as never);
     }
 
@@ -492,6 +603,7 @@ export class ModelCaller {
       provider: model.provider ?? "unknown",
       ...(toolCalls.length > 0 ? { toolCalls } : {}),
       ...(finishReason ? { finishReason } : {}),
+      ...(responseMetadata ? { metadata: responseMetadata } : {}),
       ...(inputTokens > 0 || outputTokens > 0
         ? { usage: { promptTokens: inputTokens, completionTokens: outputTokens, ...(reasoningTokens > 0 ? { reasoningTokens } : {}) } }
         : {}),
@@ -518,9 +630,12 @@ export class ModelCaller {
           occurredAt: new Date().toISOString(), sequence: 0, traceId: ctx.traceId,
           data: {
             step,
+            attemptId,
+            phase,
             content: effectiveRes.content ?? "",
             toolCalls: effectiveRes.toolCalls,
             finishReason: effectiveRes.finishReason,
+            ...(responseOutcome(effectiveRes.finishReason) ? { outcome: responseOutcome(effectiveRes.finishReason) } : {}),
             usage: {
               inputTokens,
               outputTokens,
@@ -531,17 +646,27 @@ export class ModelCaller {
             durationMs,
             model: modelName,
             provider: model.provider,
+            ...(effectiveRes.metadata ? { metadata: effectiveRes.metadata } : {}),
           },
         } as Omit<KnownRunEvent, "sequence">);
       }
 
       // RV-42: a hook may have replaced the response without usage — surface the
       // authoritative usage so downstream token budgeting is not a no-op.
-      return effectiveRes.usage
+    const responseWithUsage = effectiveRes.usage
         ? effectiveRes
         : inputTokens > 0 || outputTokens > 0
           ? { ...effectiveRes, usage: { promptTokens: inputTokens, completionTokens: outputTokens } }
           : effectiveRes;
+    const callOutcome = responseOutcome(effectiveRes.finishReason);
+    return {
+      ...responseWithUsage,
+      callMetadata: {
+        attemptId,
+        phase,
+        ...(callOutcome ? { outcome: callOutcome } : {}),
+      },
+    };
   }
 
   async doThinkingStep(
@@ -551,39 +676,111 @@ export class ModelCaller {
     ctx: RequestContext,
     signal: AbortSignal,
   ): Promise<void> {
+    const attemptId = crypto.randomUUID();
+    const startTime = performance.now();
+    const thinkModel = this.getActiveModel(runId);
+    const thinkingMessages: ChatMessage[] = [
+      ...messages,
+      { role: "system", content: this.deps.thinkingPrompt },
+    ];
+    const contextLimit = thinkModel.contextLimit ?? DEFAULT_CONTEXT_WINDOW;
+    const estimatedInputTokens = estimateInputTokens({ messages: thinkingMessages, tools: [] }, thinkModel);
+    const requestedMaxTokens = this.deps.thinkingBudget;
+    const availableForOutput = contextLimit - estimatedInputTokens - MAX_TOKENS_CLAMP_MARGIN;
+    const effectiveMaxTokens = Math.min(requestedMaxTokens, Math.max(1, availableForOutput));
+    const request: ModelRequest = {
+      messages: thinkingMessages,
+      tools: [],
+      maxTokens: effectiveMaxTokens,
+      callMetadata: { attemptId, phase: "thinking", runId },
+    };
+
     await this.deps.emitEvent({
       id: crypto.randomUUID(), runId, type: "thinking.started",
       occurredAt: new Date().toISOString(), traceId: ctx.traceId,
-      data: { step },
+      data: { step, attemptId },
     } as never);
 
+    const systemMessage = thinkingMessages.find((message) => message.role === "system");
+    const systemPrompt = systemMessage
+      ? getTextContent(systemMessage.content)
+      : undefined;
+    const captureRequestSnapshot = this.deps.captureRequestSnapshot !== false;
+    await this.deps.emitEvent({
+      id: crypto.randomUUID(), runId, type: "llm.request",
+      occurredAt: new Date().toISOString(), traceId: ctx.traceId,
+      data: {
+        step,
+        attemptId,
+        phase: "thinking",
+        model: thinkModel.model ?? "unknown",
+        provider: thinkModel.provider,
+        tokenBudget: {
+          requestedMaxTokens,
+          effectiveMaxTokens,
+          contextLimit,
+          estimatedInputTokens,
+          clampMargin: MAX_TOKENS_CLAMP_MARGIN,
+        },
+        params: { maxTokens: effectiveMaxTokens },
+        prompt: {
+          systemPromptLength: systemPrompt?.length,
+          ...(captureRequestSnapshot && systemPrompt ? { systemPrompt } : {}),
+          messageCount: thinkingMessages.length,
+          toolCount: 0,
+        },
+        ...(captureRequestSnapshot ? {
+          messages: thinkingMessages.map((message) => ({
+            role: message.role,
+            content: getTextContent(message.content),
+            ...(message.toolCalls?.length ? { toolCalls: message.toolCalls } : {}),
+            ...(message.toolCallId ? { toolCallId: message.toolCallId } : {}),
+          })),
+          tools: [],
+        } : {}),
+      },
+    } as Omit<KnownRunEvent, "sequence">);
+
     let thinking = "";
-    const thinkModel = this.getActiveModel(runId);
+    let finishReason: string | undefined;
+    let error: string | undefined;
+    let inputTokens = 0;
+    let outputTokens = 0;
+    let reasoningTokens = 0;
 
     if (thinkModel.stream) {
-      for await (const event of thinkModel.stream(
-        { messages: [...messages, { role: "system" as const, content: this.deps.thinkingPrompt }], tools: [] },
-        signal,
-      )) {
-        if (signal?.aborted) break;
-        if (event.type === "text") {
-          thinking += event.content;
-          await this.deps.emitEvent({
-            id: crypto.randomUUID(), runId, type: "thinking.content",
-            occurredAt: new Date().toISOString(), traceId: ctx.traceId,
-            data: { content: event.content, step },
-          } as never, false);
-        } else if (event.type === "error") {
-          return;
+      try {
+        for await (const event of thinkModel.stream(request, signal)) {
+          if (signal?.aborted) break;
+          if (event.type === "text") {
+            thinking += event.content;
+            await this.deps.emitEvent({
+              id: crypto.randomUUID(), runId, type: "thinking.content",
+              occurredAt: new Date().toISOString(), traceId: ctx.traceId,
+              data: { content: event.content, step },
+            } as never, false);
+          } else if (event.type === "finish") {
+            finishReason = event.reason;
+          } else if (event.type === "usage") {
+            inputTokens = event.inputTokens;
+            outputTokens = event.outputTokens;
+            reasoningTokens = event.reasoningTokens ?? 0;
+          } else if (event.type === "error") {
+            error = "Thinking model stream failed";
+            break;
+          }
         }
+      } catch {
+        error = "Thinking model stream failed";
       }
     } else {
       try {
-        const res = await thinkModel.generate(
-          { messages: [...messages, { role: "system", content: this.deps.thinkingPrompt }], tools: [], maxTokens: this.deps.thinkingBudget },
-          signal,
-        );
+        const res = await thinkModel.generate(request, signal);
         thinking = res.content;
+        finishReason = res.finishReason;
+        inputTokens = res.usage?.inputTokens ?? res.usage?.promptTokens ?? 0;
+        outputTokens = res.usage?.outputTokens ?? res.usage?.completionTokens ?? 0;
+        reasoningTokens = res.usage?.reasoningTokens ?? 0;
         if (thinking) {
           await this.deps.emitEvent({
             id: crypto.randomUUID(), runId, type: "thinking.content",
@@ -592,11 +789,13 @@ export class ModelCaller {
           } as never, false);
         }
       } catch {
-        return;
+        error = "Thinking model request failed";
       }
     }
 
-    if (thinking.trim()) {
+    if (signal.aborted) return;
+
+    if (!error && thinking.trim()) {
       // Roll a SINGLE thinking note instead of appending one per step — the old
       // behavior accumulated a full thinking dump each step, bloating the
       // context on long runs. Keep only the latest pass.
@@ -617,7 +816,24 @@ export class ModelCaller {
     await this.deps.emitEvent({
       id: crypto.randomUUID(), runId, type: "thinking.completed",
       occurredAt: new Date().toISOString(), traceId: ctx.traceId,
-      data: { content: thinking, step },
+      data: {
+        content: thinking,
+        step,
+        attemptId,
+        phase: "thinking",
+        source: "sdk-prepass",
+        outcome: error ? "failed" : (responseOutcome(finishReason) ?? "completed"),
+        ...(error ? { error } : {}),
+        ...(finishReason ? { finishReason } : {}),
+        durationMs: Math.round(performance.now() - startTime),
+        ...(inputTokens > 0 || outputTokens > 0 ? {
+          usage: {
+            inputTokens,
+            outputTokens,
+            ...(reasoningTokens > 0 ? { reasoningTokens } : {}),
+          },
+        } : {}),
+      },
     } as never);
   }
 

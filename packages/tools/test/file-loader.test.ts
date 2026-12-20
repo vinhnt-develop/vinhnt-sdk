@@ -37,22 +37,28 @@ afterAll(async () => {
 });
 
 describe("ToolFileLoader", () => {
-  it("loads a valid ESM tool from the directory", async () => {
+  it("skips unpinned files by default (secure default)", async () => {
     await writeFile(join(dir, "hello.js"), VALID_TOOL);
     const tools = await new ToolFileLoader().loadFromDirectory(dir);
+    expect(tools.map((t) => t.id)).not.toContain("hello_tool");
+  });
+
+  it("loads a valid ESM tool when pinning is explicitly disabled", async () => {
+    await writeFile(join(dir, "hello.js"), VALID_TOOL);
+    const tools = await new ToolFileLoader({ requireHashPin: false }).loadFromDirectory(dir);
     expect(tools.map((t) => t.id)).toContain("hello_tool");
   });
 
   it("skips non-.ts/.js files", async () => {
     await writeFile(join(dir, "notes.txt"), "not a tool");
-    const tools = await new ToolFileLoader().loadFromDirectory(dir);
+    const tools = await new ToolFileLoader({ requireHashPin: false }).loadFromDirectory(dir);
     expect(tools.some((t) => t.id === "notes_tool")).toBe(false);
   });
 
   it("skips symlinked files even if they look like tools (RV-48)", async () => {
     await writeFile(join(outside, "evil.js"), VALID_TOOL);
     await symlink(join(outside, "evil.js"), join(dir, "evil.js"), "file");
-    const tools = await new ToolFileLoader().loadFromDirectory(dir);
+    const tools = await new ToolFileLoader({ requireHashPin: false }).loadFromDirectory(dir);
     // evil.js carries the same id as hello.js — only the real file may load.
     expect(tools.filter((t) => t.id === "hello_tool")).toHaveLength(1);
   });

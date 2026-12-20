@@ -85,9 +85,8 @@ export function createQuestionTool(
     name: "question",
     label: "Question",
     description:
-      "Ask the user one or more questions and get their response. Use this when you need clarification, preferences, or decisions from the user. " +
-      "Provide clear options when possible; pass a `questions[]` array to ask up to 4 at once. " +
-      "Each question may allow multiple selection; users can always answer freely (\"Other\").",
+      "Ask the user up to 4 questions and get their answers. Provide clear options when possible; " +
+      "each question may allow multiple selection. Users can always answer freely. Use for clarification or decisions.",
     risk: "external",
     input: z.unknown(),
     jsonSchema: {

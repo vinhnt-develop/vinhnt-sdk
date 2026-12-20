@@ -21,11 +21,13 @@ const args = [
 
 // Conservative floors (~1.5% under the current baseline). Ratchet these up as
 // the suite grows; override per-run via env (e.g. COVERAGE_MIN_LINES=80).
+// Baseline measured with `coverage.all = true` (2026-12-20): lines 66.16,
+// branches 79.26, functions 65.25. Floors are ~1.5% under, ratchet up only.
 const FLOORS = {
-  lines: Number(process.env.COVERAGE_MIN_LINES ?? 72),
-  statements: Number(process.env.COVERAGE_MIN_STATEMENTS ?? 72),
-  branches: Number(process.env.COVERAGE_MIN_BRANCHES ?? 78),
-  functions: Number(process.env.COVERAGE_MIN_FUNCTIONS ?? 62),
+  lines: Number(process.env.COVERAGE_MIN_LINES ?? 64),
+  statements: Number(process.env.COVERAGE_MIN_STATEMENTS ?? 64),
+  branches: Number(process.env.COVERAGE_MIN_BRANCHES ?? 77),
+  functions: Number(process.env.COVERAGE_MIN_FUNCTIONS ?? 63),
 };
 
 const r = spawnSync("npx", args, { stdio: "inherit", shell: true, cwd: root });

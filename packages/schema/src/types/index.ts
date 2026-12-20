@@ -47,6 +47,7 @@ export type {
   MessageContentPart,
   ChatMessage,
   ChatMessageRole,
+  ModelCallMetadata,
   ModelRequest,
   ModelResponse,
   ModelStreamEvent,

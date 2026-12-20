@@ -62,12 +62,9 @@ export function createRenderUiTool(options: RenderUiToolOptions = {}) {
     name: "render_ui",
     label: "Render UI",
     description:
-      "Render a visual surface (table, chart-like list, key/value, callout, code, progress) for the user. " +
-      "Pass `components[]` from the approved catalog; each component has a `type` plus its fields. " +
-      "Reuse the same `surfaceId` to update a surface in place, or pass `action:\"delete\"` to remove it. " +
-      "An `actions` component renders buttons the user can click to send a choice back to you. " +
-      "An `html` component renders a self-contained widget in a sandboxed iframe (no network access; " +
-      "scripts off unless `allowScripts:true`). Use this for structured, scannable output instead of long prose.",
+      "Render a structured surface (table, list, key/value, callout, code, progress, html) for the user. " +
+      "Pass `components[]` from the catalog. Reuse `surfaceId` to update in place or set action 'delete'. " +
+      "Prefer this over long prose for scannable output.",
     risk: "read",
     input: z.unknown(),
     jsonSchema: {

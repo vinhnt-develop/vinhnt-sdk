@@ -18,6 +18,7 @@ import {
 } from "../src/state/graph-state.js";
 import {
   createChannel,
+  createChannelWithReducer,
   appendReducer,
   overwriteReducer,
 } from "../src/state/channel.js";
@@ -51,7 +52,7 @@ describe("TC27_stateGraphBuilder_and_definition", () => {
   it("TC27_04_setReducer_overrides_channel_reducer", () => {
     const builder = new StateGraphBuilder("g4", "G4");
     builder.addChannel("counter", createChannel<number>("counter", 0));
-    builder.setReducer("counter", (cur, delta) => cur + delta);
+    builder.setReducer<number, number>("counter", (cur, delta) => cur + delta);
     const def = builder.build();
     const reducer = findReducer(def, "counter");
     expect(reducer(5, 3)).toBe(8);
@@ -60,7 +61,7 @@ describe("TC27_stateGraphBuilder_and_definition", () => {
   it("TC27_05_setReducer_missing_channel_throws", () => {
     const builder = new StateGraphBuilder("g5", "G5");
     builder.addChannel("a", createChannel<string>("a", "x"));
-    expect(() => builder.setReducer("missing", (c) => c)).toThrow(
+    expect(() => builder.setReducer<string, string>("missing", (c) => c)).toThrow(
       ChannelNotFoundError,
     );
   });
@@ -79,14 +80,8 @@ describe("TC27_stateGraphBuilder_and_definition", () => {
 
   it("TC27_07_applyDelta_normal_merge_via_reducer", () => {
     const builder = new StateGraphBuilder("g7", "G7");
-    builder.addChannel("step", createChannel<number>("step", 0, {
-      reducer: overwriteReducer(),
-      default: 0,
-    }));
-    builder.addChannel("log", createChannel<string[]>("log", [], {
-      reducer: appendReducer(),
-      default: [],
-    }));
+    builder.addChannel("step", createChannelWithReducer("step", overwriteReducer<number>(), 0));
+    builder.addChannel("log", createChannelWithReducer("log", appendReducer<string>(), []));
     const def = builder.build();
     const state = initialState(def);
     const next = applyDelta(def, state, { step: 5, log: ["a"] });
@@ -96,11 +91,7 @@ describe("TC27_stateGraphBuilder_and_definition", () => {
 
   it("TC27_08_applyDelta_overwrite_marker_bypasses_reducer", () => {
     const builder = new StateGraphBuilder("g8", "G8");
-    builder.addChannel("counter", createChannel<number>("counter", 0, {
-      reducer: (cur, delta) => cur + delta,
-      default: 0,
-      supportsOverwrite: true,
-    }));
+    builder.addChannel("counter", createChannelWithReducer<number>("counter", (cur, delta) => cur + delta, 0, { supportsOverwrite: true }));
     const def = builder.build();
     const state = initialState(def);
     const next = applyDelta(def, state, {

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ToolPermissionDenied } from "@vinhnt-sdk/schema";
+import { ToolExecutionError } from "@vinhnt-sdk/schema";
 import { FileReadTracker } from "../src/read-tracker.js";
 
 function withTmpDir(fn: (dir: string) => Promise<void>): Promise<void> {
@@ -22,7 +22,7 @@ describe("FileReadTracker.assertWasRead", () => {
       const file = join(dir, "existing.txt");
       writeFileSync(file, "hi");
       const tracker = new FileReadTracker();
-      await expect(tracker.assertWasRead(file)).rejects.toBeInstanceOf(ToolPermissionDenied);
+      await expect(tracker.assertWasRead(file)).rejects.toBeInstanceOf(ToolExecutionError);
     }));
 
   it("allows a file that was read and is unchanged", () =>
@@ -42,6 +42,6 @@ describe("FileReadTracker.assertWasRead", () => {
       await tracker.trackRead(file, statSync(file));
       // External rewrite with different size → stale record.
       writeFileSync(file, "hi — externally rewritten with a longer body");
-      await expect(tracker.assertWasRead(file)).rejects.toBeInstanceOf(ToolPermissionDenied);
+      await expect(tracker.assertWasRead(file)).rejects.toBeInstanceOf(ToolExecutionError);
     }));
 });

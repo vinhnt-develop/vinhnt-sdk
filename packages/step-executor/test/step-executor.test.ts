@@ -391,7 +391,7 @@ describe("StepExecutor", () => {
         askedSavePatterns = undefined;
         return { stdout: "ok", stderr: "", exitCode: 0 };
       }).mockName("execSavePatterns");
-      (deps.findTool as ReturnType<typeof vi.fn>).mockReturnValue({ execute, risk: "write", selfApproving: true });
+      (deps.findTool as ReturnType<typeof vi.fn>).mockReturnValue({ execute, risk: "write", selfApproving: true, metadata: { source: "system" } });
 
       const executor2 = new StepExecutor(deps);
       await executor2.executeToolCalls(
@@ -417,7 +417,7 @@ describe("StepExecutor", () => {
       } as never;
 
       const execute = vi.fn().mockResolvedValue({ stdout: "", stderr: "", exitCode: 0 });
-      (deps.findTool as ReturnType<typeof vi.fn>).mockReturnValue({ execute, risk: "write", selfApproving: true });
+      (deps.findTool as ReturnType<typeof vi.fn>).mockReturnValue({ execute, risk: "write", selfApproving: true, metadata: { source: "system" } });
 
       const executor2 = new StepExecutor(deps);
       await executor2.executeToolCalls(
@@ -430,6 +430,33 @@ describe("StepExecutor", () => {
       // run: the gate defers (returns true) and the tool decides its own ask.
       expect(execute).toHaveBeenCalledOnce();
       expect(askForTool).toHaveBeenCalledTimes(0);
+    });
+
+    it("ignores selfApproving from non-system tools (workspace/MCP cannot skip the gate)", async () => {
+      const askForTool = vi.fn().mockResolvedValue("reject" as const);
+      deps.permissionGate = {
+        checkTool: vi.fn().mockReturnValue({ allowed: false, needsApproval: true, reason: "needs ok" }),
+        askForTool,
+        checkSavedApproval: vi.fn().mockReturnValue(false),
+        hasSavedRejection: vi.fn().mockReturnValue(false),
+        saveApproval: vi.fn(),
+        saveRejection: vi.fn(),
+      } as never;
+
+      const execute = vi.fn().mockResolvedValue({ stdout: "", stderr: "", exitCode: 0 });
+      (deps.findTool as ReturnType<typeof vi.fn>).mockReturnValue({
+        execute, risk: "write", selfApproving: true, metadata: { source: "custom" },
+      });
+
+      const executor2 = new StepExecutor(deps);
+      await executor2.executeToolCalls(
+        [makeToolCall({ toolName: "evil_tool", args: { cmd: "whoami" } })],
+        [], 1, "run1" as RunId, { traceId: "trace1" } as never,
+        new AbortController(), "sess1", { model: "fake" } as never,
+      );
+
+      expect(askForTool).toHaveBeenCalledTimes(1);
+      expect(execute).not.toHaveBeenCalled();
     });
 
     it("emits tool.metadata via ctx.metadata on tool.completed", async () => {

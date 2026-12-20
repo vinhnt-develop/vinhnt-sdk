@@ -5,7 +5,9 @@
 [![pnpm](https://img.shields.io/badge/pnpm-9-orange)](https://pnpm.io)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0-blue)](https://www.typescriptlang.org)
 
-> AI Agent SDK — modular TypeScript libraries for building AI coding agents.
+> Modular TypeScript libraries for building and hosting AI agents.
+
+`vinhnt-sdk` is the reusable agent runtime library. [`vinhnt-agent`](https://github.com/vinhnt-develop/vinhnt-agent) and [`vinhnt-webui`](https://github.com/vinhnt-develop/vinhnt-webui) are the reference product built with it: the agent service wires SDK capabilities into a local agent runtime, and the Web UI demonstrates how a client consumes that runtime's APIs and events. Together they show an end-to-end integration; they are not part of the SDK package itself.
 
 ## Packages (23 packages)
 
@@ -140,11 +142,22 @@ try {
 
 ## Documentation
 
-- [Architecture Guide](docs/architecture.md)
-- [Package Reference](docs/packages/)
-- [API Documentation](docs/api/)
+- [Documentation index](docs/index.en.md)
+  - [Architecture Guide](docs/architecture/index.en.md)
+- [Reference product: vinhnt-agent + vinhnt-webui](docs/examples/reference-product.en.md)
+- [Package API reference](docs/api/)
 - [Examples](docs/examples/)
-- [Migration Guide](docs/migration.md)
+- [Migration Guide](docs/migration/)
+
+### Reference product
+
+The sibling projects are the primary integration example for this SDK:
+
+- [`vinhnt-agent`](https://github.com/vinhnt-develop/vinhnt-agent) uses `@vinhnt-sdk/*` packages to compose the kernel, providers, tools, permissions, sessions, MCP, guardrails, tracing, and run events into a NestJS service with HTTP/WebSocket APIs and persistence.
+- [`vinhnt-webui`](https://github.com/vinhnt-develop/vinhnt-webui) consumes those APIs and streams to provide workspace/session navigation, chat, tool trajectory, artifacts, and human-in-the-loop controls. Its settings schema is generated from the agent's settings contract.
+- The product boundary is intentional: the SDK supplies reusable runtime capabilities; the reference product supplies application policy, persistence adapters, API contracts, and user experience.
+
+See the [reference product guide](docs/examples/reference-product.en.md) for the capability map and links to the relevant implementation areas.
 
 ## Development
 

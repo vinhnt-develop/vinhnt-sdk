@@ -29,6 +29,16 @@ export async function createToolProviderRegistry(config: {
     askPermission?: boolean;
   };
   webSearchApiKey?: string | (() => string);
+  /**
+   * Trust policy for `.vnt/tools/*.ts`. By default every file needs a
+   * SHA-256 pin and can never shadow a built-in tool.
+   */
+  workspaceTools?: {
+    /** Pins keyed by file name or absolute path. */
+    readonly hashes?: Record<string, string>;
+    /** Explicit opt-out of hash pinning (trusted local workspace only). */
+    readonly allowUnpinned?: boolean;
+  };
 }): Promise<ToolProviderRegistry> {
   const registry = new ToolProviderRegistry();
 
@@ -43,8 +53,15 @@ export async function createToolProviderRegistry(config: {
   // 2. Load user tools from .vnt/tools/
   try {
     const { ToolFileLoader } = await import("@vinhnt-sdk/tools");
-    const loader = new ToolFileLoader();
-    const userTools = await loader.discover(config.workspaceRoot);
+    const loader = new ToolFileLoader({
+      requireHashPin: config.workspaceTools?.allowUnpinned !== true,
+    });
+    const reservedNames = new Set(builtinProvider.tools.map((tool) => tool.id));
+    const userTools = await loader.discover(
+      config.workspaceRoot,
+      config.workspaceTools?.hashes,
+      { reservedNames },
+    );
     if (userTools.tools.length > 0) {
       registry.registerProvider(userTools);
     }

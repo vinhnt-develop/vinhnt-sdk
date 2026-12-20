@@ -174,9 +174,25 @@ export type AgentEvent =
 export interface RunStartedData { readonly prompt: string; readonly model: string; readonly provider: string; readonly agentName?: string; readonly agentId?: string; readonly parentRunId?: RunId; readonly sessionId?: string; readonly subAgent?: SubAgentExecution }
 export interface StepStartedData { readonly turn: number; readonly step: number }
 export interface TokenStreamedData { readonly content: string; readonly step: number }
-export interface ThinkingStartedData { readonly step: number }
+export interface ThinkingStartedData { readonly step: number; readonly attemptId?: string }
 export interface ThinkingContentData { readonly content: string; readonly step: number }
-export interface ThinkingCompletedData { readonly content: string; readonly step: number }
+export interface ThinkingCompletedData {
+  readonly content: string;
+  readonly step: number;
+  /** Correlates this SDK thinking pass with its model-call request snapshot. */
+  readonly attemptId?: string;
+  readonly phase?: LlmCallPhase;
+  readonly source?: "sdk-prepass" | "provider";
+  readonly outcome?: "completed" | "failed";
+  readonly error?: string;
+  readonly finishReason?: string;
+  readonly durationMs?: number;
+  readonly usage?: {
+    readonly inputTokens: number;
+    readonly outputTokens: number;
+    readonly reasoningTokens?: number;
+  };
+}
 export interface ContextCompressedData {
   readonly originalCount: number;
   readonly compressedCount: number;
@@ -460,15 +476,30 @@ export interface RequestContextData { readonly provider: string; readonly model:
  * optional top-level snapshot (`messages`/`tools`/`selection`/`agent`).
  * Prefer Zod-derived type from `./schema/run-event.js` when validating.
  */
+export type LlmCallPhase = "thinking" | "main" | "repair" | "self-correction";
+
 export interface LlmRequestData {
   readonly step: number;
+  /** Unique identifier for this individual normalized model-call attempt. */
+  readonly attemptId?: string;
+  /** Model-call phase; absent on historical events, which represent the main call. */
+  readonly phase?: LlmCallPhase;
   readonly model: string;
   readonly provider?: string;
+  /** Inputs used to derive the effective output-token budget below. */
+  readonly tokenBudget?: {
+    readonly requestedMaxTokens?: number;
+    readonly effectiveMaxTokens?: number;
+    readonly contextLimit?: number;
+    readonly estimatedInputTokens?: number;
+    readonly clampMargin?: number;
+  };
   /** Generation / sampling knobs. */
   readonly params?: {
     readonly temperature?: number;
     readonly maxTokens?: number;
     readonly maxCompletionTokens?: number;
+    readonly thinkingBudget?: number;
     readonly topP?: number;
     readonly stopSequences?: readonly string[];
     readonly frequencyPenalty?: number;
@@ -506,6 +537,12 @@ export interface LlmRequestData {
  * Captures the full model response as a unified snapshot.
  */
 export interface LlmResponseData {
+  /** Correlates this response with its normalized model-call request. */
+  readonly attemptId?: string;
+  /** Model-call phase; absent on historical events, which represent the main call. */
+  readonly phase?: LlmCallPhase;
+  readonly outcome?: "completed" | "failed" | "incomplete";
+  readonly error?: string;
   readonly content: string;
   readonly toolCalls?: ReadonlyArray<{
     readonly id: string;

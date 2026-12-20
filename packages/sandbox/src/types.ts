@@ -10,7 +10,7 @@ export const KNOWN_SANDBOX_SCOPES = ["host", "process", "container"] as const;
 /** Sandbox configuration */
 export interface SandboxConfig {
   defaultTimeoutMs: number;
-  /** Execution scope (default: "host" — no isolation) */
+  /** Execution scope (default: "process" — host scope has no isolation) */
   scope?: SandboxScope;
   /** Allowed filesystem paths (for "process" scope) */
   allowedPaths?: string[];

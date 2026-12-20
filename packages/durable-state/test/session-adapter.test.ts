@@ -21,6 +21,7 @@ import {
 } from "../src/state/graph-state.js";
 import {
   createChannel,
+  createChannelWithReducer,
   overwriteReducer,
 } from "../src/state/channel.js";
 import type { GraphConfig } from "../src/state/checkpoint.js";
@@ -102,14 +103,8 @@ describe("TC33_session_adapter", () => {
 
   it("TC33_04_snapshotFromDefinition_defaults", () => {
     const builder = new StateGraphBuilder("g1", "G1");
-    builder.addChannel("counter", createChannel<number>("counter", 0, {
-      reducer: overwriteReducer(),
-      default: 0,
-    }));
-    builder.addChannel("log", createChannel<string[]>("log", [], {
-      reducer: (cur, delta) => [...cur, ...delta],
-      default: [],
-    }));
+    builder.addChannel("counter", createChannelWithReducer("counter", overwriteReducer<number>(), 0));
+    builder.addChannel("log", createChannelWithReducer<string[]>("log", (cur, delta) => [...cur, ...delta], []));
     const def = builder.build();
 
     const snap = snapshotFromDefinition(def, config);
@@ -123,10 +118,7 @@ describe("TC33_session_adapter", () => {
 
   it("TC33_05_applyDeltaToSnapshot_updates_values", () => {
     const builder = new StateGraphBuilder("g2", "G2");
-    builder.addChannel("counter", createChannel<number>("counter", 0, {
-      reducer: overwriteReducer(),
-      default: 0,
-    }));
+    builder.addChannel("counter", createChannelWithReducer("counter", overwriteReducer<number>(), 0));
     const def = builder.build();
 
     const snap = snapshotFromDefinition(def, config);

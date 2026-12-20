@@ -12,6 +12,7 @@ import type { ModelProvider } from "@vinhnt-sdk/schema";
 import type { StepExecutorPluginHooks } from "./hooks.js";
 import type { PermissionGate } from "./permission-gate.js";
 import { formatToolFailure } from "@vinhnt-sdk/schema";
+import { redactSecrets, redactObjectSecrets, evaluateGuards, type ToolGuard } from "@vinhnt-sdk/guard";
 import { truncateToolOutput, DEFAULT_MAX_LIVE_TOOL_OUTPUT_CHARS } from "./tool-result-processor.js";
 
 /** Dependencies required by {@link runSelfCorrection}. */
@@ -25,6 +26,8 @@ export interface SelfCorrectionDeps {
   readonly findTool: (name: string, runId?: RunId) => import("@vinhnt-sdk/tools").ToolDefinition | undefined;
   readonly permissionGate: PermissionGate;
   readonly pluginManager: StepExecutorPluginHooks | undefined;
+  /** Monotonic guards (circuit breaker, loop detector, ...) shared with the main path. */
+  readonly guards?: readonly ToolGuard[];
   currentAgent: AgentConfig | undefined;
 }
 
@@ -65,7 +68,7 @@ export async function runSelfCorrection(
     await deps.store.emitEvent({
       id: crypto.randomUUID(), runId, type: "tool.self_correcting",
       occurredAt: new Date().toISOString(), traceId: ctx.traceId,
-      data: { toolId: tc.toolId, toolName: tc.toolName, error: errorMsg, attempt },
+      data: { toolId: tc.toolId, toolName: tc.toolName, error: redactSecrets(errorMsg), attempt },
     });
 
     try {
@@ -73,6 +76,10 @@ export async function runSelfCorrection(
         [...messages, { role: "system", content: SELF_CORRECT_PROMPT }],
         step, runId, ctx, runAbort.signal,
         deps.currentAgent?.permissions?.maxTokens,
+        undefined,
+        undefined,
+        true,
+        "self-correction",
       );
 
       if (correction.content && runModel?.countTokens) {
@@ -122,6 +129,36 @@ export async function runSelfCorrection(
           if (!ctool) {
             messages.push({ role: "tool", toolCallId: ct.id, content: `Error: Tool "${ct.name}" not found` });
             continue;
+          }
+          // Same monotonic guard gate as the main path: a corrected call must
+          // not bypass circuit breaker / loop detector / custom guards.
+          if (deps.guards && deps.guards.length > 0) {
+            const guardDecision = await evaluateGuards(
+              [...deps.guards],
+              {
+                toolId: ct.id,
+                ...(toolCtx.sessionId ? { sessionId: toolCtx.sessionId } : {}),
+                runId,
+              },
+              { toolName: ct.name, input: ct.args as Record<string, unknown> | undefined, risk: ctool.risk },
+            );
+            if (guardDecision.decision === "deny") {
+              messages.push({ role: "tool", toolCallId: ct.id, content: formatToolFailure(`Guard denied tool "${ct.name}": ${guardDecision.reason ?? "policy violation"}`, undefined, "guard_denied") });
+              continue;
+            }
+            if (guardDecision.decision === "escalate") {
+              const reply = await deps.permissionGate.askForTool(
+                ct.name, ct.id, runId, toolCtx.sessionId ?? "",
+                guardDecision.reason ?? `Guard escalated tool "${ct.name}" for approval`,
+                deps.currentAgent?.id ?? "", ctx.traceId, deps.pluginManager,
+                undefined, runAbort.signal,
+                { forceAsk: true, permissionKey: "guard_escalate" },
+              );
+              if (reply === "reject") {
+                messages.push({ role: "tool", toolCallId: ct.id, content: formatToolFailure(`Guard escalation rejected by user for tool "${ct.name}"`, undefined, "guard_denied") });
+                continue;
+              }
+            }
           }
           const cpermResult = deps.permissionGate.checkTool(ct.name, ctool.risk, ct.args as Record<string, unknown> | undefined, deps.currentAgent);
           if (!cpermResult.allowed && !cpermResult.needsApproval) {
@@ -182,7 +219,8 @@ export async function runSelfCorrection(
               id: crypto.randomUUID(), runId, type: "tool.completed",
               occurredAt: new Date().toISOString(), traceId: ctx.traceId,
               data: {
-                toolId: ct.id, toolName: ct.name, domain: toolDomain(ct.name), output: coutput,
+                toolId: ct.id, toolName: ct.name, domain: toolDomain(ct.name),
+                output: typeof coutput === "string" ? redactSecrets(coutput) : redactObjectSecrets(coutput),
                 ...(toolSource(ctool) !== undefined ? { source: toolSource(ctool)! } : {}),
                 risk: ctool.risk,
                 durationMs: Date.now() - cStartedAt,

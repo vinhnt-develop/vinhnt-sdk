@@ -55,7 +55,21 @@ export class FakeModelProvider implements ModelProvider {
       }
     }
     if (response.finishReason) {
-      yield { type: "finish", reason: response.finishReason };
+      yield {
+        type: "finish",
+        reason: response.finishReason,
+        ...(response.metadata ? { metadata: response.metadata } : {}),
+      };
+    }
+    if (response.usage) {
+      yield {
+        type: "usage",
+        inputTokens: response.usage.promptTokens ?? response.usage.inputTokens ?? 0,
+        outputTokens: response.usage.completionTokens ?? response.usage.outputTokens ?? 0,
+        ...(response.usage.reasoningTokens !== undefined ? { reasoningTokens: response.usage.reasoningTokens } : {}),
+        ...(response.usage.cacheReadTokens !== undefined ? { cacheReadTokens: response.usage.cacheReadTokens } : {}),
+        ...(response.usage.cacheWriteTokens !== undefined ? { cacheWriteTokens: response.usage.cacheWriteTokens } : {}),
+      };
     }
     yield { type: "done" };
   }

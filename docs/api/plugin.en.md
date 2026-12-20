@@ -1,7 +1,7 @@
 ---
 title: "@vinhnt-sdk/plugin"
 description: "Plugin hooks and lifecycle"
-version: "0.4.2"
+version: "0.26.7"
 lang: "en"
 type: "reference"
 category: "API Reference"

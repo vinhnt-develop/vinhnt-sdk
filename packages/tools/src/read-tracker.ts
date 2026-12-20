@@ -1,6 +1,6 @@
 import { realpath, stat } from "node:fs/promises";
 import type { Stats } from "node:fs";
-import { ToolPermissionDenied } from "@vinhnt-sdk/schema";
+import { ToolExecutionError } from "@vinhnt-sdk/schema";
 
 interface ReadRecord {
   readAt: number;
@@ -53,7 +53,7 @@ export class FileReadTracker {
       } catch {
         return;
       }
-      throw new ToolPermissionDenied(
+      throw new ToolExecutionError(
         "write_file",
         `File "${filePath}" has not been read before writing. Use read_file first.`,
       );
@@ -67,13 +67,13 @@ export class FileReadTracker {
         st.mtimeMs !== record.mtimeMs;
       if (changed) {
         this.records.delete(key);
-        throw new ToolPermissionDenied(
+        throw new ToolExecutionError(
           "write_file",
           `File "${filePath}" has been modified externally since it was last read. Read it again before writing.`,
         );
       }
     } catch (err) {
-      if (err instanceof ToolPermissionDenied) throw err;
+      if (err instanceof ToolExecutionError) throw err;
       this.records.delete(key);
     }
   }

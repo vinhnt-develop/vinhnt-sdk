@@ -9,6 +9,7 @@
  *   1. publishable (non-private) packages do not share one version
  *   2. any in-repo `@vinhnt-sdk/*` dependency is not `workspace:*`
  *      (a concrete range would publish a stale pin and duplicate types)
+ *   3. docs/api frontmatter (or the AGENTS.md status line) quotes another version
  *
  * Exit code 1 on any finding (gate); pass --no-gate to only report.
  */
@@ -64,6 +65,32 @@ if (versions.length > 1) {
       .sort()
       .join(", ")}`,
   );
+}
+
+// Documentation must quote the same version as the manifests (the 2026-12-20
+// review found 42 API pages stuck at 0.25.3 while npm was 0.26.7).
+if (versions.length === 1) {
+  const expected = versions[0];
+
+  const docsDir = join(root, "docs", "api");
+  if (existsSync(docsDir)) {
+    for (const file of readdirSync(docsDir).filter((f) => f.endsWith(".md"))) {
+      const content = readFileSync(join(docsDir, file), "utf8");
+      const match = content.match(/^version:\s*"([^"]+)"/m);
+      if (match && match[1] !== expected) {
+        issues.push(`docs/api/${file}  frontmatter version "${match[1]}" != ${expected}`);
+      }
+    }
+  }
+
+  const agentsFile = join(root, "AGENTS.md");
+  if (existsSync(agentsFile)) {
+    const content = readFileSync(agentsFile, "utf8");
+    const match = content.match(/`(\d+\.\d+\.\d+)` is \*\*published to npm\*\*/);
+    if (match && match[1] !== expected) {
+      issues.push(`AGENTS.md  status version "${match[1]}" != ${expected}`);
+    }
+  }
 }
 
 console.log(

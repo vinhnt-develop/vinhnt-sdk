@@ -5,7 +5,7 @@ lang: vi
 type: "reference"
 category: "API Reference"
 sidebarLabel: durable-state
-version: "0.1.0-beta.0"
+version: "0.26.7"
 ---
 
 # @vinhnt-sdk/durable-state
@@ -170,6 +170,8 @@ const resumed = await executor.resume(
 | `AttachmentRefError` | Tham chiếu attachment không thể giải quyết |
 | `isDurableStateError(value)` | Kiểm tra kiểu |
 | `hasDurableStateErrorCode(value, code)` | Kiểm tra mã lỗi cấu trúc |
+
+Các export khác gồm `ChannelDelta` cho kiểu delta của channel; `DurableStateDomain` và `DurableStateCategory` để phân loại lỗi; `InterruptResult` và `ResumeResult` cho kết quả luồng điều khiển; `findChannel` và `isChannelNotFoundError` để tìm channel và thu hẹp lỗi adapter; `serializeSnapshot` / `deserializeSnapshot` để chuyển snapshot sang dạng an toàn cho persistence.
 
 ## Ghi chú Thiết kế
 

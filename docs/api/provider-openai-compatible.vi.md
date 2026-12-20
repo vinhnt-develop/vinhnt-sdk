@@ -1,7 +1,7 @@
 ---
 title: "@vinhnt-sdk/provider-openai-compatible"
-description: "Nhà cung cấp tương thích OpenAI + preset"
-version: "0.4.6"
+description: "Provider OpenAI-compatible và generic preset factory"
+version: "0.26.7"
 lang: "vi"
 type: "reference"
 category: "API Reference"
@@ -10,15 +10,14 @@ sidebarLabel: "provider-openai-compatible"
 
 # @vinhnt-sdk/provider-openai-compatible
 
-Nhà cung cấp model cho bất kỳ API nào tương thích với định dạng chat completions của OpenAI. Bao gồm preset tích hợp sẵn cho DeepSeek, Anthropic (qua proxy) và Ollama.
+Nhà cung cấp model cho bất kỳ API nào tương thích với định dạng chat completions của OpenAI. Preset riêng cho từng provider thuộc ứng dụng tiêu thụ.
 
 ## Nhập
 
 ```ts
 import {
   OpenAICompatibleProvider,
-  createDeepSeekProvider,
-  createOllamaProvider,
+  createProviderFromPreset,
   buildRequest,
   fromOpenAIStreamChunk,
   createSSEStream,
@@ -78,29 +77,20 @@ for await (const chunk of stream) {
 
 ---
 
-## Trợ giúp Preset
+## Generic Provider Presets
 
-Factory cấu hình sẵn cho các nhà cung cấp tương thích OpenAI phổ biến.
-
-### Các preset có sẵn
-
-| Trợ giúp | URL cơ sở | Ghi chú |
-|--------|-----------|---------|
-| `createDeepSeekProvider(opts)` | `https://api.deepseek.com/v1` | Model DeepSeek V2/V3 (export hằng `DEEPSEEK_*`) |
-| `createAnthropicProvider(opts)` | `https://api.anthropic.com/v1` | Anthropic Claude qua endpoint tương thích OpenAI |
-| `createOllamaProvider(opts?)` | `http://localhost:11434/v1` | Instance Ollama cục bộ |
-| `createProviderFromPreset(preset, opts?)` | — | Tạo provider từ `ProviderPreset` tùy chỉnh |
-
-### Sử dụng
+`createProviderFromPreset(preset, options?)` tạo provider OpenAI-compatible từ cấu hình do ứng dụng cung cấp. Endpoint, model, capability và credential theo từng nhà cung cấp thuộc host app.
 
 ```ts
-import { createDeepSeekProvider, createOllamaProvider } from "@vinhnt-sdk/provider-openai-compatible";
+import { createProviderFromPreset } from "@vinhnt-sdk/provider-openai-compatible";
 
-// DeepSeek
-const deepseek = createDeepSeekProvider({ apiKey: process.env.DEEPSEEK_API_KEY });
-
-// Ollama (cục bộ, không cần API key)
-const ollama = createOllamaProvider({ model: "llama3" });
+const provider = createProviderFromPreset({
+  name: process.env.MODEL_PROVIDER!,
+  baseUrl: process.env.MODEL_BASE_URL!,
+  defaultModel: process.env.MODEL_NAME!,
+  contextLimit: Number(process.env.MODEL_CONTEXT_LIMIT ?? 32000),
+  capabilities: { streaming: true, toolCalling: true },
+}, { apiKey: process.env.MODEL_API_KEY });
 ```
 
 ---
@@ -195,8 +185,21 @@ interface OpenAICompatibleProviderOptions {
   retry?: RetryOptions;
   timeoutMs?: number;
   includeUsage?: boolean;
+  onWireRequest?: (
+    url: string,
+    body: OpenAICompatibleRequestBody,
+    callMetadata?: ModelCallMetadata,
+  ) => void | Promise<void>;
+  onWireResponse?: (
+    url: string,
+    status: number,
+    body: unknown,
+    callMetadata?: ModelCallMetadata,
+  ) => void | Promise<void>;
 }
 ```
+
+`onWireRequest` được gọi ngay trước mỗi lần gửi HTTP và nhận body JSON OpenAI-compatible cuối cùng sau khi SDK đã chuẩn hóa request. `onWireResponse` nhận response lỗi có thể retry và response cuối; với stream, body chứa raw SSE text cùng content type. Hai hook hỗ trợ bất đồng bộ. Provider đợi hook kết thúc, bỏ qua lỗi phát sinh trong hook, và không truyền authentication headers hay credential vào hook.
 
 ### OpenAICompatibleRequestBody
 
@@ -245,11 +248,13 @@ type StreamChunkEvent =
 ## Ví dụ: Thiết lập nhà cung cấp đầy đủ
 
 ```ts
-import { createDeepSeekProvider } from "@vinhnt-sdk/provider-openai-compatible";
+import { OpenAICompatibleProvider } from "@vinhnt-sdk/provider-openai-compatible";
 
-const provider = createDeepSeekProvider({
-  apiKey: process.env.DEEPSEEK_API_KEY,
-  model: "deepseek-chat",
+const provider = new OpenAICompatibleProvider({
+  baseUrl: process.env.MODEL_BASE_URL!,
+  apiKey: process.env.MODEL_API_KEY,
+  defaultModel: process.env.MODEL_NAME!,
+  contextLimit: Number(process.env.MODEL_CONTEXT_LIMIT ?? 32000),
 });
 
 const response = await provider.chat({

@@ -1,7 +1,7 @@
 ---
 title: "@vinhnt-sdk/provider-openai-compatible"
-description: "OpenAI-compatible provider + presets"
-version: "0.4.6"
+description: "OpenAI-compatible provider and generic preset factory"
+version: "0.26.7"
 lang: "en"
 type: "reference"
 category: "API Reference"
@@ -10,15 +10,14 @@ sidebarLabel: "provider-openai-compatible"
 
 # @vinhnt-sdk/provider-openai-compatible
 
-A model provider for any API compatible with the OpenAI chat completions format. Includes built-in presets for DeepSeek, Anthropic (via proxy), and Ollama.
+A model provider for any API compatible with the OpenAI chat completions format. Provider-specific presets belong in the consuming application.
 
 ## Imports
 
 ```ts
 import {
   OpenAICompatibleProvider,
-  createDeepSeekProvider,
-  createOllamaProvider,
+  createProviderFromPreset,
   buildRequest,
   fromOpenAIStreamChunk,
   createSSEStream,
@@ -78,29 +77,20 @@ for await (const chunk of stream) {
 
 ---
 
-## Preset Helpers
+## Generic Provider Presets
 
-Pre-configured factories for popular OpenAI-compatible providers.
-
-### Available Presets
-
-| Helper | Base URL | Notes |
-|--------|----------|-------|
-| `createDeepSeekProvider(opts)` | `https://api.deepseek.com/v1` | DeepSeek V2/V3 models (`DEEPSEEK_*` constants exported) |
-| `createAnthropicProvider(opts)` | `https://api.anthropic.com/v1` | Anthropic Claude via OpenAI-compatible endpoint |
-| `createOllamaProvider(opts?)` | `http://localhost:11434/v1` | Local Ollama instance |
-| `createProviderFromPreset(preset, opts?)` | — | Build a provider from a custom `ProviderPreset` |
-
-### Usage
+`createProviderFromPreset(preset, options?)` creates an OpenAI-compatible provider from application-supplied settings. Provider-specific endpoints, model names, capabilities, and credentials stay in the host application.
 
 ```ts
-import { createDeepSeekProvider, createOllamaProvider } from "@vinhnt-sdk/provider-openai-compatible";
+import { createProviderFromPreset } from "@vinhnt-sdk/provider-openai-compatible";
 
-// DeepSeek
-const deepseek = createDeepSeekProvider({ apiKey: process.env.DEEPSEEK_API_KEY });
-
-// Ollama (local, no API key needed)
-const ollama = createOllamaProvider({ model: "llama3" });
+const provider = createProviderFromPreset({
+  name: process.env.MODEL_PROVIDER!,
+  baseUrl: process.env.MODEL_BASE_URL!,
+  defaultModel: process.env.MODEL_NAME!,
+  contextLimit: Number(process.env.MODEL_CONTEXT_LIMIT ?? 32000),
+  capabilities: { streaming: true, toolCalling: true },
+}, { apiKey: process.env.MODEL_API_KEY });
 ```
 
 ---
@@ -195,8 +185,21 @@ interface OpenAICompatibleProviderOptions {
   retry?: RetryOptions;
   timeoutMs?: number;
   includeUsage?: boolean;
+  onWireRequest?: (
+    url: string,
+    body: OpenAICompatibleRequestBody,
+    callMetadata?: ModelCallMetadata,
+  ) => void | Promise<void>;
+  onWireResponse?: (
+    url: string,
+    status: number,
+    body: unknown,
+    callMetadata?: ModelCallMetadata,
+  ) => void | Promise<void>;
 }
 ```
+
+`onWireRequest` runs immediately before each HTTP attempt and receives the final OpenAI-compatible JSON body after request shaping. `onWireResponse` receives each retryable error response and the final response; for streaming calls its body contains the raw SSE text and content type. Both hooks may be asynchronous. The provider waits for each hook to finish, ignores hook failures, and never passes authentication headers or credentials to either hook.
 
 ### OpenAICompatibleRequestBody
 
@@ -245,11 +248,13 @@ type StreamChunkEvent =
 ## Example: Full Provider Setup
 
 ```ts
-import { createDeepSeekProvider } from "@vinhnt-sdk/provider-openai-compatible";
+import { OpenAICompatibleProvider } from "@vinhnt-sdk/provider-openai-compatible";
 
-const provider = createDeepSeekProvider({
-  apiKey: process.env.DEEPSEEK_API_KEY,
-  model: "deepseek-chat",
+const provider = new OpenAICompatibleProvider({
+  baseUrl: process.env.MODEL_BASE_URL!,
+  apiKey: process.env.MODEL_API_KEY,
+  defaultModel: process.env.MODEL_NAME!,
+  contextLimit: Number(process.env.MODEL_CONTEXT_LIMIT ?? 32000),
 });
 
 const response = await provider.chat({

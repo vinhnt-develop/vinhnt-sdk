@@ -159,7 +159,12 @@ describe("P1.3 output guardrail rejection persistence", () => {
     expect(result.error).toContain("Output guardrail denied: blocked by test");
     expect(captured).toContainEqual({ role: "system", content: GUARDRAIL_OUTPUT_PLACEHOLDER });
     expect(captured.some((m) => m.content.includes("SENSITIVE TEXT CANDIDATE"))).toBe(false);
-    expect(persistedEvents(events).some((e) => e.type === "llm.response")).toBe(false);
+    const responseEvent = persistedEvents(events).find((e) => e.type === "llm.response");
+    const requestEvent = persistedEvents(events).find((e) => e.type === "llm.request");
+    expect(responseEvent?.data.content).toBe("");
+    expect(responseEvent?.data.metadata).toMatchObject({ contentRedacted: true, outputGuardrail: "denied" });
+    expect(responseEvent?.data.attemptId).toBe(requestEvent?.data.attemptId);
+    expect(JSON.stringify(persistedEvents(events))).not.toContain("SENSITIVE TEXT CANDIDATE");
     expect(JSON.stringify(persistedEvents(events))).not.toContain("SENSITIVE TEXT CANDIDATE");
   });
 
@@ -188,7 +193,10 @@ describe("P1.3 output guardrail rejection persistence", () => {
     expect(captured.filter((m) => m.role === "assistant")).toHaveLength(0);
     expect(captured.some((m) => m.toolCalls?.length)).toBe(false);
     expect(captured).toContainEqual({ role: "system", content: GUARDRAIL_OUTPUT_PLACEHOLDER });
-    expect(persistedEvents(events).some((e) => e.type === "llm.response")).toBe(false);
+    const responseEvent = persistedEvents(events).find((e) => e.type === "llm.response");
+    expect(responseEvent?.data.content).toBe("");
+    expect(responseEvent?.data.toolCalls).toBeUndefined();
+    expect(responseEvent?.data.metadata).toMatchObject({ contentRedacted: true, outputGuardrail: "denied" });
     expect(JSON.stringify(persistedEvents(events))).not.toContain("SENSITIVE TOOL PLAN");
   });
 
@@ -233,7 +241,47 @@ describe("P1.3 output guardrail rejection persistence", () => {
     expect(captured).toContainEqual({ role: "assistant", content: "SAFE REDACTED OUTPUT" });
     const responseEvent = persistedEvents(events).find((event) => event.type === "llm.response");
     expect(responseEvent?.data.content).toBe("SAFE REDACTED OUTPUT");
+    const requestEvent = persistedEvents(events).find((event) => event.type === "llm.request");
+    expect(responseEvent?.data.attemptId).toBe(requestEvent?.data.attemptId);
     expect(JSON.stringify(persistedEvents(events))).not.toContain("RAW SECRET OUTPUT");
+  });
+
+  it("TC06_persists_redacted_diagnostics_for_rejected_model_responses", async () => {
+    const captured: CapturedMessage[] = [];
+    const events: CapturedEvent[] = [];
+    const model = new FakeModelProvider([{
+      content: "PRIVATE PARTIAL OUTPUT",
+      provider: "google",
+      finishReason: "error",
+      toolCalls: [{ id: "call-1", name: "write_file", args: { content: "PRIVATE FILE CONTENT" } }],
+      metadata: { upstreamFinishReason: "MALFORMED_FUNCTION_CALL", privateDetail: "PRIVATE RESPONSE DETAIL" },
+      usage: { promptTokens: 120, completionTokens: 8, reasoningTokens: 24 },
+    }]);
+    const deps = makeDeps(model, captured, events, { guardrails: [denyGuardrail()] });
+
+    const result = await runLoop(deps, makeInput(events, { runModel: model }));
+
+    expect(result.status).toBe("failed");
+    const requestEvent = persistedEvents(events).find((event) => event.type === "llm.request");
+    const responseEvent = persistedEvents(events).find((event) => event.type === "llm.response");
+    expect(responseEvent?.data).toMatchObject({
+      attemptId: requestEvent?.data.attemptId,
+      phase: "main",
+      outcome: "failed",
+      content: "",
+      finishReason: "error",
+      usage: { inputTokens: 120, outputTokens: 8, reasoningTokens: 24 },
+      metadata: {
+        contentRedacted: true,
+        responseRejected: true,
+        toolCallCount: 1,
+        upstreamFinishReason: "MALFORMED_FUNCTION_CALL",
+      },
+    });
+    expect(responseEvent?.data.toolCalls).toBeUndefined();
+    expect(JSON.stringify(persistedEvents(events))).not.toContain("PRIVATE PARTIAL OUTPUT");
+    expect(JSON.stringify(persistedEvents(events))).not.toContain("PRIVATE FILE CONTENT");
+    expect(JSON.stringify(persistedEvents(events))).not.toContain("PRIVATE RESPONSE DETAIL");
   });
 
   it("TC04_keeps_reasoning_events_but_discards_the_denied_candidate", async () => {
@@ -254,7 +302,9 @@ describe("P1.3 output guardrail rejection persistence", () => {
     const thinking = persistedEvents(events).find((e) => e.type === "thinking.completed");
     expect(thinking?.data.content).toBe("PRIVATE REASONING");
     expect(captured.some((m) => m.content.includes("PRIVATE CANDIDATE"))).toBe(false);
-    expect(persistedEvents(events).some((e) => e.type === "llm.response")).toBe(false);
+    const responseEvent = persistedEvents(events).find((e) => e.type === "llm.response");
+    expect(responseEvent?.data.content).toBe("");
+    expect(responseEvent?.data.attemptId).toBeDefined();
     expect(JSON.stringify(persistedEvents(events))).not.toContain("PRIVATE CANDIDATE");
   });
 });

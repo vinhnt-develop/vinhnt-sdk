@@ -250,7 +250,7 @@ window.PKG = [
       "desc": "In-memory {@link MemoryStore} backed by an array.",
       "methods": [
         {
-          "sig": "get(key: string, sessionId: string): Promise<MemoryItem | undefined>",
+          "sig": "get(key: string, sessionId: string, scope: MemoryScopeFilter | undefined): Promise<MemoryItem | undefined>",
           "desc": "",
           "params": [
             {
@@ -264,6 +264,12 @@ window.PKG = [
               "t": "string",
               "r": true,
               "d": "string"
+            },
+            {
+              "n": "scope",
+              "t": "MemoryScopeFilter | undefined",
+              "r": false,
+              "d": "MemoryScopeFilter | undefined"
             }
           ],
           "ret": "Promise<MemoryItem | undefined>"
@@ -282,7 +288,7 @@ window.PKG = [
           "ret": "Promise<MemoryItem>"
         },
         {
-          "sig": "delete(key: string, sessionId: string): Promise<void>",
+          "sig": "delete(key: string, sessionId: string, scope: MemoryScopeFilter | undefined): Promise<void>",
           "desc": "",
           "params": [
             {
@@ -296,6 +302,12 @@ window.PKG = [
               "t": "string",
               "r": true,
               "d": "string"
+            },
+            {
+              "n": "scope",
+              "t": "MemoryScopeFilter | undefined",
+              "r": false,
+              "d": "MemoryScopeFilter | undefined"
             }
           ],
           "ret": "Promise<void>"
@@ -314,7 +326,7 @@ window.PKG = [
           "ret": "Promise<void>"
         },
         {
-          "sig": "list(sessionId: string, options: { tier?: string; limit?: number; offset?: number; } | undefined): Promise<MemoryItem[]>",
+          "sig": "list(sessionId: string, options: { tier?: string; limit?: number; offset?: number; scope?: MemoryScopeFilter; } | undefined): Promise<MemoryItem[]>",
           "desc": "",
           "params": [
             {
@@ -325,15 +337,15 @@ window.PKG = [
             },
             {
               "n": "options",
-              "t": "{ tier?: string; limit?: number; offset?: number; } | undefined",
+              "t": "{ tier?: string; limit?: number; offset?: number; scope?: MemoryScopeFilter; } | undefined",
               "r": false,
-              "d": "{ tier?: string; limit?: number; offset?: number; } | undefined"
+              "d": "{ tier?: string; limit?: number; offset?: number; scope?: MemoryScopeFilter; } | undefined"
             }
           ],
           "ret": "Promise<MemoryItem[]>"
         },
         {
-          "sig": "count(sessionId: string, tier: string | undefined): Promise<number>",
+          "sig": "count(sessionId: string, tier: string | undefined, scope: MemoryScopeFilter | undefined): Promise<number>",
           "desc": "",
           "params": [
             {
@@ -347,12 +359,18 @@ window.PKG = [
               "t": "string | undefined",
               "r": false,
               "d": "string | undefined"
+            },
+            {
+              "n": "scope",
+              "t": "MemoryScopeFilter | undefined",
+              "r": false,
+              "d": "MemoryScopeFilter | undefined"
             }
           ],
           "ret": "Promise<number>"
         },
         {
-          "sig": "search(query: string, sessionId: string): Promise<MemoryItem[]>",
+          "sig": "search(query: string, sessionId: string, scope: MemoryScopeFilter | undefined): Promise<MemoryItem[]>",
           "desc": "",
           "params": [
             {
@@ -366,12 +384,18 @@ window.PKG = [
               "t": "string",
               "r": true,
               "d": "string"
+            },
+            {
+              "n": "scope",
+              "t": "MemoryScopeFilter | undefined",
+              "r": false,
+              "d": "MemoryScopeFilter | undefined"
             }
           ],
           "ret": "Promise<MemoryItem[]>"
         },
         {
-          "sig": "listByTier(tier: string, sessionId: string): Promise<MemoryItem[]>",
+          "sig": "listByTier(tier: string, sessionId: string, scope: MemoryScopeFilter | undefined): Promise<MemoryItem[]>",
           "desc": "",
           "params": [
             {
@@ -385,6 +409,12 @@ window.PKG = [
               "t": "string",
               "r": true,
               "d": "string"
+            },
+            {
+              "n": "scope",
+              "t": "MemoryScopeFilter | undefined",
+              "r": false,
+              "d": "MemoryScopeFilter | undefined"
             }
           ],
           "ret": "Promise<MemoryItem[]>"
@@ -402,7 +432,7 @@ window.PKG = [
       "desc": "Scoped memory accessor bound to a single session.",
       "methods": [
         {
-          "sig": "constructor(sessionId: string, store: MemoryStore | undefined)",
+          "sig": "constructor(sessionId: string, store: MemoryStore | undefined, scope: MemoryScopeFilter | undefined)",
           "desc": "Create instance.",
           "params": [
             {
@@ -416,6 +446,12 @@ window.PKG = [
               "t": "MemoryStore | undefined",
               "r": false,
               "d": "MemoryStore | undefined"
+            },
+            {
+              "n": "scope",
+              "t": "MemoryScopeFilter | undefined",
+              "r": false,
+              "d": "MemoryScopeFilter | undefined"
             }
           ]
         },
@@ -511,6 +547,11 @@ window.PKG = [
           "sig": "sessionId: string",
           "desc": "sessionId",
           "params": []
+        },
+        {
+          "sig": "scope: MemoryScopeFilter | undefined",
+          "desc": "scope",
+          "params": []
         }
       ]
     },
@@ -520,7 +561,7 @@ window.PKG = [
       "desc": "In-memory memory store that truncates profile and working sections to configured limits.",
       "methods": [
         {
-          "sig": "constructor(store: MemoryStore | undefined, limits: Partial<BoundedMemoryLimits> | undefined)",
+          "sig": "constructor(store: MemoryStore | undefined, limits: Partial<BoundedMemoryLimits> | undefined, scope: MemoryScopeFilter | undefined)",
           "desc": "Create instance.",
           "params": [
             {
@@ -534,8 +575,20 @@ window.PKG = [
               "t": "Partial<BoundedMemoryLimits> | undefined",
               "r": false,
               "d": "Partial<BoundedMemoryLimits> | undefined"
+            },
+            {
+              "n": "scope",
+              "t": "MemoryScopeFilter | undefined",
+              "r": false,
+              "d": "MemoryScopeFilter | undefined"
             }
           ]
+        },
+        {
+          "sig": "scopedFields(): { scope?: MemoryScope; userId?: string; appId?: string; }",
+          "desc": "",
+          "params": [],
+          "ret": "{ scope?: MemoryScope; userId?: string; appId?: string; }"
         },
         {
           "sig": "setProfile(value: string): Promise<MemoryEntry>",
@@ -618,6 +671,11 @@ window.PKG = [
           "sig": "limits: BoundedMemoryLimits",
           "desc": "limits",
           "params": []
+        },
+        {
+          "sig": "scope: MemoryScopeFilter | undefined",
+          "desc": "scope",
+          "params": []
         }
       ]
     },
@@ -674,6 +732,62 @@ window.PKG = [
           "type": "string",
           "required": true,
           "desc": ""
+        },
+        {
+          "name": "scope",
+          "type": "MemoryScope | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "userId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "appId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "MemoryScope",
+      "desc": "Memory visibility scope.\r\n- `session`: only the originating session.\r\n- `user`: all sessions for the same user.\r\n- `app`: every user of the same application/workspace.",
+      "methods": [
+        {
+          "sig": "type MemoryScope = MemoryScope",
+          "desc": "Memory visibility scope.\r\n- `session`: only the originating session.\r\n- `user`: all sessions for the same user.\r\n- `app`: every user of the same application/workspace.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "MemoryScopeFilter",
+      "desc": "MemoryScopeFilter",
+      "methods": [],
+      "props": [
+        {
+          "name": "userId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "appId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "scopes",
+          "type": "readonly MemoryScope[] | undefined",
+          "required": false,
+          "desc": "Restrict resolution to these scopes. Defaults to every visible scope."
         }
       ]
     },
@@ -683,7 +797,7 @@ window.PKG = [
       "desc": "MemoryStore",
       "methods": [
         {
-          "sig": "get(key: string, sessionId: string): Promise<MemoryItem | undefined>",
+          "sig": "get(key: string, sessionId: string, scope: MemoryScopeFilter | undefined): Promise<MemoryItem | undefined>",
           "desc": "",
           "params": [
             {
@@ -697,6 +811,12 @@ window.PKG = [
               "t": "string",
               "r": true,
               "d": "string"
+            },
+            {
+              "n": "scope",
+              "t": "MemoryScopeFilter | undefined",
+              "r": false,
+              "d": "MemoryScopeFilter | undefined"
             }
           ],
           "ret": "Promise<MemoryItem | undefined>"
@@ -715,7 +835,7 @@ window.PKG = [
           "ret": "Promise<MemoryItem>"
         },
         {
-          "sig": "delete(key: string, sessionId: string): Promise<void>",
+          "sig": "delete(key: string, sessionId: string, scope: MemoryScopeFilter | undefined): Promise<void>",
           "desc": "",
           "params": [
             {
@@ -729,6 +849,12 @@ window.PKG = [
               "t": "string",
               "r": true,
               "d": "string"
+            },
+            {
+              "n": "scope",
+              "t": "MemoryScopeFilter | undefined",
+              "r": false,
+              "d": "MemoryScopeFilter | undefined"
             }
           ],
           "ret": "Promise<void>"
@@ -747,7 +873,7 @@ window.PKG = [
           "ret": "Promise<void>"
         },
         {
-          "sig": "list(sessionId: string, options: { tier?: string; limit?: number; offset?: number; } | undefined): Promise<MemoryItem[]>",
+          "sig": "list(sessionId: string, options: { tier?: string; limit?: number; offset?: number; scope?: MemoryScopeFilter; } | undefined): Promise<MemoryItem[]>",
           "desc": "",
           "params": [
             {
@@ -758,15 +884,15 @@ window.PKG = [
             },
             {
               "n": "options",
-              "t": "{ tier?: string; limit?: number; offset?: number; } | undefined",
+              "t": "{ tier?: string; limit?: number; offset?: number; scope?: MemoryScopeFilter; } | undefined",
               "r": false,
-              "d": "{ tier?: string; limit?: number; offset?: number; } | undefined"
+              "d": "{ tier?: string; limit?: number; offset?: number; scope?: MemoryScopeFilter; } | undefined"
             }
           ],
           "ret": "Promise<MemoryItem[]>"
         },
         {
-          "sig": "count(sessionId: string, tier: string | undefined): Promise<number>",
+          "sig": "count(sessionId: string, tier: string | undefined, scope: MemoryScopeFilter | undefined): Promise<number>",
           "desc": "",
           "params": [
             {
@@ -780,12 +906,18 @@ window.PKG = [
               "t": "string | undefined",
               "r": false,
               "d": "string | undefined"
+            },
+            {
+              "n": "scope",
+              "t": "MemoryScopeFilter | undefined",
+              "r": false,
+              "d": "MemoryScopeFilter | undefined"
             }
           ],
           "ret": "Promise<number>"
         },
         {
-          "sig": "search(query: string, sessionId: string): Promise<MemoryItem[]>",
+          "sig": "search(query: string, sessionId: string, scope: MemoryScopeFilter | undefined): Promise<MemoryItem[]>",
           "desc": "",
           "params": [
             {
@@ -799,12 +931,18 @@ window.PKG = [
               "t": "string",
               "r": true,
               "d": "string"
+            },
+            {
+              "n": "scope",
+              "t": "MemoryScopeFilter | undefined",
+              "r": false,
+              "d": "MemoryScopeFilter | undefined"
             }
           ],
           "ret": "Promise<MemoryItem[]>"
         },
         {
-          "sig": "searchSimilar(embedding: number[], sessionId: string, options: { topK?: number; tier?: string; } | undefined): Promise<MemoryItem[]>",
+          "sig": "searchSimilar(embedding: number[], sessionId: string, options: { topK?: number; tier?: string; scope?: MemoryScopeFilter; } | undefined): Promise<MemoryItem[]>",
           "desc": "",
           "params": [
             {
@@ -821,15 +959,15 @@ window.PKG = [
             },
             {
               "n": "options",
-              "t": "{ topK?: number; tier?: string; } | undefined",
+              "t": "{ topK?: number; tier?: string; scope?: MemoryScopeFilter; } | undefined",
               "r": false,
-              "d": "{ topK?: number; tier?: string; } | undefined"
+              "d": "{ topK?: number; tier?: string; scope?: MemoryScopeFilter; } | undefined"
             }
           ],
           "ret": "Promise<MemoryItem[]>"
         },
         {
-          "sig": "listByTier(tier: string, sessionId: string): Promise<MemoryItem[]>",
+          "sig": "listByTier(tier: string, sessionId: string, scope: MemoryScopeFilter | undefined): Promise<MemoryItem[]>",
           "desc": "",
           "params": [
             {
@@ -843,6 +981,12 @@ window.PKG = [
               "t": "string",
               "r": true,
               "d": "string"
+            },
+            {
+              "n": "scope",
+              "t": "MemoryScopeFilter | undefined",
+              "r": false,
+              "d": "MemoryScopeFilter | undefined"
             }
           ],
           "ret": "Promise<MemoryItem[]>"
@@ -1110,6 +1254,741 @@ window.PKG = [
     },
     {
       "type": "class",
+      "name": "AutoMemory",
+      "desc": "Claude Code style auto-memory: an agent-written `MEMORY.md` index capped at\n200 lines / 25 KB, plus lazy per-topic detail files under `memory/`.\nWrites are append-only with exact-duplicate suppression; the cap drops\noldest entries first so recent learnings survive.",
+      "methods": [
+        {
+          "sig": "constructor(config: AutoMemoryConfig, fs: AutoMemoryFs | undefined)",
+          "desc": "Create instance.",
+          "params": [
+            {
+              "n": "config",
+              "t": "AutoMemoryConfig",
+              "r": true,
+              "d": "AutoMemoryConfig"
+            },
+            {
+              "n": "fs",
+              "t": "AutoMemoryFs | undefined",
+              "r": false,
+              "d": "AutoMemoryFs | undefined"
+            }
+          ]
+        },
+        {
+          "sig": "load(): Promise<this>",
+          "desc": "",
+          "params": [],
+          "ret": "Promise<this>"
+        },
+        {
+          "sig": "save(): Promise<AutoMemoryRenderResult>",
+          "desc": "",
+          "params": [],
+          "ret": "Promise<AutoMemoryRenderResult>"
+        },
+        {
+          "sig": "add(topic: string, line: string): Promise<{ added: boolean; content: string; truncated: boolean; }>",
+          "desc": "",
+          "params": [
+            {
+              "n": "topic",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "line",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "Promise<{ added: boolean; content: string; truncated: boolean; }>"
+        },
+        {
+          "sig": "addMany(topic: string, lines: readonly string[]): Promise<{ added: number; truncated: boolean; }>",
+          "desc": "",
+          "params": [
+            {
+              "n": "topic",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "lines",
+              "t": "readonly string[]",
+              "r": true,
+              "d": "readonly string[]"
+            }
+          ],
+          "ret": "Promise<{ added: number; truncated: boolean; }>"
+        },
+        {
+          "sig": "remove(topic: string, line: string): Promise<boolean>",
+          "desc": "",
+          "params": [
+            {
+              "n": "topic",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "line",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "Promise<boolean>"
+        },
+        {
+          "sig": "renderBlock(): string",
+          "desc": "Rendered index for the system prompt (no `# Memory` file title). Empty string when no memory.",
+          "params": [],
+          "ret": "string"
+        },
+        {
+          "sig": "search(query: string, limit: number | undefined): AutoMemoryMatch[]",
+          "desc": "",
+          "params": [
+            {
+              "n": "query",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "limit",
+              "t": "number | undefined",
+              "r": false,
+              "d": "number | undefined"
+            }
+          ],
+          "ret": "AutoMemoryMatch[]"
+        },
+        {
+          "sig": "readTopic(topic: string): Promise<string | undefined>",
+          "desc": "Lazy topic detail file — read only when the agent asks for it.",
+          "params": [
+            {
+              "n": "topic",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "Promise<string | undefined>"
+        },
+        {
+          "sig": "writeTopic(topic: string, content: string): Promise<{ content: string; truncated: boolean; }>",
+          "desc": "Write/overwrite a topic detail file (byte-capped, never returns the raw over-budget content).",
+          "params": [
+            {
+              "n": "topic",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "content",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "Promise<{ content: string; truncated: boolean; }>"
+        },
+        {
+          "sig": "topicPath(topic: string): string",
+          "desc": "",
+          "params": [
+            {
+              "n": "topic",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "string"
+        },
+        {
+          "sig": "config: Required<Pick<AutoMemoryConfig, \"indexPath\" | \"topicsDir\" | \"maxLines\" | \"maxBytes\">>",
+          "desc": "config",
+          "params": []
+        },
+        {
+          "sig": "fs: AutoMemoryFs",
+          "desc": "fs",
+          "params": []
+        },
+        {
+          "sig": "sections: AutoMemorySection[]",
+          "desc": "sections",
+          "params": []
+        },
+        {
+          "sig": "get limits(): AutoMemoryLimits",
+          "desc": "",
+          "params": []
+        },
+        {
+          "sig": "get topics(): readonly string[]",
+          "desc": "",
+          "params": []
+        },
+        {
+          "sig": "get snapshot(): readonly AutoMemorySection[]",
+          "desc": "",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createNodeAutoMemoryFs",
+      "desc": "Minimal fs seam so tests (and non-node hosts) can swap the backing store.",
+      "methods": [
+        {
+          "sig": "createNodeAutoMemoryFs(): AutoMemoryFs",
+          "desc": "Minimal fs seam so tests (and non-node hosts) can swap the backing store.",
+          "params": [],
+          "ret": "AutoMemoryFs"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "parseAutoMemoryIndex",
+      "desc": "parseAutoMemoryIndex",
+      "methods": [
+        {
+          "sig": "parseAutoMemoryIndex(content: string): AutoMemorySection[]",
+          "desc": "parseAutoMemoryIndex",
+          "params": [
+            {
+              "n": "content",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "AutoMemorySection[]"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "renderAutoMemoryIndex",
+      "desc": "renderAutoMemoryIndex",
+      "methods": [
+        {
+          "sig": "renderAutoMemoryIndex(sections: readonly AutoMemorySection[]): string",
+          "desc": "renderAutoMemoryIndex",
+          "params": [
+            {
+              "n": "sections",
+              "t": "readonly AutoMemorySection[]",
+              "r": true,
+              "d": "readonly AutoMemorySection[]"
+            }
+          ],
+          "ret": "string"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "countAutoMemoryLines",
+      "desc": "countAutoMemoryLines",
+      "methods": [
+        {
+          "sig": "countAutoMemoryLines(sections: readonly AutoMemorySection[]): number",
+          "desc": "countAutoMemoryLines",
+          "params": [
+            {
+              "n": "sections",
+              "t": "readonly AutoMemorySection[]",
+              "r": true,
+              "d": "readonly AutoMemorySection[]"
+            }
+          ],
+          "ret": "number"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "enforceAutoMemoryLimits",
+      "desc": "Enforce the line/byte budget by dropping the OLDEST entries first\n(render order = append order across topics). Newest learnings survive.",
+      "methods": [
+        {
+          "sig": "enforceAutoMemoryLimits(sections: readonly AutoMemorySection[], limits: AutoMemoryLimits): AutoMemoryRenderResult",
+          "desc": "Enforce the line/byte budget by dropping the OLDEST entries first\n(render order = append order across topics). Newest learnings survive.",
+          "params": [
+            {
+              "n": "sections",
+              "t": "readonly AutoMemorySection[]",
+              "r": true,
+              "d": "readonly AutoMemorySection[]"
+            },
+            {
+              "n": "limits",
+              "t": "AutoMemoryLimits",
+              "r": true,
+              "d": "AutoMemoryLimits"
+            }
+          ],
+          "ret": "AutoMemoryRenderResult"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "addAutoMemoryEntry",
+      "desc": "Add one line to a topic (exact duplicates within the topic are ignored).",
+      "methods": [
+        {
+          "sig": "addAutoMemoryEntry(sections: readonly AutoMemorySection[], topic: string, line: string): { sections: AutoMemorySection[]; added: boolean; }",
+          "desc": "Add one line to a topic (exact duplicates within the topic are ignored).",
+          "params": [
+            {
+              "n": "sections",
+              "t": "readonly AutoMemorySection[]",
+              "r": true,
+              "d": "readonly AutoMemorySection[]"
+            },
+            {
+              "n": "topic",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "line",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "{ sections: AutoMemorySection[]; added: boolean; }"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "removeAutoMemoryEntry",
+      "desc": "removeAutoMemoryEntry",
+      "methods": [
+        {
+          "sig": "removeAutoMemoryEntry(sections: readonly AutoMemorySection[], topic: string, line: string): { sections: AutoMemorySection[]; removed: boolean; }",
+          "desc": "removeAutoMemoryEntry",
+          "params": [
+            {
+              "n": "sections",
+              "t": "readonly AutoMemorySection[]",
+              "r": true,
+              "d": "readonly AutoMemorySection[]"
+            },
+            {
+              "n": "topic",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "line",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "{ sections: AutoMemorySection[]; removed: boolean; }"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "searchAutoMemory",
+      "desc": "Case-insensitive AND-of-terms keyword search over topic names + line bodies.",
+      "methods": [
+        {
+          "sig": "searchAutoMemory(sections: readonly AutoMemorySection[], query: string, limit: number): AutoMemoryMatch[]",
+          "desc": "Case-insensitive AND-of-terms keyword search over topic names + line bodies.",
+          "params": [
+            {
+              "n": "sections",
+              "t": "readonly AutoMemorySection[]",
+              "r": true,
+              "d": "readonly AutoMemorySection[]"
+            },
+            {
+              "n": "query",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "limit",
+              "t": "number",
+              "r": false,
+              "d": "number"
+            }
+          ],
+          "ret": "AutoMemoryMatch[]"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "autoMemoryTopicSlug",
+      "desc": "Filesystem-safe topic slug (prevents path traversal in topic file names).",
+      "methods": [
+        {
+          "sig": "autoMemoryTopicSlug(topic: string): string",
+          "desc": "Filesystem-safe topic slug (prevents path traversal in topic file names).",
+          "params": [
+            {
+              "n": "topic",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "string"
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "AutoMemorySection",
+      "desc": "AutoMemorySection",
+      "methods": [],
+      "props": [
+        {
+          "name": "topic",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "lines",
+          "type": "string[]",
+          "required": true,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "AutoMemoryLimits",
+      "desc": "AutoMemoryLimits",
+      "methods": [],
+      "props": [
+        {
+          "name": "maxLines",
+          "type": "number",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "maxBytes",
+          "type": "number",
+          "required": true,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "AutoMemoryRenderResult",
+      "desc": "AutoMemoryRenderResult",
+      "methods": [],
+      "props": [
+        {
+          "name": "content",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "truncated",
+          "type": "boolean",
+          "required": true,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "AutoMemoryMatch",
+      "desc": "AutoMemoryMatch",
+      "methods": [],
+      "props": [
+        {
+          "name": "topic",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "line",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "score",
+          "type": "number",
+          "required": true,
+          "desc": "Higher = better (topic-name matches rank above line-body matches)."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "AutoMemoryConfig",
+      "desc": "AutoMemoryConfig",
+      "methods": [],
+      "props": [
+        {
+          "name": "rootDir",
+          "type": "string",
+          "required": true,
+          "desc": "Directory that holds `MEMORY.md` and the lazy topic files (injected — never hardcoded)."
+        },
+        {
+          "name": "indexPath",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "topicsDir",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "maxLines",
+          "type": "number | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "maxBytes",
+          "type": "number | undefined",
+          "required": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "AutoMemoryFs",
+      "desc": "AutoMemoryFs",
+      "methods": [
+        {
+          "sig": "readFile(path: string): Promise<string>",
+          "desc": "",
+          "params": [
+            {
+              "n": "path",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "Promise<string>"
+        },
+        {
+          "sig": "writeFile(path: string, content: string): Promise<void>",
+          "desc": "",
+          "params": [
+            {
+              "n": "path",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "content",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "Promise<void>"
+        }
+      ],
+      "props": []
+    },
+    {
+      "type": "function",
+      "name": "createMemoryService",
+      "desc": "ADK-style `MemoryService` facade over the SDK `MemoryStore`.\nKeeps apps decoupled from the raw store API so search backends can be\nreplaced (keyword → vector) without touching call sites.",
+      "methods": [
+        {
+          "sig": "createMemoryService(store: MemoryStore): MemoryService",
+          "desc": "ADK-style `MemoryService` facade over the SDK `MemoryStore`.\nKeeps apps decoupled from the raw store API so search backends can be\nreplaced (keyword → vector) without touching call sites.",
+          "params": [
+            {
+              "n": "store",
+              "t": "MemoryStore",
+              "r": true,
+              "d": "MemoryStore"
+            }
+          ],
+          "ret": "MemoryService"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createMemoryServiceSearchTool",
+      "desc": "Agent-facing `memory_service_search` tool over a `MemoryService` (distinct id from `memory_search`).",
+      "methods": [
+        {
+          "sig": "createMemoryServiceSearchTool(service: MemoryService, sessionId: string, scope: MemoryScopeFilter | undefined): ToolDefinition<unknown, unknown>",
+          "desc": "Agent-facing `memory_service_search` tool over a `MemoryService` (distinct id from `memory_search`).",
+          "params": [
+            {
+              "n": "service",
+              "t": "MemoryService",
+              "r": true,
+              "d": "MemoryService"
+            },
+            {
+              "n": "sessionId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "scope",
+              "t": "MemoryScopeFilter | undefined",
+              "r": false,
+              "d": "MemoryScopeFilter | undefined"
+            }
+          ],
+          "ret": "ToolDefinition<unknown, unknown>"
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "MemoryService",
+      "desc": "MemoryService",
+      "methods": [
+        {
+          "sig": "add(item: Omit<MemoryItem, \"id\" | \"createdAt\" | \"updatedAt\">): Promise<MemoryItem>",
+          "desc": "",
+          "params": [
+            {
+              "n": "item",
+              "t": "Omit<MemoryItem, \"id\" | \"createdAt\" | \"updatedAt\">",
+              "r": true,
+              "d": "Omit<MemoryItem, \"id\" | \"createdAt\" | \"updatedAt\">"
+            }
+          ],
+          "ret": "Promise<MemoryItem>"
+        },
+        {
+          "sig": "search(query: string, sessionId: string, options: MemoryServiceSearchOptions | undefined): Promise<MemoryServiceResult[]>",
+          "desc": "ADK `MemoryService.search` parity: keyword search over the session's\nmemories by default; when an `embedding` is supplied and the store\nimplements `searchSimilar`, vector search is used instead (the seam\napps swap to plug in a real embedding backend — none is hardcoded).",
+          "params": [
+            {
+              "n": "query",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "sessionId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "options",
+              "t": "MemoryServiceSearchOptions | undefined",
+              "r": false,
+              "d": "MemoryServiceSearchOptions | undefined"
+            }
+          ],
+          "ret": "Promise<MemoryServiceResult[]>"
+        }
+      ],
+      "props": []
+    },
+    {
+      "type": "type",
+      "name": "MemoryServiceSearchOptions",
+      "desc": "MemoryServiceSearchOptions",
+      "methods": [],
+      "props": [
+        {
+          "name": "limit",
+          "type": "number | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "tier",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "embedding",
+          "type": "number[] | undefined",
+          "required": false,
+          "desc": "Optional vector query — used only when the backing store implements `searchSimilar`."
+        },
+        {
+          "name": "scope",
+          "type": "MemoryScopeFilter | undefined",
+          "required": false,
+          "desc": "Visibility scope for cross-session recall."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "MemoryServiceResult",
+      "desc": "MemoryServiceResult",
+      "methods": [],
+      "props": [
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "tier",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "sessionId",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "class",
       "name": "WriteApprovalQueue",
       "desc": "In-memory {@link ApprovalHandler} queueing requests for explicit approve/reject.",
       "methods": [
@@ -1280,7 +2159,7 @@ window.PKG = [
       "desc": "Asynchronously reviews sessions and extracts/records facts into memory.",
       "methods": [
         {
-          "sig": "constructor(sessionId: string, boundedMem: BoundedMemory, store: MemoryStore | undefined, approvalQueue: WriteApprovalQueue | undefined)",
+          "sig": "constructor(sessionId: string, boundedMem: BoundedMemory, store: MemoryStore | undefined, approvalQueue: WriteApprovalQueue | undefined, scope: MemoryScopeFilter | undefined)",
           "desc": "Create instance.",
           "params": [
             {
@@ -1306,6 +2185,12 @@ window.PKG = [
               "t": "WriteApprovalQueue | undefined",
               "r": false,
               "d": "WriteApprovalQueue | undefined"
+            },
+            {
+              "n": "scope",
+              "t": "MemoryScopeFilter | undefined",
+              "r": false,
+              "d": "MemoryScopeFilter | undefined"
             }
           ]
         },
@@ -1574,6 +2459,12 @@ window.PKG = [
           "type": "MemoryStore | undefined",
           "required": false,
           "desc": "Pluggable memory store. Defaults to `InMemoryMemoryStore` if not provided.\r\nInject a persistent implementation (e.g., PostgresMemoryStore) for production."
+        },
+        {
+          "name": "scope",
+          "type": "MemoryScopeFilter | undefined",
+          "required": false,
+          "desc": "Visibility scope for learned facts, profile and working memory."
         }
       ]
     }
@@ -3250,9 +4141,28 @@ window.PKG = [
         },
         {
           "sig": "toolCount(): number",
-          "desc": "Get the number of discovered tools.",
+          "desc": "Get the number of discovered server tools (excludes the synthetic search tool).",
           "params": [],
           "ret": "number"
+        },
+        {
+          "sig": "search(query: string, limit: number | undefined): McpToolSearchResult[]",
+          "desc": "Search the discovered catalog by tool name/description.",
+          "params": [
+            {
+              "n": "query",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "limit",
+              "t": "number | undefined",
+              "r": false,
+              "d": "number | undefined"
+            }
+          ],
+          "ret": "McpToolSearchResult[]"
         },
         {
           "sig": "register(_registry: ToolRegistry): void",
@@ -3325,6 +4235,11 @@ window.PKG = [
         {
           "sig": "_tools: ToolDefinition<unknown, unknown>[]",
           "desc": "_tools",
+          "params": []
+        },
+        {
+          "sig": "_catalog: ToolDefinition<unknown, unknown>[]",
+          "desc": "_catalog",
           "params": []
         },
         {
@@ -3411,6 +4326,13 @@ window.PKG = [
           "inherited": "McpServerConfig"
         },
         {
+          "name": "governance",
+          "type": "McpGovernanceConfig | undefined",
+          "required": false,
+          "desc": "Optional tool/output governance for this server.",
+          "inherited": "McpServerConfig"
+        },
+        {
           "name": "id",
           "type": "string | undefined",
           "required": false,
@@ -3424,7 +4346,7 @@ window.PKG = [
       "desc": "Map an MCP tool to a vinhnt-sdk ToolDefinition.",
       "methods": [
         {
-          "sig": "mapMcpTool(serverName: string, mcpTool: McpTool, connection: McpConnection): ToolDefinition<unknown, unknown>",
+          "sig": "mapMcpTool(serverName: string, mcpTool: McpTool, connection: McpConnection, policy: McpOutputPolicy | undefined): ToolDefinition<unknown, unknown>",
           "desc": "Map an MCP tool to a vinhnt-sdk ToolDefinition.",
           "params": [
             {
@@ -3444,6 +4366,12 @@ window.PKG = [
               "t": "McpConnection",
               "r": true,
               "d": "McpConnection"
+            },
+            {
+              "n": "policy",
+              "t": "McpOutputPolicy | undefined",
+              "r": false,
+              "d": "McpOutputPolicy | undefined"
             }
           ],
           "ret": "ToolDefinition<unknown, unknown>"
@@ -3452,12 +4380,32 @@ window.PKG = [
     },
     {
       "type": "function",
-      "name": "discoverMcpTools",
-      "desc": "Discover and map all tools from an MCP server.",
+      "name": "mapToolDefinitionToMcp",
+      "desc": "Inverse mapper: SDK `ToolDefinition` → MCP `McpTool` for `tools/list`.\n\nWire invariant (AGENTS.md §2b): provenance (`risk`, `metadata.source`,\nicons, category) NEVER crosses the wire — only name/description/schema.",
       "methods": [
         {
-          "sig": "discoverMcpTools(serverName: string, connection: McpConnection): Promise<ToolDefinition<unknown, unknown>[]>",
-          "desc": "Discover and map all tools from an MCP server.",
+          "sig": "mapToolDefinitionToMcp(tool: ToolDefinition<unknown, unknown>): McpTool",
+          "desc": "Inverse mapper: SDK `ToolDefinition` → MCP `McpTool` for `tools/list`.\n\nWire invariant (AGENTS.md §2b): provenance (`risk`, `metadata.source`,\nicons, category) NEVER crosses the wire — only name/description/schema.",
+          "params": [
+            {
+              "n": "tool",
+              "t": "ToolDefinition<unknown, unknown>",
+              "r": true,
+              "d": "ToolDefinition<unknown, unknown>"
+            }
+          ],
+          "ret": "McpTool"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "discoverMcpTools",
+      "desc": "Discover and map all tools from an MCP server, applying governance.",
+      "methods": [
+        {
+          "sig": "discoverMcpTools(serverName: string, connection: McpConnection, options: DiscoverMcpToolsOptions | undefined): Promise<ToolDefinition<unknown, unknown>[]>",
+          "desc": "Discover and map all tools from an MCP server, applying governance.",
           "params": [
             {
               "n": "serverName",
@@ -3470,6 +4418,12 @@ window.PKG = [
               "t": "McpConnection",
               "r": true,
               "d": "McpConnection"
+            },
+            {
+              "n": "options",
+              "t": "DiscoverMcpToolsOptions | undefined",
+              "r": false,
+              "d": "DiscoverMcpToolsOptions | undefined"
             }
           ],
           "ret": "Promise<ToolDefinition<unknown, unknown>[]>"
@@ -3478,12 +4432,134 @@ window.PKG = [
     },
     {
       "type": "function",
+      "name": "filterMcpTools",
+      "desc": "Apply a per-server allowlist/denylist to raw MCP tool definitions.\n\nMatching is by the raw MCP tool name (not the namespaced SDK id).\nAn empty `allowedTools` array exposes no tools.",
+      "methods": [
+        {
+          "sig": "filterMcpTools(tools: readonly McpTool[], governance: McpGovernanceConfig | undefined): McpTool[]",
+          "desc": "Apply a per-server allowlist/denylist to raw MCP tool definitions.\n\nMatching is by the raw MCP tool name (not the namespaced SDK id).\nAn empty `allowedTools` array exposes no tools.",
+          "params": [
+            {
+              "n": "tools",
+              "t": "readonly McpTool[]",
+              "r": true,
+              "d": "readonly McpTool[]"
+            },
+            {
+              "n": "governance",
+              "t": "McpGovernanceConfig | undefined",
+              "r": false,
+              "d": "McpGovernanceConfig | undefined"
+            }
+          ],
+          "ret": "McpTool[]"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "searchMcpTools",
+      "desc": "Search a mapped MCP catalog by name/description. Used by the synthetic\n`mcp__<server>__search_tools` tool when the catalog is large.",
+      "methods": [
+        {
+          "sig": "searchMcpTools(tools: readonly ToolDefinition<unknown, unknown>[], query: string, limit: number): McpToolSearchResult[]",
+          "desc": "Search a mapped MCP catalog by name/description. Used by the synthetic\n`mcp__<server>__search_tools` tool when the catalog is large.",
+          "params": [
+            {
+              "n": "tools",
+              "t": "readonly ToolDefinition<unknown, unknown>[]",
+              "r": true,
+              "d": "readonly ToolDefinition<unknown, unknown>[]"
+            },
+            {
+              "n": "query",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "limit",
+              "t": "number",
+              "r": false,
+              "d": "number"
+            }
+          ],
+          "ret": "McpToolSearchResult[]"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createMcpSearchTool",
+      "desc": "Create the synthetic catalog-search tool for a large MCP catalog.",
+      "methods": [
+        {
+          "sig": "createMcpSearchTool(serverName: string, tools: readonly ToolDefinition<unknown, unknown>[]): ToolDefinition<{ query: string; limit?: number; }, { results: McpToolSearchResult[]; }>",
+          "desc": "Create the synthetic catalog-search tool for a large MCP catalog.",
+          "params": [
+            {
+              "n": "serverName",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "tools",
+              "t": "readonly ToolDefinition<unknown, unknown>[]",
+              "r": true,
+              "d": "readonly ToolDefinition<unknown, unknown>[]"
+            }
+          ],
+          "ret": "ToolDefinition<{ query: string; limit?: number; }, { results: McpToolSearchResult[]; }>"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "capMcpOutput",
+      "desc": "Cap a text tool result. When the output exceeds the cap, the full text is\nspilled to a file and the model receives a head slice plus the file path.",
+      "methods": [
+        {
+          "sig": "capMcpOutput(serverName: string, toolName: string, text: string, policy: McpOutputPolicy | undefined): Promise<string>",
+          "desc": "Cap a text tool result. When the output exceeds the cap, the full text is\nspilled to a file and the model receives a head slice plus the file path.",
+          "params": [
+            {
+              "n": "serverName",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "toolName",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "text",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "policy",
+              "t": "McpOutputPolicy | undefined",
+              "r": false,
+              "d": "McpOutputPolicy | undefined"
+            }
+          ],
+          "ret": "Promise<string>"
+        }
+      ]
+    },
+    {
+      "type": "function",
       "name": "mcpDomain",
-      "desc": "Derive the MCP domain from a server name.\r\nConvention: `mcp__<server>__<tool>` → domain `\"mcp:<server>\"`",
+      "desc": "Derive the MCP domain from a server name.\nConvention: `mcp__<server>__<tool>` → domain `\"mcp:<server>\"`",
       "methods": [
         {
           "sig": "mcpDomain(serverName: string): string",
-          "desc": "Derive the MCP domain from a server name.\r\nConvention: `mcp__<server>__<tool>` → domain `\"mcp:<server>\"`",
+          "desc": "Derive the MCP domain from a server name.\nConvention: `mcp__<server>__<tool>` → domain `\"mcp:<server>\"`",
           "params": [
             {
               "n": "serverName",
@@ -3499,11 +4575,11 @@ window.PKG = [
     {
       "type": "function",
       "name": "mcpToolId",
-      "desc": "Create a tool ID for an MCP tool.\r\nConvention: `mcp__<server>__<tool>`",
+      "desc": "Create a tool ID for an MCP tool.\nConvention: `mcp__<server>__<tool>`",
       "methods": [
         {
           "sig": "mcpToolId(serverName: string, toolName: string): string",
-          "desc": "Create a tool ID for an MCP tool.\r\nConvention: `mcp__<server>__<tool>`",
+          "desc": "Create a tool ID for an MCP tool.\nConvention: `mcp__<server>__<tool>`",
           "params": [
             {
               "n": "serverName",
@@ -3519,6 +4595,86 @@ window.PKG = [
             }
           ],
           "ret": "string"
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "McpOutputPolicy",
+      "desc": "Output cap/spill policy for a mapped MCP tool.",
+      "methods": [],
+      "props": [
+        {
+          "name": "maxOutputBytes",
+          "type": "number | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "spillDir",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "DiscoverMcpToolsOptions",
+      "desc": "Options for {@link discoverMcpTools}.",
+      "methods": [],
+      "props": [
+        {
+          "name": "maxOutputBytes",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "",
+          "inherited": "McpOutputPolicy"
+        },
+        {
+          "name": "spillDir",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "",
+          "inherited": "McpOutputPolicy"
+        },
+        {
+          "name": "governance",
+          "type": "McpGovernanceConfig | undefined",
+          "required": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "McpToolSearchResult",
+      "desc": "A catalog search hit.",
+      "methods": [],
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "server",
+          "type": "string",
+          "required": true,
+          "desc": ""
         }
       ]
     },
@@ -3585,6 +4741,50 @@ window.PKG = [
         {
           "name": "metadata",
           "type": "Record<string, unknown> | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "governance",
+          "type": "McpGovernanceConfig | undefined",
+          "required": false,
+          "desc": "Optional tool/output governance for this server."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "McpGovernanceConfig",
+      "desc": "Per-server governance policy.\r\n\r\n- `allowedTools`: when present, only these raw MCP tool names are exposed.\r\n  An empty array exposes no tools.\r\n- `deniedTools`: raw MCP tool names removed after the allowlist.\r\n- `maxOutputBytes`: text output cap before spilling the full result to disk.\r\n  Defaults to 64 KiB; set `0` to disable.\r\n- `spillDir`: directory for spilled output (default: OS temp dir).\r\n- `searchThreshold`: when the filtered catalog reaches this size, expose a\r\n  synthetic `mcp__<server>__search_tools` tool for catalog discovery.",
+      "methods": [],
+      "props": [
+        {
+          "name": "allowedTools",
+          "type": "readonly string[] | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "deniedTools",
+          "type": "readonly string[] | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "maxOutputBytes",
+          "type": "number | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "spillDir",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "searchThreshold",
+          "type": "number | undefined",
           "required": false,
           "desc": ""
         }
@@ -3742,6 +4942,556 @@ window.PKG = [
           "type": "boolean | undefined",
           "required": false,
           "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "name": "McpServer",
+      "desc": "Stateless MCP server (2026-07-28): a pure `dispatch()` method table over\n`initialize`/`ping`/`tools/list`/`tools/call` plus notification handling.\nNo session map, no notifications stream — load-balancer friendly; wire it\nto any transport (stdio below, HTTP in your app).",
+      "methods": [
+        {
+          "sig": "constructor(options: McpServerOptions)",
+          "desc": "Create instance.",
+          "params": [
+            {
+              "n": "options",
+              "t": "McpServerOptions",
+              "r": true,
+              "d": "McpServerOptions"
+            }
+          ]
+        },
+        {
+          "sig": "dispatch(request: JsonRpcRequest): Promise<JsonRpcResponse>",
+          "desc": "Handle a JSON-RPC request; never throws (handler errors → error responses).",
+          "params": [
+            {
+              "n": "request",
+              "t": "JsonRpcRequest",
+              "r": true,
+              "d": "JsonRpcRequest"
+            }
+          ],
+          "ret": "Promise<JsonRpcResponse>"
+        },
+        {
+          "sig": "handleNotification(_notification: JsonRpcNotification): Promise<void>",
+          "desc": "Handle a JSON-RPC notification (`notifications/initialized`, …) — unknown ones are ignored.",
+          "params": [
+            {
+              "n": "_notification",
+              "t": "JsonRpcNotification",
+              "r": true,
+              "d": "JsonRpcNotification"
+            }
+          ],
+          "ret": "Promise<void>"
+        },
+        {
+          "sig": "handle(method: string, params: unknown): Promise<unknown>",
+          "desc": "",
+          "params": [
+            {
+              "n": "method",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "params",
+              "t": "unknown",
+              "r": true,
+              "d": "unknown"
+            }
+          ],
+          "ret": "Promise<unknown>"
+        },
+        {
+          "sig": "callTool(params: unknown): Promise<CallToolResult>",
+          "desc": "",
+          "params": [
+            {
+              "n": "params",
+              "t": "unknown",
+              "r": true,
+              "d": "unknown"
+            }
+          ],
+          "ret": "Promise<CallToolResult>"
+        },
+        {
+          "sig": "tools: readonly ToolDefinition<unknown, unknown>[]",
+          "desc": "tools",
+          "params": []
+        },
+        {
+          "sig": "executeTool: McpToolExecutor",
+          "desc": "executeTool",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "McpServerOptions",
+      "desc": "McpServerOptions",
+      "methods": [],
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "version",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "protocolVersion",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "tools",
+          "type": "readonly ToolDefinition<unknown, unknown>[]",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "executeTool",
+          "type": "McpToolExecutor | undefined",
+          "required": false,
+          "desc": "How `tools/call` executes a tool. Defaults to `tool.execute(args, ctx)`\nwith a minimal server-side context (no approval UI — `ctx.ask` fails\nclosed to \"reject\"). Apps with tools that need workspace/sandbox/ask\ninject their own executor (the SDK never invents those for you)."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "McpToolExecutor",
+      "desc": "McpToolExecutor",
+      "methods": [
+        {
+          "sig": "type McpToolExecutor = McpToolExecutor",
+          "desc": "McpToolExecutor",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "name": "McpStdioServer",
+      "desc": "Newline-delimited JSON-RPC stdio transport for {@link McpServer}\n(MCP stdio framing: one JSON message per line, no embedded newlines).\n\nStateless on purpose: lines that are not valid JSON-RPC requests are\nignored (the shared schema response type cannot carry a `null` id for\nparse errors, and a broken line has no correlatable id anyway).",
+      "methods": [
+        {
+          "sig": "constructor(server: McpServer, options: McpStdioServerOptions | undefined)",
+          "desc": "Create instance.",
+          "params": [
+            {
+              "n": "server",
+              "t": "McpServer",
+              "r": true,
+              "d": "McpServer"
+            },
+            {
+              "n": "options",
+              "t": "McpStdioServerOptions | undefined",
+              "r": false,
+              "d": "McpStdioServerOptions | undefined"
+            }
+          ]
+        },
+        {
+          "sig": "start(): void",
+          "desc": "",
+          "params": [],
+          "ret": "void"
+        },
+        {
+          "sig": "stop(): void",
+          "desc": "",
+          "params": [],
+          "ret": "void"
+        },
+        {
+          "sig": "handleLine(raw: string): Promise<void>",
+          "desc": "Route one raw line: request → response written, notification → handled, junk → ignored.",
+          "params": [
+            {
+              "n": "raw",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "Promise<void>"
+        },
+        {
+          "sig": "writeLine(text: string): void",
+          "desc": "",
+          "params": [
+            {
+              "n": "text",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "void"
+        },
+        {
+          "sig": "buffer: string",
+          "desc": "buffer",
+          "params": []
+        },
+        {
+          "sig": "listener: ((chunk: string | Buffer<ArrayBufferLike>) => void) | undefined",
+          "desc": "listener",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "McpStdioServerOptions",
+      "desc": "McpStdioServerOptions",
+      "methods": [],
+      "props": [
+        {
+          "name": "input",
+          "type": "Readable | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "output",
+          "type": "Writable | undefined",
+          "required": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "discoverAgentCard",
+      "desc": "Discover an A2A agent card.\n\n- Bare origin (`https://host/`) → GET `/.well-known/agent-card.json`.\n- Full URL (curated registry entry) → requested as-is.\n- `options.etag` → conditional request; `304` resolves with\n  `{ notModified: true }` and no `card`.",
+      "methods": [
+        {
+          "sig": "discoverAgentCard(target: string, options: DiscoverAgentCardOptions): Promise<AgentCardDocument>",
+          "desc": "Discover an A2A agent card.\n\n- Bare origin (`https://host/`) → GET `/.well-known/agent-card.json`.\n- Full URL (curated registry entry) → requested as-is.\n- `options.etag` → conditional request; `304` resolves with\n  `{ notModified: true }` and no `card`.",
+          "params": [
+            {
+              "n": "target",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "options",
+              "t": "DiscoverAgentCardOptions",
+              "r": false,
+              "d": "DiscoverAgentCardOptions"
+            }
+          ],
+          "ret": "Promise<AgentCardDocument>"
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "AgentCardDocument",
+      "desc": "Result of an agent-card discovery request.",
+      "methods": [],
+      "props": [
+        {
+          "name": "card",
+          "type": "AgentCard | undefined",
+          "required": false,
+          "desc": "Canonical card — absent on `304 Not Modified`."
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "required": true,
+          "desc": "Effective document URL that was requested."
+        },
+        {
+          "name": "etag",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "ETag from the response (or the one sent, on 304)."
+        },
+        {
+          "name": "notModified",
+          "type": "boolean | undefined",
+          "required": false,
+          "desc": "True when the server answered 304 — reuse the cached card."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "DiscoverAgentCardOptions",
+      "desc": "Options for {@link discoverAgentCard}.",
+      "methods": [],
+      "props": [
+        {
+          "name": "fetchImpl",
+          "type": "typeof fetch | undefined",
+          "required": false,
+          "desc": "fetch implementation seam (defaults to global fetch)."
+        },
+        {
+          "name": "etag",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Previous ETag — issues a conditional `If-None-Match` request."
+        },
+        {
+          "name": "signal",
+          "type": "AbortSignal | undefined",
+          "required": false,
+          "desc": "Abort signal (passed through to fetch)."
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "isKnownTaskState",
+      "desc": "Narrow an untrusted string to {@link TaskState}.",
+      "methods": [
+        {
+          "sig": "isKnownTaskState(value: string): boolean",
+          "desc": "Narrow an untrusted string to {@link TaskState}.",
+          "params": [
+            {
+              "n": "value",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "boolean"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "isTerminalTaskState",
+      "desc": "Terminal states: no further transitions out.",
+      "methods": [
+        {
+          "sig": "isTerminalTaskState(state: TaskState): boolean",
+          "desc": "Terminal states: no further transitions out.",
+          "params": [
+            {
+              "n": "state",
+              "t": "TaskState",
+              "r": true,
+              "d": "TaskState"
+            }
+          ],
+          "ret": "boolean"
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "AgentCard",
+      "desc": "A2A v1.0 Agent Card (canonical JSON served at the discovery URL).",
+      "methods": [],
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "version",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "supportedInterfaces",
+          "type": "readonly AgentInterface[]",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "capabilities",
+          "type": "AgentCapabilities",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "skills",
+          "type": "readonly AgentSkill[]",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "defaultInputModes",
+          "type": "readonly string[]",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "defaultOutputModes",
+          "type": "readonly string[]",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "securitySchemes",
+          "type": "Record<string, AgentSecurityScheme> | undefined",
+          "required": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "AgentInterface",
+      "desc": "One reachable endpoint of an agent, bound to a protocol.",
+      "methods": [],
+      "props": [
+        {
+          "name": "url",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "protocolBinding",
+          "type": "A2AProtocolBinding",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "protocolVersion",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "AgentCapabilities",
+      "desc": "A2A v1.0 AgentCapabilities.",
+      "methods": [],
+      "props": [
+        {
+          "name": "streaming",
+          "type": "boolean | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "pushNotifications",
+          "type": "boolean | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "stateTransitionHistory",
+          "type": "boolean | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "agentCardUrl",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "AgentSkill",
+      "desc": "A2A v1.0 AgentSkill — advertised capability of the remote agent.",
+      "methods": [],
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "tags",
+          "type": "readonly string[] | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "examples",
+          "type": "readonly string[] | undefined",
+          "required": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "AgentSecurityScheme",
+      "desc": "OpenAPI-style security scheme descriptor (vendor schemes pass through).",
+      "methods": [],
+      "props": [
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "A2AProtocolBinding",
+      "desc": "A2A v1.0 (Linux Foundation) canonical data model — Agent Card subset.\n\nSource: `.agents/research/a2a-protocol-research.md` (2026-08-08).\nFields beyond the research table follow the A2A v1.0 AgentCard spec\n(`capabilities`, `skills`) so cards are v1.0-compliant.\nProtocol bindings defined by A2A v1.0.",
+      "methods": [
+        {
+          "sig": "type A2AProtocolBinding = A2AProtocolBinding",
+          "desc": "A2A v1.0 (Linux Foundation) canonical data model — Agent Card subset.\n\nSource: `.agents/research/a2a-protocol-research.md` (2026-08-08).\nFields beyond the research table follow the A2A v1.0 AgentCard spec\n(`capabilities`, `skills`) so cards are v1.0-compliant.\nProtocol bindings defined by A2A v1.0.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "TaskState",
+      "desc": "A2A task lifecycle — STRICT state machine (7 states, research §Task States).\nDo not widen: closed union is the contract.",
+      "methods": [
+        {
+          "sig": "type TaskState = TaskState",
+          "desc": "A2A task lifecycle — STRICT state machine (7 states, research §Task States).\nDo not widen: closed union is the contract.",
+          "params": []
         }
       ]
     }
@@ -4118,8 +5868,8 @@ window.PKG = [
           ]
         },
         {
-          "sig": "startSpan(name: string, kind: SpanKind, parentId: string | undefined): Span",
-          "desc": "Start a new span",
+          "sig": "startSpan(name: string, kind: SpanKind, parentId: string | undefined, startTimeMs: number | undefined): Span",
+          "desc": "Start a new span — `startTimeMs` optionally back-dates the start.",
           "params": [
             {
               "n": "name",
@@ -4138,6 +5888,12 @@ window.PKG = [
               "t": "string | undefined",
               "r": false,
               "d": "string | undefined"
+            },
+            {
+              "n": "startTimeMs",
+              "t": "number | undefined",
+              "r": false,
+              "d": "number | undefined"
             }
           ],
           "ret": "Span"
@@ -4194,11 +5950,11 @@ window.PKG = [
     {
       "type": "function",
       "name": "createSpan",
-      "desc": "Create a new span.",
+      "desc": "Create a new span.\r\n\r\n`startTimeMs` back-dates the span — used when a span is recorded after the\r\nwork finished (e.g. tool batches, failed calls) but must keep its real start.",
       "methods": [
         {
-          "sig": "createSpan(name: string, kind: SpanKind, parentId: string | undefined, traceId: string | undefined): Span",
-          "desc": "Create a new span.",
+          "sig": "createSpan(name: string, kind: SpanKind, parentId: string | undefined, traceId: string | undefined, startTimeMs: number | undefined): Span",
+          "desc": "Create a new span.\r\n\r\n`startTimeMs` back-dates the span — used when a span is recorded after the\r\nwork finished (e.g. tool batches, failed calls) but must keep its real start.",
           "params": [
             {
               "n": "name",
@@ -4223,6 +5979,12 @@ window.PKG = [
               "t": "string | undefined",
               "r": false,
               "d": "string | undefined"
+            },
+            {
+              "n": "startTimeMs",
+              "t": "number | undefined",
+              "r": false,
+              "d": "number | undefined"
             }
           ],
           "ret": "Span"
@@ -4461,6 +6223,222 @@ window.PKG = [
           "type": "Span",
           "required": true,
           "desc": "Current span"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "genAiConversationAttributes",
+      "desc": "Conversation grouping attribute (emitted only when a session id exists).",
+      "methods": [
+        {
+          "sig": "genAiConversationAttributes(conversationId: string | undefined): Record<string, unknown>",
+          "desc": "Conversation grouping attribute (emitted only when a session id exists).",
+          "params": [
+            {
+              "n": "conversationId",
+              "t": "string | undefined",
+              "r": false,
+              "d": "string | undefined"
+            }
+          ],
+          "ret": "Record<string, unknown>"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "genAiChatRequestAttributes",
+      "desc": "Attributes for the start of a chat/completion request.",
+      "methods": [
+        {
+          "sig": "genAiChatRequestAttributes(params: { readonly provider: string; readonly model: string; readonly conversationId?: string | undefined; }): Record<string, unknown>",
+          "desc": "Attributes for the start of a chat/completion request.",
+          "params": [
+            {
+              "n": "params",
+              "t": "{ readonly provider: string; readonly model: string; readonly conversationId?: string | undefined; }",
+              "r": true,
+              "d": "{ readonly provider: string; readonly model: string; readonly conversationId?: string | undefined; }"
+            }
+          ],
+          "ret": "Record<string, unknown>"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "genAiResponseAttributes",
+      "desc": "Response-side attributes: served model + finish reasons. Omits unset fields.",
+      "methods": [
+        {
+          "sig": "genAiResponseAttributes(params: { readonly model?: string | undefined; readonly finishReason?: string | undefined; }): Record<string, unknown>",
+          "desc": "Response-side attributes: served model + finish reasons. Omits unset fields.",
+          "params": [
+            {
+              "n": "params",
+              "t": "{ readonly model?: string | undefined; readonly finishReason?: string | undefined; }",
+              "r": true,
+              "d": "{ readonly model?: string | undefined; readonly finishReason?: string | undefined; }"
+            }
+          ],
+          "ret": "Record<string, unknown>"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "genAiUsageAttributes",
+      "desc": "Token usage attributes — ints, only the fields actually present.",
+      "methods": [
+        {
+          "sig": "genAiUsageAttributes(usage: GenAiUsage | undefined): Record<string, unknown>",
+          "desc": "Token usage attributes — ints, only the fields actually present.",
+          "params": [
+            {
+              "n": "usage",
+              "t": "GenAiUsage | undefined",
+              "r": false,
+              "d": "GenAiUsage | undefined"
+            }
+          ],
+          "ret": "Record<string, unknown>"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "genAiContentAttributes",
+      "desc": "Opt-in content attributes — `no_content` (default) returns `{}`.\n`full` emits `gen_ai.input.messages` / `gen_ai.output.messages` as\n(possibly truncated) JSON strings + a `vnt.trace.content_truncated` flag.",
+      "methods": [
+        {
+          "sig": "genAiContentAttributes(params: { readonly inputJson?: string | undefined; readonly outputJson?: string | undefined; }, options: GenAiContentOptions | undefined): Record<string, unknown>",
+          "desc": "Opt-in content attributes — `no_content` (default) returns `{}`.\n`full` emits `gen_ai.input.messages` / `gen_ai.output.messages` as\n(possibly truncated) JSON strings + a `vnt.trace.content_truncated` flag.",
+          "params": [
+            {
+              "n": "params",
+              "t": "{ readonly inputJson?: string | undefined; readonly outputJson?: string | undefined; }",
+              "r": true,
+              "d": "{ readonly inputJson?: string | undefined; readonly outputJson?: string | undefined; }"
+            },
+            {
+              "n": "options",
+              "t": "GenAiContentOptions | undefined",
+              "r": false,
+              "d": "GenAiContentOptions | undefined"
+            }
+          ],
+          "ret": "Record<string, unknown>"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "genAiToolAttributes",
+      "desc": "Attributes for an `execute_tool` span.",
+      "methods": [
+        {
+          "sig": "genAiToolAttributes(params: { readonly toolName: string; readonly toolCallId?: string | undefined; readonly conversationId?: string | undefined; }): Record<string, unknown>",
+          "desc": "Attributes for an `execute_tool` span.",
+          "params": [
+            {
+              "n": "params",
+              "t": "{ readonly toolName: string; readonly toolCallId?: string | undefined; readonly conversationId?: string | undefined; }",
+              "r": true,
+              "d": "{ readonly toolName: string; readonly toolCallId?: string | undefined; readonly conversationId?: string | undefined; }"
+            }
+          ],
+          "ret": "Record<string, unknown>"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "genAiInvokeAgentAttributes",
+      "desc": "Attributes for a top-level `invoke_agent` span.",
+      "methods": [
+        {
+          "sig": "genAiInvokeAgentAttributes(params: { readonly conversationId?: string | undefined; }): Record<string, unknown>",
+          "desc": "Attributes for a top-level `invoke_agent` span.",
+          "params": [
+            {
+              "n": "params",
+              "t": "{ readonly conversationId?: string | undefined; }",
+              "r": true,
+              "d": "{ readonly conversationId?: string | undefined; }"
+            }
+          ],
+          "ret": "Record<string, unknown>"
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "GenAiOperation",
+      "desc": "GenAiOperation",
+      "methods": [
+        {
+          "sig": "type GenAiOperation = GenAiOperation",
+          "desc": "GenAiOperation",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "GenAiContentMode",
+      "desc": "Content capture tier — research privacy tiers #1 (default) and #4.\n`metadata_only`/`redacted` belong to the PromptLogger work (out of scope).",
+      "methods": [
+        {
+          "sig": "type GenAiContentMode = GenAiContentMode",
+          "desc": "Content capture tier — research privacy tiers #1 (default) and #4.\n`metadata_only`/`redacted` belong to the PromptLogger work (out of scope).",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "GenAiUsage",
+      "desc": "Structural usage subset of `ModelUsage` (kept dependency-free).",
+      "methods": [],
+      "props": [
+        {
+          "name": "promptTokens",
+          "type": "number | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "completionTokens",
+          "type": "number | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "reasoningTokens",
+          "type": "number | undefined",
+          "required": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "GenAiContentOptions",
+      "desc": "GenAiContentOptions",
+      "methods": [],
+      "props": [
+        {
+          "name": "contentMode",
+          "type": "GenAiContentMode | undefined",
+          "required": false,
+          "desc": "`no_content` (default) → content attributes are omitted entirely."
+        },
+        {
+          "name": "maxContentLength",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "Truncation cap for content attributes. Default 4096 chars."
         }
       ]
     },
@@ -6799,6 +8777,7 @@ window.PKG = [
     "session",
     "step-executor",
     "tools",
+    "trace",
     "workflow"
   ],
   "exports": [
@@ -7051,6 +9030,32 @@ window.PKG = [
           "ret": "void"
         },
         {
+          "sig": "setPermissionMode(mode: PermissionMode | undefined): void",
+          "desc": "G5: set/replace the permission mode at runtime (undefined = no overlay).\r\nInvalidates the cached tools[] snapshot — the mode changes which tools\r\nsurvive the permission check (e.g. `plan` hides mutating tools).",
+          "params": [
+            {
+              "n": "mode",
+              "t": "PermissionMode | undefined",
+              "r": true,
+              "d": "PermissionMode | undefined"
+            }
+          ],
+          "ret": "void"
+        },
+        {
+          "sig": "setPermissionClassifier(classifier: PermissionClassifier | undefined): void",
+          "desc": "G5: set/replace the `auto` classifier at runtime (undefined = risk default).",
+          "params": [
+            {
+              "n": "classifier",
+              "t": "PermissionClassifier | undefined",
+              "r": true,
+              "d": "PermissionClassifier | undefined"
+            }
+          ],
+          "ret": "void"
+        },
+        {
           "sig": "getBehaviourMode(): string",
           "desc": "Get the current agent's behaviour mode (defaults to \"build\").",
           "params": [],
@@ -7069,7 +9074,7 @@ window.PKG = [
           "ret": "RunEventStore"
         },
         {
-          "sig": "runAgent(agentId: AgentId, prompt: string, ctx: { requestId: string & { readonly __brand: \"RequestId\"; }; traceId: string & { readonly __brand: \"TraceId\"; }; actorId..., sessionId: string | undefined, parentRunId: RunId | undefined, signal: AbortSignal | undefined): Promise<string>",
+          "sig": "runAgent(agentId: AgentId, prompt: string, ctx: { requestId: string & { readonly __brand: \"RequestId\"; }; traceId: string & { readonly __brand: \"TraceId\"; }; actorId..., sessionId: string | undefined, parentRunId: RunId | undefined, signal: AbortSignal | undefined, execution: SubAgentExecutionOptions | undefined): Promise<string>",
           "desc": "Delegate a prompt to a named sub-agent. Returns the agent's response text.",
           "params": [
             {
@@ -7107,6 +9112,12 @@ window.PKG = [
               "t": "AbortSignal | undefined",
               "r": false,
               "d": "AbortSignal | undefined"
+            },
+            {
+              "n": "execution",
+              "t": "SubAgentExecutionOptions | undefined",
+              "r": false,
+              "d": "SubAgentExecutionOptions | undefined"
             }
           ],
           "ret": "Promise<string>"
@@ -7168,6 +9179,31 @@ window.PKG = [
           "ret": "RunHandle"
         },
         {
+          "sig": "runFromState(state: SerializedRunState, ctx: { requestId: string & { readonly __brand: \"RequestId\"; }; traceId: string & { readonly __brand: \"TraceId\"; }; actorId..., options: { readonly agentOverride?: { id: string & { readonly __brand: \"AgentId\"; }; profile: { name: string; description: str...): RunHandle",
+          "desc": "Start a run from a serialized checkpoint (G4.1 — opencode-style\r\nserialize/resume). Rebuilds the runtime session state from\r\n`state.messages`/`step`/`toolCallCount` and delegates to {@link run},\r\nso the loop seeds `system + history + prompt`, restores step accounting\r\nand persists the prompt exactly like a fresh run would.\r\n\r\n`state.messages` must be history BEFORE `state.prompt` (the contract of\r\n`sessionState` in {@link run} — see `SerializedRunState.messages`).",
+          "params": [
+            {
+              "n": "state",
+              "t": "SerializedRunState",
+              "r": true,
+              "d": "SerializedRunState"
+            },
+            {
+              "n": "ctx",
+              "t": "{ requestId: string & { readonly __brand: \"RequestId\"; }; traceId: string & { readonly __brand: \"TraceId\"; }; actorId...",
+              "r": true,
+              "d": "{ requestId: string & { readonly __brand: \"RequestId\"; }; traceId: string & { readonly __brand: \"TraceId\"; }; actorId..."
+            },
+            {
+              "n": "options",
+              "t": "{ readonly agentOverride?: { id: string & { readonly __brand: \"AgentId\"; }; profile: { name: string; description: str...",
+              "r": false,
+              "d": "{ readonly agentOverride?: { id: string & { readonly __brand: \"AgentId\"; }; profile: { name: string; description: str..."
+            }
+          ],
+          "ret": "RunHandle"
+        },
+        {
           "sig": "resumeRun(runId: RunId, prompt: string, ctx: { requestId: string & { readonly __brand: \"RequestId\"; }; traceId: string & { readonly __brand: \"TraceId\"; }; actorId..., sessionId: string | undefined, agentOverride: { id: string & { readonly __brand: \"AgentId\"; }; profile: { name: string; description: string; version?: string | und...): Promise<RunHandle>",
           "desc": "Resume a previously persisted run from durable storage (snapshot + messages).\r\nRestores the run's session state (history, step counter, token counts) and\r\ncontinues the run loop from where it stopped. Emits no `run.started` event\r\n(the run has already started) and does not re-inject the original prompt.",
           "params": [
@@ -7209,6 +9245,58 @@ window.PKG = [
           "desc": "Reconstruct session IDs with non-terminal runs from the event store (for restart recovery).",
           "params": [],
           "ret": "Promise<string[]>"
+        },
+        {
+          "sig": "endSession(sessionId: string): Promise<void>",
+          "desc": "G5 lifecycle: end a session — fires the `onSessionEnd` plugin hook so\r\nplugins can flush memory/cleanup. The host application decides when a\r\nsession is over (session persistence lives in the app's SessionStore);\r\na missing plugin manager is a no-op.",
+          "params": [
+            {
+              "n": "sessionId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "Promise<void>"
+        },
+        {
+          "sig": "runCompaction(options: RunCompactionOptions): Promise<RunCompactionResult>",
+          "desc": "Force or threshold-check a compaction pass.\r\n\r\nFor an active `runId` the request is queued and consumed by the run loop at\r\nthe next step boundary — never applied mid-stream, so a later step cannot be\r\nsilently rewritten while the current response is still being assembled.\r\nWith no active run the idle kernel state is compacted directly.\r\n\r\nThe compactor result is accepted only if the state generation did not\r\nchange while compaction was running; otherwise it is reported as `stale`.",
+          "params": [
+            {
+              "n": "options",
+              "t": "RunCompactionOptions",
+              "r": false,
+              "d": "RunCompactionOptions"
+            }
+          ],
+          "ret": "Promise<RunCompactionResult>"
+        },
+        {
+          "sig": "getFileSnapshots(filter: FileSnapshotFilter | undefined): readonly FileSnapshot[]",
+          "desc": "G7.2: list captured file pre-images (empty when `fileSnapshot` is off).\r\nFilter by `runId`/`step`/`path`/`toolCallId`.",
+          "params": [
+            {
+              "n": "filter",
+              "t": "FileSnapshotFilter | undefined",
+              "r": false,
+              "d": "FileSnapshotFilter | undefined"
+            }
+          ],
+          "ret": "readonly FileSnapshot[]"
+        },
+        {
+          "sig": "undoFileSnapshots(filter: FileSnapshotFilter | undefined): Promise<FileSnapshotUndoResult>",
+          "desc": "G7.2: undo captured file pre-images newest-first (existing files restored,\r\ntool-created files removed). No-op result when `fileSnapshot` is off.\r\nFilter by `runId`/`step`/`path`/`toolCallId` — an empty filter undoes\r\nevery not-yet-undone snapshot.",
+          "params": [
+            {
+              "n": "filter",
+              "t": "FileSnapshotFilter | undefined",
+              "r": false,
+              "d": "FileSnapshotFilter | undefined"
+            }
+          ],
+          "ret": "Promise<FileSnapshotUndoResult>"
         },
         {
           "sig": "createRunHandle(prompt: string, ctx: { requestId: string & { readonly __brand: \"RequestId\"; }; traceId: string & { readonly __brand: \"TraceId\"; }; actorId..., sessionId: string | undefined, userContentParts: readonly MessageContentPart[] | undefined, agentOverride: { id: string & { readonly __brand: \"AgentId\"; }; profile: { name: string; description: string; version?: string | und...): AgentRunHandle",
@@ -7304,7 +9392,7 @@ window.PKG = [
           "ret": "RunContext | undefined"
         },
         {
-          "sig": "runAgentsParallel(tasks: { agentId: AgentId; prompt: string; }[], ctx: { requestId: string & { readonly __brand: \"RequestId\"; }; traceId: string & { readonly __brand: \"TraceId\"; }; actorId..., sessionId: string | undefined, parentRunId: RunId | undefined, signal: AbortSignal | undefined): Promise<string>",
+          "sig": "runAgentsParallel(tasks: { agentId: AgentId; prompt: string; }[], ctx: { requestId: string & { readonly __brand: \"RequestId\"; }; traceId: string & { readonly __brand: \"TraceId\"; }; actorId..., sessionId: string | undefined, parentRunId: RunId | undefined, signal: AbortSignal | undefined, execution: SubAgentExecutionOptions | undefined): Promise<string>",
           "desc": "Run multiple sub-agents concurrently. Returns combined output.",
           "params": [
             {
@@ -7336,6 +9424,12 @@ window.PKG = [
               "t": "AbortSignal | undefined",
               "r": false,
               "d": "AbortSignal | undefined"
+            },
+            {
+              "n": "execution",
+              "t": "SubAgentExecutionOptions | undefined",
+              "r": false,
+              "d": "SubAgentExecutionOptions | undefined"
             }
           ],
           "ret": "Promise<string>"
@@ -7391,20 +9485,26 @@ window.PKG = [
           "ret": "CircuitBreaker"
         },
         {
+          "sig": "getContextBudget(): ContextBudget",
+          "desc": "P7.1: effective context budget for this kernel. Returns the normalized\r\nbudget (defaults filled) or {@link DEFAULT_CONTEXT_BUDGET} when none was\r\nconfigured — callers (agent-as-tool factories, app wiring) can read\r\n`maxSubagentOutputChars` etc. instead of hardcoding 4096/500/128_000.",
+          "params": [],
+          "ret": "ContextBudget"
+        },
+        {
           "sig": "getModelCaller(): ModelCaller",
           "desc": "Get the model caller for testing prompts against providers.",
           "params": [],
           "ret": "ModelCaller"
         },
         {
-          "sig": "reconfigure(partial: Partial<Pick<AgentKernelConfig, \"model\" | \"permissions\" | \"maxSteps\" | \"maxTokens\" | \"stepTimeout\" | \"thinkingBudget\"...): void",
+          "sig": "reconfigure(partial: Partial<Pick<AgentKernelConfig, \"maxSteps\" | \"maxTokens\" | \"model\" | \"permissions\" | \"stepTimeout\" | \"thinkingBudget\"...): void",
           "desc": "Hot-reload runtime-tunable settings without rebuilding the kernel.\r\nUpdates the default model, generation limits, permission rules and\r\nrisk overrides. New runs pick up the values immediately.\r\n\r\nSupports both nested format (`permissions: { ... }`) and legacy flat format\r\n(`globalPermissionRules: ...`, `permissionRiskDefaults: ...`).",
           "params": [
             {
               "n": "partial",
-              "t": "Partial<Pick<AgentKernelConfig, \"model\" | \"permissions\" | \"maxSteps\" | \"maxTokens\" | \"stepTimeout\" | \"thinkingBudget\"...",
+              "t": "Partial<Pick<AgentKernelConfig, \"maxSteps\" | \"maxTokens\" | \"model\" | \"permissions\" | \"stepTimeout\" | \"thinkingBudget\"...",
               "r": true,
-              "d": "Partial<Pick<AgentKernelConfig, \"model\" | \"permissions\" | \"maxSteps\" | \"maxTokens\" | \"stepTimeout\" | \"thinkingBudget\"..."
+              "d": "Partial<Pick<AgentKernelConfig, \"maxSteps\" | \"maxTokens\" | \"model\" | \"permissions\" | \"stepTimeout\" | \"thinkingBudget\"..."
             }
           ],
           "ret": "void"
@@ -7442,8 +9542,8 @@ window.PKG = [
           "ret": "() => void"
         },
         {
-          "sig": "sendInput(runId: RunId, text: string): void",
-          "desc": "Send a user input string to a waiting run (e.g., approval response).",
+          "sig": "sendInput(runId: RunId, text: string): boolean",
+          "desc": "Send a user input string to a waiting run (e.g., approval response).\r\n\r\nReturns `false` when the run is no longer live, so callers can fall back\r\n(e.g. start a fresh run) instead of dropping the text into a finished run.",
           "params": [
             {
               "n": "runId",
@@ -7458,7 +9558,7 @@ window.PKG = [
               "d": "string"
             }
           ],
-          "ret": "void"
+          "ret": "boolean"
         },
         {
           "sig": "queuePendingEntry(runId: RunId, text: string): void",
@@ -7794,6 +9894,11 @@ window.PKG = [
           "params": []
         },
         {
+          "sig": "fileSnapshots: FileSnapshotRecorder | undefined",
+          "desc": "fileSnapshots",
+          "params": []
+        },
+        {
           "sig": "stateMachine: RunStateMachine",
           "desc": "stateMachine",
           "params": []
@@ -7909,6 +10014,21 @@ window.PKG = [
           "params": []
         },
         {
+          "sig": "toolChoice: ToolChoice | undefined",
+          "desc": "Configured modelSettings.toolChoice — surfaced to the run-loop for reset_tool_choice.",
+          "params": []
+        },
+        {
+          "sig": "resetToolChoice: boolean",
+          "desc": "reset_tool_choice (default true): after tools ran, downgrade required→auto.",
+          "params": []
+        },
+        {
+          "sig": "tracing: TracingConfig | undefined",
+          "desc": "G3.1 — GenAI tracing config (span recording + optional OTLP export).",
+          "params": []
+        },
+        {
           "sig": "sessionTitleGenerator: ((prompt: string) => Promise<string>) | undefined",
           "desc": "sessionTitleGenerator",
           "params": []
@@ -7981,6 +10101,11 @@ window.PKG = [
         {
           "sig": "compactionThreshold: number | undefined",
           "desc": "compactionThreshold",
+          "params": []
+        },
+        {
+          "sig": "compactionRequests: Map<RunId, boolean>",
+          "desc": "Manual compaction requests are consumed by the run loop at a step boundary.",
           "params": []
         },
         {
@@ -8135,25 +10260,89 @@ window.PKG = [
       ]
     },
     {
+      "type": "type",
+      "name": "RunCompactionOptions",
+      "desc": "Options for {@link AgentKernel.runCompaction}.",
+      "methods": [],
+      "props": [
+        {
+          "name": "runId",
+          "type": "RunId | undefined",
+          "required": false,
+          "desc": "Compact this active run's state; omit to compact the idle kernel state."
+        },
+        {
+          "name": "sessionId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Session id used for the durable summary marker (idle compaction)."
+        },
+        {
+          "name": "force",
+          "type": "boolean | undefined",
+          "required": false,
+          "desc": "Bypass the token threshold. Default false."
+        },
+        {
+          "name": "signal",
+          "type": "AbortSignal | undefined",
+          "required": false,
+          "desc": "Abort signal for direct/idle compaction."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "RunCompactionResult",
+      "desc": "Result of a manual/idle compaction request.",
+      "methods": [],
+      "props": [
+        {
+          "name": "status",
+          "type": "\"queued\" | \"compacted\" | \"skipped\" | \"stale\" | \"no_compactor\" | \"no_state\"",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "reason",
+          "type": "CompactionSkipReason | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "originalCount",
+          "type": "number | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "compressedCount",
+          "type": "number | undefined",
+          "required": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
       "type": "function",
       "name": "canTransitionRun",
       "desc": "Whether a run may transition directly from `from` to `to`.",
       "methods": [
         {
-          "sig": "canTransitionRun(from: \"cancelled\" | \"running\" | \"paused\" | \"failed\" | \"succeeded\" | \"queued\" | \"awaiting_approval\", to: \"cancelled\" | \"running\" | \"paused\" | \"failed\" | \"succeeded\" | \"queued\" | \"awaiting_approval\"): boolean",
+          "sig": "canTransitionRun(from: \"cancelled\" | \"running\" | \"paused\" | \"failed\" | \"queued\" | \"succeeded\" | \"awaiting_approval\", to: \"cancelled\" | \"running\" | \"paused\" | \"failed\" | \"queued\" | \"succeeded\" | \"awaiting_approval\"): boolean",
           "desc": "Whether a run may transition directly from `from` to `to`.",
           "params": [
             {
               "n": "from",
-              "t": "\"cancelled\" | \"running\" | \"paused\" | \"failed\" | \"succeeded\" | \"queued\" | \"awaiting_approval\"",
+              "t": "\"cancelled\" | \"running\" | \"paused\" | \"failed\" | \"queued\" | \"succeeded\" | \"awaiting_approval\"",
               "r": true,
-              "d": "\"cancelled\" | \"running\" | \"paused\" | \"failed\" | \"succeeded\" | \"queued\" | \"awaiting_approval\""
+              "d": "\"cancelled\" | \"running\" | \"paused\" | \"failed\" | \"queued\" | \"succeeded\" | \"awaiting_approval\""
             },
             {
               "n": "to",
-              "t": "\"cancelled\" | \"running\" | \"paused\" | \"failed\" | \"succeeded\" | \"queued\" | \"awaiting_approval\"",
+              "t": "\"cancelled\" | \"running\" | \"paused\" | \"failed\" | \"queued\" | \"succeeded\" | \"awaiting_approval\"",
               "r": true,
-              "d": "\"cancelled\" | \"running\" | \"paused\" | \"failed\" | \"succeeded\" | \"queued\" | \"awaiting_approval\""
+              "d": "\"cancelled\" | \"running\" | \"paused\" | \"failed\" | \"queued\" | \"succeeded\" | \"awaiting_approval\""
             }
           ],
           "ret": "boolean"
@@ -8165,6 +10354,18 @@ window.PKG = [
       "name": "RunStateMachine",
       "desc": "Tracks per-run state, abort signals and input queues.",
       "methods": [
+        {
+          "sig": "constructor(options: RunStateMachineOptions | undefined)",
+          "desc": "Create instance.",
+          "params": [
+            {
+              "n": "options",
+              "t": "RunStateMachineOptions | undefined",
+              "r": false,
+              "d": "RunStateMachineOptions | undefined"
+            }
+          ]
+        },
         {
           "sig": "getState(runId: RunId): RunState | undefined",
           "desc": "",
@@ -8358,6 +10559,19 @@ window.PKG = [
           "ret": "string[]"
         },
         {
+          "sig": "hasPendingInputs(runId: RunId): boolean",
+          "desc": "True when inputs are queued but not yet drained into the transcript.",
+          "params": [
+            {
+              "n": "runId",
+              "t": "RunId",
+              "r": true,
+              "d": "RunId"
+            }
+          ],
+          "ret": "boolean"
+        },
+        {
           "sig": "setModelForRun(runId: RunId, model: unknown): void",
           "desc": "",
           "params": [
@@ -8420,9 +10634,214 @@ window.PKG = [
           "params": []
         },
         {
+          "sig": "retiredRuns: any",
+          "desc": "Cleanup order of finished runs — head = next eviction candidate (FIFO).",
+          "params": []
+        },
+        {
+          "sig": "retainedStates: any",
+          "desc": "retainedStates",
+          "params": []
+        },
+        {
           "sig": "runIdStack: RunId[]",
           "desc": "runIdStack",
           "params": []
+        },
+        {
+          "sig": "retire: any",
+          "desc": "Mark a finished/rejected run as post-mortem-only state and enforce the\nretention bound (FIFO: oldest cleaned-up run loses its state first).\n\nActive runs are never evicted — a run re-created after cleanup was\nun-retired by createRun() and skipped here as a safety net.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "FileSnapshot",
+      "desc": "Per-step file snapshots → undo (P2-3 / G7.2).\n\nBefore a mutating file tool (`write_file`/`edit_file`/`apply_patch` by\ndefault) executes, the recorder captures each target file's PRE-IMAGE:\n`{existed, content}` (content skipped above `maxContentBytes`). Snapshots\nare grouped by `runId`/`step`/`toolCallId`, kept in an in-memory bounded\nstore (swap `fs`/store knobs via DI — no global state), and reference\nmetadata (never file content) rides on the `tool.completed` event as\n`metadata.fileSnapshots`.\n\n`undo(filter)` restores newest-first: existing files get their pre-image\nback, files the tool created are removed, entries without a captured\npre-image are reported as skipped. Opt-in via `AgentKernelConfig.fileSnapshot`\n(default: off — zero behavior change until enabled).\nPre-image of one file captured before a mutating tool ran.",
+      "methods": [],
+      "props": [
+        {
+          "name": "path",
+          "type": "string",
+          "required": true,
+          "desc": "Target path (absolute when `workspaceRoot` is known, else as given)."
+        },
+        {
+          "name": "existed",
+          "type": "boolean",
+          "required": true,
+          "desc": "Whether the file existed before the tool ran."
+        },
+        {
+          "name": "content",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Pre-image content. `undefined` when the file did not exist, was\nunreadable, or exceeded `maxContentBytes` (undo then reports \"no\npre-image\" instead of corrupting the file)."
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "required": true,
+          "desc": "Pre-image size in bytes (0 when the file did not exist)."
+        },
+        {
+          "name": "toolCallId",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "toolName",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "runId",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "at",
+          "type": "string",
+          "required": true,
+          "desc": "ISO timestamp of the capture."
+        },
+        {
+          "name": "undone",
+          "type": "boolean",
+          "required": true,
+          "desc": "Set once `undo()` restored/removed this entry (never undone twice)."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "FileSnapshotRef",
+      "desc": "Lightweight snapshot reference attached to `tool.completed` event metadata.",
+      "methods": [],
+      "props": [
+        {
+          "name": "path",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "existed",
+          "type": "boolean",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "hadPreImage",
+          "type": "boolean",
+          "required": true,
+          "desc": "Whether a restorable pre-image was captured (false = over-cap/unreadable)."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "FileSnapshotConfig",
+      "desc": "Recorder configuration (all injectable — see defaults below).",
+      "methods": [],
+      "props": [
+        {
+          "name": "toolIds",
+          "type": "readonly string[] | undefined",
+          "required": false,
+          "desc": "Tool names eligible for capture. Default: {@link DEFAULT_SNAPSHOT_TOOL_IDS}."
+        },
+        {
+          "name": "pathArgs",
+          "type": "readonly string[] | undefined",
+          "required": false,
+          "desc": "Arg keys holding the target path (first present wins). Default: {@link DEFAULT_SNAPSHOT_PATH_ARGS}."
+        },
+        {
+          "name": "maxContentBytes",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "Skip capturing content above this many bytes (existence is still recorded). Default: 1 MiB."
+        },
+        {
+          "name": "maxSnapshots",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "Max retained snapshots (drop-oldest). Default: 200."
+        },
+        {
+          "name": "workspaceRoot",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Resolve relative target paths against this root."
+        },
+        {
+          "name": "fs",
+          "type": "FileSnapshotFs | undefined",
+          "required": false,
+          "desc": "Filesystem seam. Default: {@link createNodeFileSnapshotFs}."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "FileSnapshotFilter",
+      "desc": "Selects snapshots for `list()`/`undo()`. At least one field should match.",
+      "methods": [],
+      "props": [
+        {
+          "name": "runId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "step",
+          "type": "number | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "path",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "toolCallId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "FileSnapshotUndoResult",
+      "desc": "Result of {@link FileSnapshotRecorder.undo}.",
+      "methods": [],
+      "props": [
+        {
+          "name": "restored",
+          "type": "readonly FileSnapshotUndoEntry[]",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "skipped",
+          "type": "readonly FileSnapshotUndoSkipped[]",
+          "required": true,
+          "desc": ""
         }
       ]
     },
@@ -8443,6 +10862,12 @@ window.PKG = [
           "type": "RunEventStore",
           "required": true,
           "desc": "Event store for persisting run events and session state."
+        },
+        {
+          "name": "captureRequestSnapshot",
+          "type": "boolean | undefined",
+          "required": false,
+          "desc": "Include full prompt messages, tool schemas, and system prompt content in\r\n`llm.request` events. Counts, lengths, and generation parameters are always\r\nrecorded. Defaults to `true` for backward compatibility; set `false` when\r\nevent storage should not retain prompt contents."
         },
         {
           "name": "tools",
@@ -8643,6 +11068,18 @@ window.PKG = [
           "desc": "Scrub secrets from tool outputs before persist/send (P1-7). Default: true."
         },
         {
+          "name": "tracing",
+          "type": "TracingConfig | undefined",
+          "required": false,
+          "desc": "GenAI tracing (G3.1) — OTel `gen_ai.*` span recording + optional OTLP export.\r\nDefaults: recording ON (in-memory), export only when `tracing.otlp.endpoint`\r\nor standard `OTEL_EXPORTER_OTLP_*` env vars resolve. `enabled: false` opts out."
+        },
+        {
+          "name": "fileSnapshot",
+          "type": "boolean | FileSnapshotConfig | undefined",
+          "required": false,
+          "desc": "G7.2 (P2-3): per-step file snapshot → undo. Omit or `false` = off\r\n(default — zero behavior change); `true` = on with defaults; object =\r\non + seam overrides (`toolIds`, `pathArgs`, `maxContentBytes`,\r\n`maxSnapshots`, `workspaceRoot`, `fs`). Mutating file tools are\r\npre-imaged before execution; read back via `getFileSnapshots()` /\r\nrestore via `undoFileSnapshots()`."
+        },
+        {
           "name": "noStore",
           "type": "boolean | undefined",
           "required": false,
@@ -8677,6 +11114,24 @@ window.PKG = [
           "type": "PermissionConfig | undefined",
           "required": false,
           "desc": "Permission configuration for tool execution."
+        },
+        {
+          "name": "questions",
+          "type": "QuestionConfig | undefined",
+          "required": false,
+          "desc": "Question (ask-user / HITL) configuration for the `question` tool."
+        },
+        {
+          "name": "elicitations",
+          "type": "ElicitConfig | undefined",
+          "required": false,
+          "desc": "Elicitation (structured input / HITL) configuration for the `elicit` tool."
+        },
+        {
+          "name": "plans",
+          "type": "PlanConfig | undefined",
+          "required": false,
+          "desc": "Plan-approval (HITL) configuration for the `submit_plan` tool."
         },
         {
           "name": "modelRouting",
@@ -8747,6 +11202,12 @@ window.PKG = [
           "desc": "Controls tool calling behavior. 'auto' = model decides, 'required' = must call, 'none' = no tools."
         },
         {
+          "name": "resetToolChoice",
+          "type": "boolean | undefined",
+          "required": false,
+          "desc": "reset_tool_choice semantics (Phase 7 group 2): when toolChoice='required',\r\nafter the first successful tool execution in a run, subsequent model calls\r\ndowngrade to 'auto' so the model can finish (anti forced-loop). One-shot\r\nclaim-repair `forceToolChoice` overrides this. Default: true."
+        },
+        {
           "name": "parallelToolCalls",
           "type": "boolean | undefined",
           "required": false,
@@ -8800,13 +11261,13 @@ window.PKG = [
         },
         {
           "sig": "events(): AsyncIterable<AgentEvent>",
-          "desc": "Stream events from this run.",
+          "desc": "Stream lifecycle events from this run.",
           "params": [],
           "ret": "AsyncIterable<AgentEvent>"
         },
         {
           "sig": "onEvent(handler: (event: AgentEvent) => void): () => void",
-          "desc": "Subscribe to events from this run.",
+          "desc": "Subscribe to lifecycle events from this run (same vocabulary as `events()`).",
           "params": [
             {
               "n": "handler",
@@ -9213,6 +11674,26 @@ window.PKG = [
       "example": "```ts\r\nconst budget = deriveContextBudget({ maxContextTokens: 200_000 });\r\n// sanitizeLimitChars stays 128_000 (absolute char cap, not token-derived)\r\n// maxToolOutputChars stays 500, etc.\r\n```"
     },
     {
+      "type": "function",
+      "name": "budgetToCompressorFields",
+      "desc": "Build CompressorOptions-compatible fields from a budget.\r\nUsed by knowledge package consumers without importing knowledge into core.",
+      "methods": [
+        {
+          "sig": "budgetToCompressorFields(budget: ContextBudget): { maxToolOutputLength: number; tokenBudget: number; }",
+          "desc": "Build CompressorOptions-compatible fields from a budget.\r\nUsed by knowledge package consumers without importing knowledge into core.",
+          "params": [
+            {
+              "n": "budget",
+              "t": "ContextBudget",
+              "r": true,
+              "d": "ContextBudget"
+            }
+          ],
+          "ret": "{ maxToolOutputLength: number; tokenBudget: number; }"
+        }
+      ]
+    },
+    {
       "type": "type",
       "name": "ContextBudget",
       "desc": "Unified context budget — single owner for context-window related limits.\r\n\r\nDerives per-consumer limits from a single `maxContextTokens` so that\r\nguard sanitization, knowledge compression, subagent output, and\r\ncompaction threshold stay coordinated instead of using scattered\r\nhardcoded constants (128k / 500 / 4096 / 0.75).\nUnified context budget — all fields optional when partial.",
@@ -9247,6 +11728,288 @@ window.PKG = [
           "type": "number",
           "required": true,
           "desc": "Compaction threshold ratio (0-1). Default: 0.75."
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createWorldState",
+      "desc": "createWorldState",
+      "methods": [
+        {
+          "sig": "createWorldState(): WorldState",
+          "desc": "createWorldState",
+          "params": [],
+          "ret": "WorldState"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "applyWorldStatePatch",
+      "desc": "Apply an RFC 7386 patch to a WorldState snapshot (standalone helper).",
+      "methods": [
+        {
+          "sig": "applyWorldStatePatch(snapshot: WorldStateSnapshot, patch: Readonly<Record<string, unknown>>): WorldStateSnapshot",
+          "desc": "Apply an RFC 7386 patch to a WorldState snapshot (standalone helper).",
+          "params": [
+            {
+              "n": "snapshot",
+              "t": "WorldStateSnapshot",
+              "r": true,
+              "d": "WorldStateSnapshot"
+            },
+            {
+              "n": "patch",
+              "t": "Readonly<Record<string, unknown>>",
+              "r": true,
+              "d": "Readonly<Record<string, unknown>>"
+            }
+          ],
+          "ret": "WorldStateSnapshot"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "diffWorldStateSnapshots",
+      "desc": "Compute the RFC 7386 patch between two WorldState snapshots.",
+      "methods": [
+        {
+          "sig": "diffWorldStateSnapshots(previous: WorldStateSnapshot, current: WorldStateSnapshot): Readonly<Record<string, unknown>> | undefined",
+          "desc": "Compute the RFC 7386 patch between two WorldState snapshots.",
+          "params": [
+            {
+              "n": "previous",
+              "t": "WorldStateSnapshot",
+              "r": true,
+              "d": "WorldStateSnapshot"
+            },
+            {
+              "n": "current",
+              "t": "WorldStateSnapshot",
+              "r": true,
+              "d": "WorldStateSnapshot"
+            }
+          ],
+          "ret": "Readonly<Record<string, unknown>> | undefined"
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "WorldState",
+      "desc": "WorldState",
+      "methods": [
+        {
+          "sig": "addSection(section: WorldStateSection): void",
+          "desc": "Register a section (throws on duplicate ID).",
+          "params": [
+            {
+              "n": "section",
+              "t": "WorldStateSection",
+              "r": true,
+              "d": "WorldStateSection"
+            }
+          ],
+          "ret": "void"
+        },
+        {
+          "sig": "setSection(section: WorldStateSection): void",
+          "desc": "Replace/update a section by ID (no-op when ID unknown).",
+          "params": [
+            {
+              "n": "section",
+              "t": "WorldStateSection",
+              "r": true,
+              "d": "WorldStateSection"
+            }
+          ],
+          "ret": "void"
+        },
+        {
+          "sig": "removeSection(id: string): void",
+          "desc": "Remove a section by ID.",
+          "params": [
+            {
+              "n": "id",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "void"
+        },
+        {
+          "sig": "snapshot(): WorldStateSnapshot",
+          "desc": "Current full snapshot (every section).",
+          "params": [],
+          "ret": "WorldStateSnapshot"
+        },
+        {
+          "sig": "renderFull(): string",
+          "desc": "Render every section from scratch (no previous state).",
+          "params": [],
+          "ret": "string"
+        },
+        {
+          "sig": "advance(): WorldStateAdvance",
+          "desc": "Advance against a previous baseline: compute render diff + RFC 7386\npatch for sections that changed. Updates the internal baseline.",
+          "params": [],
+          "ret": "WorldStateAdvance"
+        },
+        {
+          "sig": "advanceFrom(baseline: WorldStateSnapshot): WorldStateAdvance",
+          "desc": "Advance against an explicit external baseline (e.g. restored from a\nrollout). Does NOT mutate the internal baseline — call {@link reset}\nseparately when the external baseline becomes the new truth.",
+          "params": [
+            {
+              "n": "baseline",
+              "t": "WorldStateSnapshot",
+              "r": true,
+              "d": "WorldStateSnapshot"
+            }
+          ],
+          "ret": "WorldStateAdvance"
+        },
+        {
+          "sig": "reset(baseline: WorldStateSnapshot): void",
+          "desc": "Replace the internal baseline (e.g. after compaction).",
+          "params": [
+            {
+              "n": "baseline",
+              "t": "WorldStateSnapshot",
+              "r": true,
+              "d": "WorldStateSnapshot"
+            }
+          ],
+          "ret": "void"
+        }
+      ],
+      "props": []
+    },
+    {
+      "type": "type",
+      "name": "WorldStateSection",
+      "desc": "A named portion of model-visible state with a serializable snapshot.",
+      "methods": [
+        {
+          "sig": "renderDiff(previousSnapshot: unknown): string | null | undefined",
+          "desc": "Render the model-visible fragment for this section given the previous\nsnapshot (if any). Return `null`/`undefined` when nothing needs to be\nsent (unchanged or no visible representation).",
+          "params": [
+            {
+              "n": "previousSnapshot",
+              "t": "unknown",
+              "r": true,
+              "d": "unknown"
+            }
+          ],
+          "ret": "string | null | undefined"
+        }
+      ],
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "desc": "Stable ID — persisted in rollouts; must remain stable across versions."
+        },
+        {
+          "name": "snapshot",
+          "type": "unknown",
+          "required": true,
+          "desc": "Current JSON-serializable snapshot (no top-level null fields)."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "WorldStateSnapshot",
+      "desc": "Full snapshot of every section — the comparison baseline.",
+      "methods": [],
+      "props": [
+        {
+          "name": "sections",
+          "type": "Readonly<Record<string, unknown>>",
+          "required": true,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "WorldStateAdvance",
+      "desc": "Result of advancing the WorldState against a previous baseline.",
+      "methods": [],
+      "props": [
+        {
+          "name": "rendered",
+          "type": "string",
+          "required": true,
+          "desc": "Text fragments for changed sections only (empty when nothing changed)."
+        },
+        {
+          "name": "patch",
+          "type": "Readonly<Record<string, unknown>> | undefined",
+          "required": true,
+          "desc": "RFC 7386 merge patch (undefined when no JSON delta)."
+        },
+        {
+          "name": "changed",
+          "type": "boolean",
+          "required": true,
+          "desc": "True when at least one section changed."
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createMergePatch",
+      "desc": "RFC 7386 JSON Merge Patch — pure, zero-dep helpers.\n\nSemantics per RFC 7386:\n- Object merge: keys present in patch merge into target recursively.\n- null in an object-valued patch = delete that key.\n- Arrays and scalars replace the target wholesale.\n- A patch that is not an object replaces the entire target.\n\nUsed by {@link WorldState} to compute compact context deltas between\nturns (Codex-style) instead of re-sending full system context.\nCompute the RFC 7386 merge patch that transforms `previous` into `current`.\nReturns `undefined` when the two values are deeply equal (no patch needed).",
+      "methods": [
+        {
+          "sig": "createMergePatch(previous: unknown, current: unknown): unknown",
+          "desc": "RFC 7386 JSON Merge Patch — pure, zero-dep helpers.\n\nSemantics per RFC 7386:\n- Object merge: keys present in patch merge into target recursively.\n- null in an object-valued patch = delete that key.\n- Arrays and scalars replace the target wholesale.\n- A patch that is not an object replaces the entire target.\n\nUsed by {@link WorldState} to compute compact context deltas between\nturns (Codex-style) instead of re-sending full system context.\nCompute the RFC 7386 merge patch that transforms `previous` into `current`.\nReturns `undefined` when the two values are deeply equal (no patch needed).",
+          "params": [
+            {
+              "n": "previous",
+              "t": "unknown",
+              "r": true,
+              "d": "unknown"
+            },
+            {
+              "n": "current",
+              "t": "unknown",
+              "r": true,
+              "d": "unknown"
+            }
+          ],
+          "ret": "unknown"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "applyMergePatch",
+      "desc": "Apply an RFC 7386 merge patch to `target`, returning the merged result.\nMutates plain-object targets in place when possible; otherwise returns\na new value (patch replaces non-object targets wholesale).",
+      "methods": [
+        {
+          "sig": "applyMergePatch(target: unknown, patch: unknown): unknown",
+          "desc": "Apply an RFC 7386 merge patch to `target`, returning the merged result.\nMutates plain-object targets in place when possible; otherwise returns\na new value (patch replaces non-object targets wholesale).",
+          "params": [
+            {
+              "n": "target",
+              "t": "unknown",
+              "r": true,
+              "d": "unknown"
+            },
+            {
+              "n": "patch",
+              "t": "unknown",
+              "r": true,
+              "d": "unknown"
+            }
+          ],
+          "ret": "unknown"
         }
       ]
     },
@@ -9363,7 +12126,7 @@ window.PKG = [
           "name": "maxOutputLength",
           "type": "number | undefined",
           "required": false,
-          "desc": "Max output length to return to parent (default: 4096)"
+          "desc": "Max output length to return to parent (default: 4096).\r\nP7.1: pass `kernel.getContextBudget().maxSubagentOutputChars` to coordinate\r\nwith the unified context budget instead of relying on the hardcoded default."
         }
       ]
     },
@@ -9606,16 +12369,74 @@ window.PKG = [
     {
       "type": "function",
       "name": "createUpdatePlanTool",
-      "desc": "Create an update_plan tool that lets agents track their task progress.\r\n\r\nThe agent calls this tool to:\r\n1. Create a plan with multiple steps\r\n2. Mark steps as in_progress or completed\r\n3. Add explanation for each update",
+      "desc": "Create an update_plan tool that lets agents track their task progress.\n\nThe agent calls this tool to:\n1. Create a plan with multiple steps\n2. Mark steps as in_progress or completed\n3. Add explanation for each update\n\nPass a shared {@link PlanStore} to `createUpdatePlanTool` and\n`createGetPlanTool` so `get_plan` can return the stored plan.",
       "methods": [
         {
-          "sig": "createUpdatePlanTool(): ToolDefinition<unknown, unknown>",
-          "desc": "Create an update_plan tool that lets agents track their task progress.\r\n\r\nThe agent calls this tool to:\r\n1. Create a plan with multiple steps\r\n2. Mark steps as in_progress or completed\r\n3. Add explanation for each update",
-          "params": [],
+          "sig": "createUpdatePlanTool(store: PlanStore): ToolDefinition<unknown, unknown>",
+          "desc": "Create an update_plan tool that lets agents track their task progress.\n\nThe agent calls this tool to:\n1. Create a plan with multiple steps\n2. Mark steps as in_progress or completed\n3. Add explanation for each update\n\nPass a shared {@link PlanStore} to `createUpdatePlanTool` and\n`createGetPlanTool` so `get_plan` can return the stored plan.",
+          "params": [
+            {
+              "n": "store",
+              "t": "PlanStore",
+              "r": false,
+              "d": "PlanStore"
+            }
+          ],
           "ret": "ToolDefinition<unknown, unknown>"
         }
       ],
-      "example": "```typescript\r\nconst tool = createUpdatePlanTool();\r\ntoolRegistry.register(tool);\r\n\r\n// Agent calls:\r\n// update_plan({ steps: [\r\n  // { text: \"Read codebase\", status: \"completed\" },\r\n  // { text: \"Implement feature\", status: \"in_progress\" },\r\n  // { text: \"Write tests\", status: \"pending\" },\r\n// ], explanation: \"Starting implementation\" })\r\n```"
+      "example": "```typescript\nconst store = new PlanStore();\ntoolRegistry.register(createUpdatePlanTool(store));\ntoolRegistry.register(createGetPlanTool(store));\n\n// Agent calls:\n// update_plan({ steps: [\n//   { text: \"Read codebase\", status: \"completed\" },\n//   { text: \"Implement feature\", status: \"in_progress\" },\n//   { text: \"Write tests\", status: \"pending\" },\n// ], explanation: \"Starting implementation\" })\n```"
+    },
+    {
+      "type": "function",
+      "name": "createGetPlanTool",
+      "desc": "Create a get_plan tool — returns the current plan state from a shared\n{@link PlanStore}. Wire it with `createUpdatePlanTool` using the same store.",
+      "methods": [
+        {
+          "sig": "createGetPlanTool(store: PlanStore): ToolDefinition<unknown, unknown>",
+          "desc": "Create a get_plan tool — returns the current plan state from a shared\n{@link PlanStore}. Wire it with `createUpdatePlanTool` using the same store.",
+          "params": [
+            {
+              "n": "store",
+              "t": "PlanStore",
+              "r": false,
+              "d": "PlanStore"
+            }
+          ],
+          "ret": "ToolDefinition<unknown, unknown>"
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "name": "PlanStore",
+      "desc": "Holds the current plan so `update_plan` writes and `get_plan` reads the\nsame state. One instance per provider/kernel (no module-level global —\nconcurrent agents must not share plans).",
+      "methods": [
+        {
+          "sig": "get(): Plan | undefined",
+          "desc": "",
+          "params": [],
+          "ret": "Plan | undefined"
+        },
+        {
+          "sig": "set(plan: Plan): void",
+          "desc": "",
+          "params": [
+            {
+              "n": "plan",
+              "t": "Plan",
+              "r": true,
+              "d": "Plan"
+            }
+          ],
+          "ret": "void"
+        },
+        {
+          "sig": "plan: Plan | undefined",
+          "desc": "plan",
+          "params": []
+        }
+      ]
     },
     {
       "type": "type",
@@ -10164,6 +12985,11 @@ window.PKG = [
           "params": []
         },
         {
+          "sig": "_generation: any",
+          "desc": "_generation",
+          "params": []
+        },
+        {
           "sig": "step: number",
           "desc": "step",
           "params": []
@@ -10180,6 +13006,11 @@ window.PKG = [
         },
         {
           "sig": "get messages(): readonly ChatMessage[]",
+          "desc": "",
+          "params": []
+        },
+        {
+          "sig": "get generation(): number",
           "desc": "",
           "params": []
         },
@@ -11321,7 +14152,7 @@ window.PKG = [
     {
       "type": "type",
       "name": "ModelRequest",
-      "desc": "Model request — parameters for LLM generation.\n\nAligned with OpenAI Chat Completion format. All fields are optional\nexcept `messages` and `tools`.",
+      "desc": "ModelRequest",
       "methods": [],
       "props": [
         {
@@ -11395,6 +14226,12 @@ window.PKG = [
           "type": "Record<string, unknown> | undefined",
           "required": false,
           "desc": ""
+        },
+        {
+          "name": "callMetadata",
+          "type": "Pick<ModelCallMetadata, \"runId\" | \"attemptId\" | \"phase\"> | undefined",
+          "required": false,
+          "desc": "SDK-only telemetry context for correlating provider wire diagnostics."
         },
         {
           "name": "system",
@@ -11547,6 +14384,18 @@ window.PKG = [
           "type": "string | undefined",
           "required": false,
           "desc": "OpenAI: refusal — model's refusal message (Structured Outputs safety)."
+        },
+        {
+          "name": "metadata",
+          "type": "Record<string, unknown> | undefined",
+          "required": false,
+          "desc": "Provider-specific diagnostic metadata; adapters should omit secrets and prompt bodies."
+        },
+        {
+          "name": "callMetadata",
+          "type": "ModelCallMetadata | undefined",
+          "required": false,
+          "desc": "SDK model-call correlation metadata; populated by ModelCaller after provider execution."
         }
       ]
     },
@@ -11663,7 +14512,26 @@ window.PKG = [
           "ret": "Promise<PermissionReply>"
         },
         {
-          "sig": "resolveRequest(requestId: string, reply: PermissionReply): void",
+          "sig": "awaitReplyWithReason(request: PermissionRequest, opts: AwaitReplyOptions | undefined): Promise<ApprovalReply>",
+          "desc": "",
+          "params": [
+            {
+              "n": "request",
+              "t": "PermissionRequest",
+              "r": true,
+              "d": "PermissionRequest"
+            },
+            {
+              "n": "opts",
+              "t": "AwaitReplyOptions | undefined",
+              "r": false,
+              "d": "AwaitReplyOptions | undefined"
+            }
+          ],
+          "ret": "Promise<ApprovalReply>"
+        },
+        {
+          "sig": "resolveRequest(requestId: string, reply: PermissionReply, reason: string | undefined): void",
           "desc": "",
           "params": [
             {
@@ -11677,6 +14545,12 @@ window.PKG = [
               "t": "PermissionReply",
               "r": true,
               "d": "PermissionReply"
+            },
+            {
+              "n": "reason",
+              "t": "string | undefined",
+              "r": false,
+              "d": "string | undefined"
             }
           ],
           "ret": "void"
@@ -11855,8 +14729,27 @@ window.PKG = [
           "ret": "Promise<PermissionReply>"
         },
         {
-          "sig": "resolveRequest(requestId: string, reply: PermissionReply): void",
-          "desc": "",
+          "sig": "awaitReplyWithReason(request: PermissionRequest, opts: AwaitReplyOptions | undefined): Promise<ApprovalReply>",
+          "desc": "Optional richer variant of {@link awaitReply} that also surfaces a\nuser-supplied reason (why a call was rejected), when the store records one.\nStores that omit it degrade gracefully to decision-only replies.",
+          "params": [
+            {
+              "n": "request",
+              "t": "PermissionRequest",
+              "r": true,
+              "d": "PermissionRequest"
+            },
+            {
+              "n": "opts",
+              "t": "AwaitReplyOptions | undefined",
+              "r": false,
+              "d": "AwaitReplyOptions | undefined"
+            }
+          ],
+          "ret": "Promise<ApprovalReply>"
+        },
+        {
+          "sig": "resolveRequest(requestId: string, reply: PermissionReply, reason: string | undefined): void",
+          "desc": "Resolve a pending request; `reason` is optional user feedback.",
           "params": [
             {
               "n": "requestId",
@@ -11869,6 +14762,12 @@ window.PKG = [
               "t": "PermissionReply",
               "r": true,
               "d": "PermissionReply"
+            },
+            {
+              "n": "reason",
+              "t": "string | undefined",
+              "r": false,
+              "d": "string | undefined"
             }
           ],
           "ret": "void"
@@ -12381,6 +15280,94 @@ window.PKG = [
       ]
     },
     {
+      "type": "type",
+      "name": "TracingConfig",
+      "desc": "Kernel/run-loop tracing configuration (`AgentKernelConfig.tracing`).",
+      "methods": [],
+      "props": [
+        {
+          "name": "enabled",
+          "type": "boolean | undefined",
+          "required": false,
+          "desc": "Record spans (default true). `false` disables tracing entirely."
+        },
+        {
+          "name": "contentMode",
+          "type": "GenAiContentMode | undefined",
+          "required": false,
+          "desc": "Prompt/completion capture tier (default `no_content` — metadata only)."
+        },
+        {
+          "name": "maxContentLength",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "Truncation cap for opt-in content attributes. Default 4096 chars."
+        },
+        {
+          "name": "otlp",
+          "type": "OtlpExporterConfig | undefined",
+          "required": false,
+          "desc": "OTLP/HTTP export config — endpoint/headers/fetch/env (standard OTEL vars fill gaps)."
+        },
+        {
+          "name": "onSpans",
+          "type": "((spans: readonly Span[]) => void) | undefined",
+          "required": false,
+          "desc": "In-process seam — invoked once per run with the finished span list\r\n(before/without any OTLP export). Use for tests, UIs, or custom backends."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "RunTrace",
+      "desc": "Per-run span tree — created once per runLoop invocation.",
+      "methods": [],
+      "props": [
+        {
+          "name": "recorder",
+          "type": "SpanRecorder",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "rootSpan",
+          "type": "Span",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "config",
+          "type": "TracingConfig",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "runId",
+          "type": "RunId",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "conversationId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "RunTraceStatus",
+      "desc": "Terminal status for a run's root span.",
+      "methods": [
+        {
+          "sig": "type RunTraceStatus = RunTraceStatus",
+          "desc": "Terminal status for a run's root span.",
+          "params": []
+        }
+      ]
+    },
+    {
       "type": "function",
       "name": "setLogger",
       "desc": "Replace the active logger (defaults to a console logger).",
@@ -12788,6 +15775,32 @@ window.PKG = [
               "t": "{ status: string; output?: string; error?: string; stopCondition?: string; }",
               "r": true,
               "d": "{ status: string; output?: string; error?: string; stopCondition?: string; }"
+            }
+          ],
+          "ret": "Promise<void>"
+        },
+        {
+          "sig": "onPreCompact(data: { trigger: \"auto\" | \"manual\"; messageCount: number; sessionId?: string; }): Promise<void>",
+          "desc": "Fired BEFORE the context compactor runs (auto-compaction, after the\r\ntoken threshold is exceeded). Read-only — compaction still proceeds;\r\n`onContextCompressed` reports the result afterwards.",
+          "params": [
+            {
+              "n": "data",
+              "t": "{ trigger: \"auto\" | \"manual\"; messageCount: number; sessionId?: string; }",
+              "r": true,
+              "d": "{ trigger: \"auto\" | \"manual\"; messageCount: number; sessionId?: string; }"
+            }
+          ],
+          "ret": "Promise<void>"
+        },
+        {
+          "sig": "onSessionEnd(data: { sessionId: string; }): Promise<void>",
+          "desc": "Fired when a session is ended via `kernel.endSession(sessionId)` — the\r\nhost decides when a session is over (the SDK is a library, so unlike\r\nClaude Code's process-exit trigger there is no implicit site).",
+          "params": [
+            {
+              "n": "data",
+              "t": "{ sessionId: string; }",
+              "r": true,
+              "d": "{ sessionId: string; }"
             }
           ],
           "ret": "Promise<void>"
@@ -13537,7 +16550,7 @@ window.PKG = [
       "desc": "createInstructionsSource",
       "methods": [
         {
-          "sig": "createInstructionsSource(cwd: string | (() => string) | undefined): ContextSourceValue<InstructionsInfo>",
+          "sig": "createInstructionsSource(cwd: string | (() => string) | undefined, options: InstructionsSourceOptions | undefined): ContextSourceValue<InstructionsInfo>",
           "desc": "createInstructionsSource",
           "params": [
             {
@@ -13545,9 +16558,79 @@ window.PKG = [
               "t": "string | (() => string) | undefined",
               "r": false,
               "d": "string | (() => string) | undefined"
+            },
+            {
+              "n": "options",
+              "t": "InstructionsSourceOptions | undefined",
+              "r": false,
+              "d": "InstructionsSourceOptions | undefined"
             }
           ],
           "ret": "ContextSourceValue<InstructionsInfo>"
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "InstructionsInfo",
+      "desc": "InstructionsInfo",
+      "methods": [],
+      "props": [
+        {
+          "name": "global",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "effective",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "loadedFiles",
+          "type": "string[] | undefined",
+          "required": false,
+          "desc": "P7.3: project instruction files loaded, in root→cwd order (observability —\nwhich files contributed to `project`/`effective`)."
+        },
+        {
+          "name": "truncated",
+          "type": "boolean | undefined",
+          "required": false,
+          "desc": "P7.3: true when the combined project bytes hit `maxBytes` and content was truncated."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "InstructionsSourceOptions",
+      "desc": "Options for {@link createInstructionsSource}.",
+      "methods": [],
+      "props": [
+        {
+          "name": "maxBytes",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "P7.3: combined byte cap for all project instruction files (Codex\n`project_doc_max_bytes`). Default: 32 KiB. 0 = unlimited.\nFiles are added root→cwd until the budget is exhausted; the file that\ncrosses the boundary is truncated to the remaining budget."
+        },
+        {
+          "name": "fallbackFilenames",
+          "type": "string[] | undefined",
+          "required": false,
+          "desc": "P7.3: fallback filenames checked after `AGENTS.override.md`/`AGENTS.md`\nin each directory (Codex `project_doc_fallback_filenames`). At most one\nfile per directory is included."
+        },
+        {
+          "name": "rootMarkers",
+          "type": "string[] | undefined",
+          "required": false,
+          "desc": "P7.3: markers walked upward from cwd to find the project root (Codex\n`project_root_markers`). Default: `[\".git\"]`. Empty array = cwd only."
         }
       ]
     },
@@ -13617,6 +16700,895 @@ window.PKG = [
         }
       ],
       "example": "```typescript\r\nregistry.register(createCustomSource({\r\n  key: \"my.custom-context\",\r\n  value: \"You are a helpful assistant.\",\r\n  priority: 0,\r\n}));\r\n```"
+    },
+    {
+      "type": "function",
+      "name": "createMemorySource",
+      "desc": "System-context source for an auto-memory block (Claude Code MEMORY.md\nparity). The loader supplies the rendered block (empty/undefined = no\nmemory yet → nothing is injected); mid-run writes surface on the next\n`reconcile()` as an update.",
+      "methods": [
+        {
+          "sig": "createMemorySource(load: MemorySourceLoader, options: MemorySourceOptions | undefined): ContextSourceValue<string>",
+          "desc": "System-context source for an auto-memory block (Claude Code MEMORY.md\nparity). The loader supplies the rendered block (empty/undefined = no\nmemory yet → nothing is injected); mid-run writes surface on the next\n`reconcile()` as an update.",
+          "params": [
+            {
+              "n": "load",
+              "t": "MemorySourceLoader",
+              "r": true,
+              "d": "MemorySourceLoader"
+            },
+            {
+              "n": "options",
+              "t": "MemorySourceOptions | undefined",
+              "r": false,
+              "d": "MemorySourceOptions | undefined"
+            }
+          ],
+          "ret": "ContextSourceValue<string>"
+        }
+      ],
+      "example": "```typescript\nregistry.register(createMemorySource(async () => (await autoMemory.load()).renderBlock()));\n```"
+    },
+    {
+      "type": "type",
+      "name": "MemorySourceOptions",
+      "desc": "MemorySourceOptions",
+      "methods": [],
+      "props": [
+        {
+          "name": "key",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Registry key — defaults to the app-conventional `agent.memory`."
+        },
+        {
+          "name": "priority",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "Defaults to 45 (after instructions/agent/workspace, before the default-100 tier)."
+        },
+        {
+          "name": "heading",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Heading rendered above the block — defaults to `## Memory`."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "MemorySourceLoader",
+      "desc": "MemorySourceLoader",
+      "methods": [
+        {
+          "sig": "type MemorySourceLoader = MemorySourceLoader",
+          "desc": "MemorySourceLoader",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "name": "AgentGraph",
+      "desc": "Agent workflow graph (ADK/LangGraph-style topology).\n\nExecution model (G6.3 rewrite — edges are the source of truth):\n- Edge-driven DFS: `agent`/`transform` nodes follow their outgoing edges\n  sequentially; `condition` nodes choose `\"true\"`/`\"false\"`-labeled edges\n  (falling back to inline `trueEdge`/`falseEdge`); `parallel` nodes fan out\n  over their branch targets concurrently (each branch gets its own variable\n  copy — no shared-state races) and continue along non-branch edges.\n- Run-once memoization: a diamond join node executes exactly once (later\n  arrivals await the first execution's result).\n- Cycle detection: revisiting a node on the active path fails the workflow\n  (`Cycle detected at node \"…\"`) instead of recursing forever.\n- Conditions are typed predicate functions — never `eval`ed strings.\n- `ctx.signal` is checked before each node.\n- `execute()` never throws; validation/runtime errors surface as\n  `{ status: \"failed\", error }`.",
+      "methods": [
+        {
+          "sig": "constructor(id: string, name: string, description: string | undefined)",
+          "desc": "Create instance.",
+          "params": [
+            {
+              "n": "id",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "name",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "description",
+              "t": "string | undefined",
+              "r": false,
+              "d": "string | undefined"
+            }
+          ]
+        },
+        {
+          "sig": "addNode(node: AnyWorkflowNode): this",
+          "desc": "Add a node to the graph.",
+          "params": [
+            {
+              "n": "node",
+              "t": "AnyWorkflowNode",
+              "r": true,
+              "d": "AnyWorkflowNode"
+            }
+          ],
+          "ret": "this"
+        },
+        {
+          "sig": "addEdge(from: string, to: string, label: string | undefined): this",
+          "desc": "Add an edge between nodes.",
+          "params": [
+            {
+              "n": "from",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "to",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "label",
+              "t": "string | undefined",
+              "r": false,
+              "d": "string | undefined"
+            }
+          ],
+          "ret": "this"
+        },
+        {
+          "sig": "setEntry(nodeId: string): this",
+          "desc": "Set the entry node.",
+          "params": [
+            {
+              "n": "nodeId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "this"
+        },
+        {
+          "sig": "build(): Workflow",
+          "desc": "Build (and validate) the workflow definition.",
+          "params": [],
+          "ret": "Workflow"
+        },
+        {
+          "sig": "execute(ctx: GraphContext): Promise<WorkflowResult>",
+          "desc": "Execute the workflow — never throws; errors become `{status:\"failed\"}`.",
+          "params": [
+            {
+              "n": "ctx",
+              "t": "GraphContext",
+              "r": true,
+              "d": "GraphContext"
+            }
+          ],
+          "ret": "Promise<WorkflowResult>"
+        },
+        {
+          "sig": "runNode(nodeId: string, ctx: GraphContext, parent: RunState): Promise<string>",
+          "desc": "Memoized run-once entry: cycle check → shared promise → drive.",
+          "params": [
+            {
+              "n": "nodeId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "ctx",
+              "t": "GraphContext",
+              "r": true,
+              "d": "GraphContext"
+            },
+            {
+              "n": "parent",
+              "t": "RunState",
+              "r": true,
+              "d": "RunState"
+            }
+          ],
+          "ret": "Promise<string>"
+        },
+        {
+          "sig": "drive(nodeId: string, ctx: GraphContext, state: RunState): Promise<string>",
+          "desc": "",
+          "params": [
+            {
+              "n": "nodeId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "ctx",
+              "t": "GraphContext",
+              "r": true,
+              "d": "GraphContext"
+            },
+            {
+              "n": "state",
+              "t": "RunState",
+              "r": true,
+              "d": "RunState"
+            }
+          ],
+          "ret": "Promise<string>"
+        },
+        {
+          "sig": "outgoing(nodeId: string): WorkflowEdge[]",
+          "desc": "",
+          "params": [
+            {
+              "n": "nodeId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "WorkflowEdge[]"
+        },
+        {
+          "sig": "parallelTargets(node: ParallelNode): string[]",
+          "desc": "",
+          "params": [
+            {
+              "n": "node",
+              "t": "ParallelNode",
+              "r": true,
+              "d": "ParallelNode"
+            }
+          ],
+          "ret": "string[]"
+        },
+        {
+          "sig": "chooseSuccessor(node: ConditionNode, state: RunState): Promise<string>",
+          "desc": "",
+          "params": [
+            {
+              "n": "node",
+              "t": "ConditionNode",
+              "r": true,
+              "d": "ConditionNode"
+            },
+            {
+              "n": "state",
+              "t": "RunState",
+              "r": true,
+              "d": "RunState"
+            }
+          ],
+          "ret": "Promise<string>"
+        },
+        {
+          "sig": "branchState(state: RunState): RunState",
+          "desc": "",
+          "params": [
+            {
+              "n": "state",
+              "t": "RunState",
+              "r": true,
+              "d": "RunState"
+            }
+          ],
+          "ret": "RunState"
+        },
+        {
+          "sig": "requestContext(ctx: GraphContext): { requestId: string & { readonly __brand: \"RequestId\"; }; traceId: string & { readonly __brand: \"TraceId\"; }; actorId...",
+          "desc": "",
+          "params": [
+            {
+              "n": "ctx",
+              "t": "GraphContext",
+              "r": true,
+              "d": "GraphContext"
+            }
+          ],
+          "ret": "{ requestId: string & { readonly __brand: \"RequestId\"; }; traceId: string & { readonly __brand: \"TraceId\"; }; actorId..."
+        },
+        {
+          "sig": "interpolate(template: string, variables: ReadonlyMap<string, string>): string",
+          "desc": "",
+          "params": [
+            {
+              "n": "template",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "variables",
+              "t": "ReadonlyMap<string, string>",
+              "r": true,
+              "d": "ReadonlyMap<string, string>"
+            }
+          ],
+          "ret": "string"
+        },
+        {
+          "sig": "nodes: Map<string, AnyWorkflowNode>",
+          "desc": "nodes",
+          "params": []
+        },
+        {
+          "sig": "edges: WorkflowEdge[]",
+          "desc": "edges",
+          "params": []
+        },
+        {
+          "sig": "entryNode: string | undefined",
+          "desc": "entryNode",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createSequentialWorkflow",
+      "desc": "Create a sequential workflow that runs agents in order.",
+      "methods": [
+        {
+          "sig": "createSequentialWorkflow(id: string, name: string, steps: { agentId: AgentId; inputTemplate?: string; }[]): AgentGraph",
+          "desc": "Create a sequential workflow that runs agents in order.",
+          "params": [
+            {
+              "n": "id",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "name",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "steps",
+              "t": "{ agentId: AgentId; inputTemplate?: string; }[]",
+              "r": true,
+              "d": "{ agentId: AgentId; inputTemplate?: string; }[]"
+            }
+          ],
+          "ret": "AgentGraph"
+        }
+      ],
+      "example": "```ts\r\nconst workflow = createSequentialWorkflow(\"my-workflow\", \"My Workflow\", [\r\n  { agentId: \"analyzer\", inputTemplate: \"{{input}}\" },\r\n  { agentId: \"coder\", inputTemplate: \"{{prev.output}}\" },\r\n  { agentId: \"reviewer\", inputTemplate: \"{{prev.output}}\" },\r\n]);\r\n```"
+    },
+    {
+      "type": "function",
+      "name": "createParallelWorkflow",
+      "desc": "Create a parallel workflow that runs multiple agents concurrently.",
+      "methods": [
+        {
+          "sig": "createParallelWorkflow(id: string, name: string, branches: { agentId: AgentId; inputTemplate?: string; }[]): AgentGraph",
+          "desc": "Create a parallel workflow that runs multiple agents concurrently.",
+          "params": [
+            {
+              "n": "id",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "name",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "branches",
+              "t": "{ agentId: AgentId; inputTemplate?: string; }[]",
+              "r": true,
+              "d": "{ agentId: AgentId; inputTemplate?: string; }[]"
+            }
+          ],
+          "ret": "AgentGraph"
+        }
+      ],
+      "example": "```ts\r\nconst workflow = createParallelWorkflow(\"review-workflow\", \"Code Review\", [\r\n  { agentId: \"security-reviewer\", inputTemplate: \"{{input}}\" },\r\n  { agentId: \"performance-reviewer\", inputTemplate: \"{{input}}\" },\r\n  { agentId: \"style-reviewer\", inputTemplate: \"{{input}}\" },\r\n]);\r\n```"
+    },
+    {
+      "type": "type",
+      "name": "GraphExecutor",
+      "desc": "GraphExecutor",
+      "methods": [
+        {
+          "sig": "runAgent(agentId: AgentId, prompt: string, ctx: { requestId: string & { readonly __brand: \"RequestId\"; }; traceId: string & { readonly __brand: \"TraceId\"; }; actorId...): Promise<string>",
+          "desc": "",
+          "params": [
+            {
+              "n": "agentId",
+              "t": "AgentId",
+              "r": true,
+              "d": "AgentId"
+            },
+            {
+              "n": "prompt",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "ctx",
+              "t": "{ requestId: string & { readonly __brand: \"RequestId\"; }; traceId: string & { readonly __brand: \"TraceId\"; }; actorId...",
+              "r": true,
+              "d": "{ requestId: string & { readonly __brand: \"RequestId\"; }; traceId: string & { readonly __brand: \"TraceId\"; }; actorId..."
+            }
+          ],
+          "ret": "Promise<string>"
+        }
+      ],
+      "props": []
+    },
+    {
+      "type": "type",
+      "name": "GraphContext",
+      "desc": "GraphContext",
+      "methods": [],
+      "props": [
+        {
+          "name": "executor",
+          "type": "GraphExecutor",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "requestId",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "traceId",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "actorId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "actorId for the synthetic per-node RequestContext (default \"workflow\")."
+        },
+        {
+          "name": "tenantId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "tenantId for the synthetic per-node RequestContext (default \"default\")."
+        },
+        {
+          "name": "input",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Seed for the `{{input}}` variable (default \"\")."
+        },
+        {
+          "name": "signal",
+          "type": "AbortSignal | undefined",
+          "required": false,
+          "desc": "Checked before every node — aborts the remaining graph with a failed\nresult. Agent runs already in flight are not interrupted (the executor\nowns its own cancellation)."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "WorkflowNodeType",
+      "desc": "Workflow node types.",
+      "methods": [
+        {
+          "sig": "type WorkflowNodeType = WorkflowNodeType",
+          "desc": "Workflow node types.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "WorkflowNode",
+      "desc": "Base workflow node.",
+      "methods": [],
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "desc": "Unique node ID."
+        },
+        {
+          "name": "type",
+          "type": "WorkflowNodeType",
+          "required": true,
+          "desc": "Node type."
+        },
+        {
+          "name": "label",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Node label for display."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "AgentNode",
+      "desc": "Agent node — delegates to an agent.",
+      "methods": [],
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "desc": "Unique node ID.",
+          "inherited": "WorkflowNode"
+        },
+        {
+          "name": "type",
+          "type": "WorkflowNodeType",
+          "required": true,
+          "desc": "Node type.",
+          "inherited": "WorkflowNode"
+        },
+        {
+          "name": "label",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Node label for display.",
+          "inherited": "WorkflowNode"
+        },
+        {
+          "name": "agentId",
+          "type": "AgentId",
+          "required": true,
+          "desc": "Agent ID to delegate to."
+        },
+        {
+          "name": "inputTemplate",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Input transformation expression (e.g. \"{{prev.output}}\")."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "ConditionNode",
+      "desc": "Condition node — branches based on a predicate.",
+      "methods": [],
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "desc": "Unique node ID.",
+          "inherited": "WorkflowNode"
+        },
+        {
+          "name": "type",
+          "type": "WorkflowNodeType",
+          "required": true,
+          "desc": "Node type.",
+          "inherited": "WorkflowNode"
+        },
+        {
+          "name": "label",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Node label for display.",
+          "inherited": "WorkflowNode"
+        },
+        {
+          "name": "condition",
+          "type": "WorkflowCondition",
+          "required": true,
+          "desc": "Predicate evaluated against the workflow variables."
+        },
+        {
+          "name": "trueEdge",
+          "type": "string",
+          "required": true,
+          "desc": "Node ID to follow if true (used when no `\"true\"`-labeled edge exists)."
+        },
+        {
+          "name": "falseEdge",
+          "type": "string",
+          "required": true,
+          "desc": "Node ID to follow if false (used when no `\"false\"`-labeled edge exists)."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "TransformNode",
+      "desc": "Transform node — transforms data between steps.",
+      "methods": [],
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "desc": "Unique node ID.",
+          "inherited": "WorkflowNode"
+        },
+        {
+          "name": "type",
+          "type": "WorkflowNodeType",
+          "required": true,
+          "desc": "Node type.",
+          "inherited": "WorkflowNode"
+        },
+        {
+          "name": "label",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Node label for display.",
+          "inherited": "WorkflowNode"
+        },
+        {
+          "name": "transform",
+          "type": "string",
+          "required": true,
+          "desc": "Transform function name or inline expression."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "ParallelNode",
+      "desc": "Parallel node — executes multiple branches concurrently.",
+      "methods": [],
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "desc": "Unique node ID.",
+          "inherited": "WorkflowNode"
+        },
+        {
+          "name": "type",
+          "type": "WorkflowNodeType",
+          "required": true,
+          "desc": "Node type.",
+          "inherited": "WorkflowNode"
+        },
+        {
+          "name": "label",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Node label for display.",
+          "inherited": "WorkflowNode"
+        },
+        {
+          "name": "branches",
+          "type": "string[]",
+          "required": true,
+          "desc": "Node IDs to execute in parallel."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "SequentialNode",
+      "desc": "Sequential node — executes nodes in order.",
+      "methods": [],
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "desc": "Unique node ID.",
+          "inherited": "WorkflowNode"
+        },
+        {
+          "name": "type",
+          "type": "WorkflowNodeType",
+          "required": true,
+          "desc": "Node type.",
+          "inherited": "WorkflowNode"
+        },
+        {
+          "name": "label",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Node label for display.",
+          "inherited": "WorkflowNode"
+        },
+        {
+          "name": "steps",
+          "type": "string[]",
+          "required": true,
+          "desc": "Ordered list of node IDs."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "AnyWorkflowNode",
+      "desc": "Any workflow node type.",
+      "methods": [
+        {
+          "sig": "type AnyWorkflowNode = AnyWorkflowNode",
+          "desc": "Any workflow node type.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "WorkflowEdge",
+      "desc": "Workflow edge — connection between nodes.",
+      "methods": [],
+      "props": [
+        {
+          "name": "from",
+          "type": "string",
+          "required": true,
+          "desc": "Source node ID."
+        },
+        {
+          "name": "to",
+          "type": "string",
+          "required": true,
+          "desc": "Target node ID."
+        },
+        {
+          "name": "label",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Optional edge label."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "Workflow",
+      "desc": "Workflow definition.",
+      "methods": [],
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "desc": "Unique workflow ID."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "desc": "Workflow name."
+        },
+        {
+          "name": "description",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Workflow description."
+        },
+        {
+          "name": "entryNode",
+          "type": "string",
+          "required": true,
+          "desc": "Entry node ID."
+        },
+        {
+          "name": "nodes",
+          "type": "readonly AnyWorkflowNode[]",
+          "required": true,
+          "desc": "All nodes in the workflow."
+        },
+        {
+          "name": "edges",
+          "type": "readonly WorkflowEdge[]",
+          "required": true,
+          "desc": "All edges in the workflow."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "WorkflowNodeStatus",
+      "desc": "Workflow execution state.",
+      "methods": [
+        {
+          "sig": "type WorkflowNodeStatus = WorkflowNodeStatus",
+          "desc": "Workflow execution state.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "WorkflowNodeResult",
+      "desc": "Node execution result.",
+      "methods": [],
+      "props": [
+        {
+          "name": "nodeId",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "status",
+          "type": "WorkflowNodeStatus",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "output",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "error",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "durationMs",
+          "type": "number | undefined",
+          "required": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "WorkflowResult",
+      "desc": "Workflow execution result.",
+      "methods": [],
+      "props": [
+        {
+          "name": "workflowId",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "status",
+          "type": "\"completed\" | \"failed\"",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "nodeResults",
+          "type": "readonly WorkflowNodeResult[]",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "finalOutput",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "error",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "durationMs",
+          "type": "number",
+          "required": true,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "WorkflowCondition",
+      "desc": "Condition predicate — receives the workflow variables (read-only) and\ndecides the branch. Replaces the old `eval()`-based string condition\n(security: expressions are code, never evaluated from data).",
+      "methods": [
+        {
+          "sig": "type WorkflowCondition = WorkflowCondition",
+          "desc": "Condition predicate — receives the workflow variables (read-only) and\ndecides the branch. Replaces the old `eval()`-based string condition\n(security: expressions are code, never evaluated from data).",
+          "params": []
+        }
+      ]
     },
     {
       "type": "class",
@@ -13800,32 +17772,6 @@ window.PKG = [
         },
         {
           "name": "shell",
-          "type": "string",
-          "required": true,
-          "desc": ""
-        }
-      ]
-    },
-    {
-      "type": "type",
-      "name": "InstructionsInfo",
-      "desc": "InstructionsInfo",
-      "methods": [],
-      "props": [
-        {
-          "name": "global",
-          "type": "string",
-          "required": true,
-          "desc": ""
-        },
-        {
-          "name": "project",
-          "type": "string",
-          "required": true,
-          "desc": ""
-        },
-        {
-          "name": "effective",
           "type": "string",
           "required": true,
           "desc": ""
@@ -14511,7 +18457,7 @@ window.PKG = [
       "desc": "Inferred type of {@link RunStatusSchema}.",
       "methods": [
         {
-          "sig": "type RunStatus = \"cancelled\" | \"running\" | \"paused\" | \"failed\" | \"succeeded\" | \"queued\" | \"awaiting_approval\"",
+          "sig": "type RunStatus = \"cancelled\" | \"running\" | \"paused\" | \"failed\" | \"queued\" | \"succeeded\" | \"awaiting_approval\"",
           "desc": "Inferred type of {@link RunStatusSchema}.",
           "params": []
         }
@@ -16041,6 +19987,12 @@ window.PKG = [
           "type": "NestedJsonSchema | undefined",
           "required": false,
           "desc": "Optional LLM-facing JSON Schema override (e.g. to advertise `path` aliases)."
+        },
+        {
+          "name": "label",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Human-friendly display name for UI (off-wire, never sent to the LLM provider)."
         }
       ]
     },
@@ -16214,17 +20166,69 @@ window.PKG = [
       "desc": "Context passed to every tool execution — replaces bare AbortSignal",
       "methods": [
         {
-          "sig": "ask(input: { permission: string; resource: string; reason: string; savePatterns?: readonly string[]; }): Promise<PermissionReply>",
+          "sig": "ask(input: { permission: string; resource: string; reason: string; savePatterns?: readonly string[]; onReply?: (reply: Permissio...): Promise<PermissionReply>",
           "desc": "Request human approval for a permission-bound operation.\nReturns the user's decision: \"once\" (allow once), \"always\" (approve forever), or \"reject\".\nWhen reply is \"always\", savePatterns are persisted as allow rules for future requests.",
           "params": [
             {
               "n": "input",
-              "t": "{ permission: string; resource: string; reason: string; savePatterns?: readonly string[]; }",
+              "t": "{ permission: string; resource: string; reason: string; savePatterns?: readonly string[]; onReply?: (reply: Permissio...",
               "r": true,
-              "d": "{ permission: string; resource: string; reason: string; savePatterns?: readonly string[]; }"
+              "d": "{ permission: string; resource: string; reason: string; savePatterns?: readonly string[]; onReply?: (reply: Permissio..."
             }
           ],
           "ret": "Promise<PermissionReply>"
+        },
+        {
+          "sig": "askQuestion(input: { questions: readonly QuestionItem[]; allowCustom?: boolean; expiresAt?: number; timeoutMs?: number; }): Promise<QuestionReply>",
+          "desc": "Ask the user one or more questions and block until they answer.\nDurable request/reply path (mirrors {@link ask}): the host emits\n`question.requested`, waits for a reply, then emits `question.replied`.\nReturns `{ action: \"cancel\" }` when no store is wired or the run aborts.",
+          "params": [
+            {
+              "n": "input",
+              "t": "{ questions: readonly QuestionItem[]; allowCustom?: boolean; expiresAt?: number; timeoutMs?: number; }",
+              "r": true,
+              "d": "{ questions: readonly QuestionItem[]; allowCustom?: boolean; expiresAt?: number; timeoutMs?: number; }"
+            }
+          ],
+          "ret": "Promise<QuestionReply>"
+        },
+        {
+          "sig": "askElicitation(input: { message: string; mode?: ElicitationMode; url?: string; requestedSchema?: ElicitationRequestedSchema; expiresAt?: nu...): Promise<ElicitationReply>",
+          "desc": "Request structured input from the user and block until they respond\n(MCP `elicitation/create` shape). Durable request/reply path (mirrors\n{@link askQuestion}): the host emits `elicitation.requested`, waits for a\nreply, then emits `elicitation.replied`.\nReturns `{ action: \"cancel\" }` when no store is wired or the run aborts.",
+          "params": [
+            {
+              "n": "input",
+              "t": "{ message: string; mode?: ElicitationMode; url?: string; requestedSchema?: ElicitationRequestedSchema; expiresAt?: nu...",
+              "r": true,
+              "d": "{ message: string; mode?: ElicitationMode; url?: string; requestedSchema?: ElicitationRequestedSchema; expiresAt?: nu..."
+            }
+          ],
+          "ret": "Promise<ElicitationReply>"
+        },
+        {
+          "sig": "askPlan(input: { steps: readonly PlanApprovalStep[]; title?: string; explanation?: string; expiresAt?: number; timeoutMs?: number; }): Promise<PlanApprovalReply>",
+          "desc": "Present a plan to the user for approval and block until they decide.\nDurable request/reply path (mirrors {@link askQuestion}): the host emits\n`plan.requested`, waits for a decision, then emits `plan.replied`.\nReturns `{ decision: \"cancel\" }` when no store is wired or the run aborts.",
+          "params": [
+            {
+              "n": "input",
+              "t": "{ steps: readonly PlanApprovalStep[]; title?: string; explanation?: string; expiresAt?: number; timeoutMs?: number; }",
+              "r": true,
+              "d": "{ steps: readonly PlanApprovalStep[]; title?: string; explanation?: string; expiresAt?: number; timeoutMs?: number; }"
+            }
+          ],
+          "ret": "Promise<PlanApprovalReply>"
+        },
+        {
+          "sig": "presentSurface(surface: UiSurface): void | Promise<void>",
+          "desc": "Render a generative-UI surface for the user (non-blocking). The host emits\na durable `ui.surface` event; the client renders it against its approved\ncatalog. No-op (`undefined`) when the host does not support surfaces.",
+          "params": [
+            {
+              "n": "surface",
+              "t": "UiSurface",
+              "r": true,
+              "d": "UiSurface"
+            }
+          ],
+          "ret": "void | Promise<void>"
         },
         {
           "sig": "metadata(input: { title?: string; metadata?: Record<string, unknown>; }): void",
@@ -16307,6 +20311,12 @@ window.PKG = [
           "type": "string | undefined",
           "required": false,
           "desc": "Effective sandbox scope for shell execution (P3.3), sourced from\n`AgentKernelConfig.sandbox.mode`. When set, it overrides the tool's\nown `sandboxScope` config. Unknown scopes (e.g. `container`) fail\nclosed at execute time with `SandboxUnavailableError`."
+        },
+        {
+          "name": "sanitizeLimitChars",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "P7.1: sanitizer truncation cap (chars) from `ContextBudget.sanitizeLimitChars`.\nTools that call `sanitizeForLLM` before returning content should pass this\nas the limit so guard truncation stays coordinated with the kernel budget\ninstead of the hardcoded 128_000 default."
         },
         {
           "name": "extensionData",
@@ -16447,6 +20457,38 @@ window.PKG = [
             }
           ],
           "ret": "ToolDefinition<{ filePath: string; oldString?: string | undefined; newString?: string | undefined; edits?: readonly {..."
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createApplyPatchTool",
+      "desc": "Create the `apply_patch` tool. Two wire formats: legacy SEARCH/REPLACE\nblocks (requires `filePath`, each search string must match exactly once)\nand the structured `*** Begin Patch` grammar (paths come from the patch;\nmulti-file edits are transactional - any failure leaves files untouched).",
+      "methods": [
+        {
+          "sig": "createApplyPatchTool(workspaceRoot: RootGetter, tracker: FileReadTracker | undefined, externalDirAccess: boolean | undefined): ToolDefinition<{ filePath?: string | undefined; patch: string; }, { patched: string | string[]; blocks: number; diff:...",
+          "desc": "Create the `apply_patch` tool. Two wire formats: legacy SEARCH/REPLACE\nblocks (requires `filePath`, each search string must match exactly once)\nand the structured `*** Begin Patch` grammar (paths come from the patch;\nmulti-file edits are transactional - any failure leaves files untouched).",
+          "params": [
+            {
+              "n": "workspaceRoot",
+              "t": "RootGetter",
+              "r": true,
+              "d": "RootGetter"
+            },
+            {
+              "n": "tracker",
+              "t": "FileReadTracker | undefined",
+              "r": false,
+              "d": "FileReadTracker | undefined"
+            },
+            {
+              "n": "externalDirAccess",
+              "t": "boolean | undefined",
+              "r": false,
+              "d": "boolean | undefined"
+            }
+          ],
+          "ret": "ToolDefinition<{ filePath?: string | undefined; patch: string; }, { patched: string | string[]; blocks: number; diff:..."
         }
       ]
     },
@@ -16625,11 +20667,316 @@ window.PKG = [
     },
     {
       "type": "class",
+      "name": "SkillFileLoader",
+      "desc": "SkillFileLoader — Discovers and loads skills from .vnt/skills/ directories.\n\nSupports multiple discovery locations:\n1. Workspace-local: .vnt/skills/<name>/SKILL.md\n2. Global: ~/.vnt/skills/<name>/SKILL.md\n3. Claude-compatible: .claude/skills/<name>/SKILL.md\n4. Agents-compatible: .agents/skills/<name>/SKILL.md",
+      "methods": [
+        {
+          "sig": "constructor(parser: SkillDefParser | undefined)",
+          "desc": "Create instance.",
+          "params": [
+            {
+              "n": "parser",
+              "t": "SkillDefParser | undefined",
+              "r": false,
+              "d": "SkillDefParser | undefined"
+            }
+          ]
+        },
+        {
+          "sig": "loadFromDirectory(dir: string, source: SkillSource): Promise<SkillDefinition[]>",
+          "desc": "Load skills from a single directory.",
+          "params": [
+            {
+              "n": "dir",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "source",
+              "t": "SkillSource",
+              "r": true,
+              "d": "SkillSource"
+            }
+          ],
+          "ret": "Promise<SkillDefinition[]>"
+        },
+        {
+          "sig": "discover(workspaceRoot: string): Promise<SkillDefinition[]>",
+          "desc": "Discover skills from all conventional locations.\n\nDiscovery order (workspace overrides global):\n1. Global: ~/.vnt/skills/\n2. Global Claude: ~/.claude/skills/\n3. Global Agents: ~/.agents/skills/\n4. Workspace: .vnt/skills/\n5. Workspace Claude: .claude/skills/\n6. Workspace Agents: .agents/skills/",
+          "params": [
+            {
+              "n": "workspaceRoot",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "Promise<SkillDefinition[]>"
+        },
+        {
+          "sig": "parser: SkillDefParser",
+          "desc": "parser",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "name": "SkillFileProvider",
+      "desc": "SkillFileProvider — Integrates discovered skills into the kernel.",
+      "methods": [
+        {
+          "sig": "load(workspaceRoot: string): Promise<void>",
+          "desc": "Load skills from all conventional locations.",
+          "params": [
+            {
+              "n": "workspaceRoot",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "Promise<void>"
+        },
+        {
+          "sig": "getSkills(): readonly SkillDefinition[]",
+          "desc": "Get all discovered skills.",
+          "params": [],
+          "ret": "readonly SkillDefinition[]"
+        },
+        {
+          "sig": "registerInto(registry: SkillDefRegistry): Promise<void>",
+          "desc": "Register skills into a SkillDefRegistry.",
+          "params": [
+            {
+              "n": "registry",
+              "t": "SkillDefRegistry",
+              "r": true,
+              "d": "SkillDefRegistry"
+            }
+          ],
+          "ret": "Promise<void>"
+        },
+        {
+          "sig": "skills: SkillDefinition[]",
+          "desc": "skills",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "name": "SkillParser",
+      "desc": "SkillParser",
+      "methods": [
+        {
+          "sig": "parse(raw: string, source: SkillSource): SkillDefinition",
+          "desc": "",
+          "params": [
+            {
+              "n": "raw",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "source",
+              "t": "SkillSource",
+              "r": true,
+              "d": "SkillSource"
+            }
+          ],
+          "ret": "SkillDefinition"
+        },
+        {
+          "sig": "parseFile(filePath: string, source: SkillSource): Promise<SkillDefinition>",
+          "desc": "",
+          "params": [
+            {
+              "n": "filePath",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "source",
+              "t": "SkillSource",
+              "r": true,
+              "d": "SkillSource"
+            }
+          ],
+          "ret": "Promise<SkillDefinition>"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createSkillTool",
+      "desc": "createSkillTool",
+      "methods": [
+        {
+          "sig": "createSkillTool(registry: SkillDefRegistry): ToolDefinition<SkillToolInput, string>",
+          "desc": "createSkillTool",
+          "params": [
+            {
+              "n": "registry",
+              "t": "SkillDefRegistry",
+              "r": true,
+              "d": "SkillDefRegistry"
+            }
+          ],
+          "ret": "ToolDefinition<SkillToolInput, string>"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createSkillSearchTool",
+      "desc": "createSkillSearchTool",
+      "methods": [
+        {
+          "sig": "createSkillSearchTool(registry: SkillDefRegistry): ToolDefinition<{ query: string; }, string>",
+          "desc": "createSkillSearchTool",
+          "params": [
+            {
+              "n": "registry",
+              "t": "SkillDefRegistry",
+              "r": true,
+              "d": "SkillDefRegistry"
+            }
+          ],
+          "ret": "ToolDefinition<{ query: string; }, string>"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createSkillGuidanceSource",
+      "desc": "createSkillGuidanceSource",
+      "methods": [
+        {
+          "sig": "createSkillGuidanceSource(getSkills: () => SkillDefinition[]): ContextSourceValue<SkillGuidanceInfo>",
+          "desc": "createSkillGuidanceSource",
+          "params": [
+            {
+              "n": "getSkills",
+              "t": "() => SkillDefinition[]",
+              "r": true,
+              "d": "() => SkillDefinition[]"
+            }
+          ],
+          "ret": "ContextSourceValue<SkillGuidanceInfo>"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createSpawnAgentTool",
+      "desc": "createSpawnAgentTool",
+      "methods": [
+        {
+          "sig": "createSpawnAgentTool(kernel: AgentKernel): ToolDefinition<SpawnAgentInput, string>",
+          "desc": "createSpawnAgentTool",
+          "params": [
+            {
+              "n": "kernel",
+              "t": "AgentKernel",
+              "r": true,
+              "d": "AgentKernel"
+            }
+          ],
+          "ret": "ToolDefinition<SpawnAgentInput, string>"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createDelegateTool",
+      "desc": "Tool for delegating a task to a sub-agent",
+      "methods": [
+        {
+          "sig": "createDelegateTool(kernel: AgentKernel): ToolDefinition<{ agentId: string; prompt: string; }, string>",
+          "desc": "Tool for delegating a task to a sub-agent",
+          "params": [
+            {
+              "n": "kernel",
+              "t": "AgentKernel",
+              "r": true,
+              "d": "AgentKernel"
+            }
+          ],
+          "ret": "ToolDefinition<{ agentId: string; prompt: string; }, string>"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createDelegateBatchTool",
+      "desc": "Tool for delegating tasks to multiple sub-agents in parallel",
+      "methods": [
+        {
+          "sig": "createDelegateBatchTool(kernel: AgentKernel): ToolDefinition<DelegateBatchInput, string>",
+          "desc": "Tool for delegating tasks to multiple sub-agents in parallel",
+          "params": [
+            {
+              "n": "kernel",
+              "t": "AgentKernel",
+              "r": true,
+              "d": "AgentKernel"
+            }
+          ],
+          "ret": "ToolDefinition<DelegateBatchInput, string>"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createCreateAgentTool",
+      "desc": "createCreateAgentTool",
+      "methods": [
+        {
+          "sig": "createCreateAgentTool(kernel: AgentKernel): ToolDefinition<CreateAgentInput, string>",
+          "desc": "createCreateAgentTool",
+          "params": [
+            {
+              "n": "kernel",
+              "t": "AgentKernel",
+              "r": true,
+              "d": "AgentKernel"
+            }
+          ],
+          "ret": "ToolDefinition<CreateAgentInput, string>"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createListAgentsTool",
+      "desc": "Tool for listing all registered agents (useful for discovering sub-agents)",
+      "methods": [
+        {
+          "sig": "createListAgentsTool(kernel: AgentKernel): ToolDefinition<unknown, string>",
+          "desc": "Tool for listing all registered agents (useful for discovering sub-agents)",
+          "params": [
+            {
+              "n": "kernel",
+              "t": "AgentKernel",
+              "r": true,
+              "d": "AgentKernel"
+            }
+          ],
+          "ret": "ToolDefinition<unknown, string>"
+        }
+      ]
+    },
+    {
+      "type": "class",
       "name": "BoundedMemory",
       "desc": "In-memory memory store that truncates profile and working sections to configured limits.",
       "methods": [
         {
-          "sig": "constructor(store: MemoryStore | undefined, limits: Partial<BoundedMemoryLimits> | undefined)",
+          "sig": "constructor(store: MemoryStore | undefined, limits: Partial<BoundedMemoryLimits> | undefined, scope: MemoryScopeFilter | undefined)",
           "desc": "Create instance.",
           "params": [
             {
@@ -16643,6 +20990,12 @@ window.PKG = [
               "t": "Partial<BoundedMemoryLimits> | undefined",
               "r": false,
               "d": "Partial<BoundedMemoryLimits> | undefined"
+            },
+            {
+              "n": "scope",
+              "t": "MemoryScopeFilter | undefined",
+              "r": false,
+              "d": "MemoryScopeFilter | undefined"
             }
           ]
         },
@@ -16726,6 +21079,16 @@ window.PKG = [
         {
           "sig": "limits: any",
           "desc": "limits",
+          "params": []
+        },
+        {
+          "sig": "scope: any",
+          "desc": "scope",
+          "params": []
+        },
+        {
+          "sig": "scopedFields: any",
+          "desc": "scopedFields",
           "params": []
         }
       ]
@@ -16865,6 +21228,62 @@ window.PKG = [
           "type": "string",
           "required": true,
           "desc": ""
+        },
+        {
+          "name": "scope",
+          "type": "MemoryScope | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "userId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "appId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "MemoryScope",
+      "desc": "Memory visibility scope.\n- `session`: only the originating session.\n- `user`: all sessions for the same user.\n- `app`: every user of the same application/workspace.",
+      "methods": [
+        {
+          "sig": "type MemoryScope = MemoryScope",
+          "desc": "Memory visibility scope.\n- `session`: only the originating session.\n- `user`: all sessions for the same user.\n- `app`: every user of the same application/workspace.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "MemoryScopeFilter",
+      "desc": "MemoryScopeFilter",
+      "methods": [],
+      "props": [
+        {
+          "name": "userId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "appId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "scopes",
+          "type": "readonly MemoryScope[] | undefined",
+          "required": false,
+          "desc": "Restrict resolution to these scopes. Defaults to every visible scope."
         }
       ]
     },
@@ -16874,7 +21293,7 @@ window.PKG = [
       "desc": "MemoryStore",
       "methods": [
         {
-          "sig": "get(key: string, sessionId: string): Promise<MemoryItem | undefined>",
+          "sig": "get(key: string, sessionId: string, scope: MemoryScopeFilter | undefined): Promise<MemoryItem | undefined>",
           "desc": "",
           "params": [
             {
@@ -16888,6 +21307,12 @@ window.PKG = [
               "t": "string",
               "r": true,
               "d": "string"
+            },
+            {
+              "n": "scope",
+              "t": "MemoryScopeFilter | undefined",
+              "r": false,
+              "d": "MemoryScopeFilter | undefined"
             }
           ],
           "ret": "Promise<MemoryItem | undefined>"
@@ -16906,7 +21331,7 @@ window.PKG = [
           "ret": "Promise<MemoryItem>"
         },
         {
-          "sig": "delete(key: string, sessionId: string): Promise<void>",
+          "sig": "delete(key: string, sessionId: string, scope: MemoryScopeFilter | undefined): Promise<void>",
           "desc": "",
           "params": [
             {
@@ -16920,6 +21345,12 @@ window.PKG = [
               "t": "string",
               "r": true,
               "d": "string"
+            },
+            {
+              "n": "scope",
+              "t": "MemoryScopeFilter | undefined",
+              "r": false,
+              "d": "MemoryScopeFilter | undefined"
             }
           ],
           "ret": "Promise<void>"
@@ -16938,7 +21369,7 @@ window.PKG = [
           "ret": "Promise<void>"
         },
         {
-          "sig": "list(sessionId: string, options: { tier?: string; limit?: number; offset?: number; } | undefined): Promise<MemoryItem[]>",
+          "sig": "list(sessionId: string, options: { tier?: string; limit?: number; offset?: number; scope?: MemoryScopeFilter; } | undefined): Promise<MemoryItem[]>",
           "desc": "",
           "params": [
             {
@@ -16949,15 +21380,15 @@ window.PKG = [
             },
             {
               "n": "options",
-              "t": "{ tier?: string; limit?: number; offset?: number; } | undefined",
+              "t": "{ tier?: string; limit?: number; offset?: number; scope?: MemoryScopeFilter; } | undefined",
               "r": false,
-              "d": "{ tier?: string; limit?: number; offset?: number; } | undefined"
+              "d": "{ tier?: string; limit?: number; offset?: number; scope?: MemoryScopeFilter; } | undefined"
             }
           ],
           "ret": "Promise<MemoryItem[]>"
         },
         {
-          "sig": "count(sessionId: string, tier: string | undefined): Promise<number>",
+          "sig": "count(sessionId: string, tier: string | undefined, scope: MemoryScopeFilter | undefined): Promise<number>",
           "desc": "",
           "params": [
             {
@@ -16971,12 +21402,18 @@ window.PKG = [
               "t": "string | undefined",
               "r": false,
               "d": "string | undefined"
+            },
+            {
+              "n": "scope",
+              "t": "MemoryScopeFilter | undefined",
+              "r": false,
+              "d": "MemoryScopeFilter | undefined"
             }
           ],
           "ret": "Promise<number>"
         },
         {
-          "sig": "search(query: string, sessionId: string): Promise<MemoryItem[]>",
+          "sig": "search(query: string, sessionId: string, scope: MemoryScopeFilter | undefined): Promise<MemoryItem[]>",
           "desc": "",
           "params": [
             {
@@ -16990,12 +21427,18 @@ window.PKG = [
               "t": "string",
               "r": true,
               "d": "string"
+            },
+            {
+              "n": "scope",
+              "t": "MemoryScopeFilter | undefined",
+              "r": false,
+              "d": "MemoryScopeFilter | undefined"
             }
           ],
           "ret": "Promise<MemoryItem[]>"
         },
         {
-          "sig": "searchSimilar(embedding: number[], sessionId: string, options: { topK?: number; tier?: string; } | undefined): Promise<MemoryItem[]>",
+          "sig": "searchSimilar(embedding: number[], sessionId: string, options: { topK?: number; tier?: string; scope?: MemoryScopeFilter; } | undefined): Promise<MemoryItem[]>",
           "desc": "",
           "params": [
             {
@@ -17012,15 +21455,15 @@ window.PKG = [
             },
             {
               "n": "options",
-              "t": "{ topK?: number; tier?: string; } | undefined",
+              "t": "{ topK?: number; tier?: string; scope?: MemoryScopeFilter; } | undefined",
               "r": false,
-              "d": "{ topK?: number; tier?: string; } | undefined"
+              "d": "{ topK?: number; tier?: string; scope?: MemoryScopeFilter; } | undefined"
             }
           ],
           "ret": "Promise<MemoryItem[]>"
         },
         {
-          "sig": "listByTier(tier: string, sessionId: string): Promise<MemoryItem[]>",
+          "sig": "listByTier(tier: string, sessionId: string, scope: MemoryScopeFilter | undefined): Promise<MemoryItem[]>",
           "desc": "",
           "params": [
             {
@@ -17034,12 +21477,2309 @@ window.PKG = [
               "t": "string",
               "r": true,
               "d": "string"
+            },
+            {
+              "n": "scope",
+              "t": "MemoryScopeFilter | undefined",
+              "r": false,
+              "d": "MemoryScopeFilter | undefined"
             }
           ],
           "ret": "Promise<MemoryItem[]>"
         }
       ],
       "props": []
+    }
+  ]
+},
+{
+  "id": "durable-state",
+  "name": "@vinhnt-sdk/durable-state",
+  "icon": "D",
+  "tag": "Core",
+  "desc": "durable-state",
+  "deps": [
+    "schema",
+    "session"
+  ],
+  "exports": [
+    {
+      "type": "type",
+      "name": "StateChannel",
+      "desc": "A state channel — a named, typed slot in the graph's state.\n\nEach channel owns a slice of the graph state. When a node returns a delta\nfor a channel, the channel's reducer is applied:\n\n  newValue = reducer(currentValue, delta)\n\nChannels are immutable in the sense that the graph never mutates a channel\nvalue in place; it always produces a new value via the reducer.",
+      "methods": [],
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "desc": "Channel name — must be unique within a state graph."
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "desc": "Channel value type tag for documentation/debugging."
+        },
+        {
+          "name": "reducer",
+          "type": "(current: T, delta: UpdateT) => T",
+          "required": true,
+          "desc": "Reducer function: merge current value with an incoming delta."
+        },
+        {
+          "name": "default",
+          "type": "T",
+          "required": true,
+          "desc": "Default value used when the channel is first initialized."
+        },
+        {
+          "name": "supportsOverwrite",
+          "type": "boolean",
+          "required": true,
+          "desc": "Whether the channel supports overwrite via {@link Overwrite}."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "Overwrite",
+      "desc": "Marker type to bypass the reducer and set a channel value directly.\n\nWrap a value in `Overwrite<T>` when a node wants to replace the entire\nchannel value instead of merging via the reducer.",
+      "methods": [
+        {
+          "sig": "type Overwrite = Overwrite<T>",
+          "desc": "Marker type to bypass the reducer and set a channel value directly.\n\nWrap a value in `Overwrite<T>` when a node wants to replace the entire\nchannel value instead of merging via the reducer.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "ChannelDelta",
+      "desc": "Type helper to extract the delta (update) type from a channel.",
+      "methods": [
+        {
+          "sig": "type ChannelDelta = ChannelDelta<C>",
+          "desc": "Type helper to extract the delta (update) type from a channel.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "ChannelName",
+      "desc": "Branded type for a channel name — prevents mixing up channel names across\ndifferent graphs.",
+      "methods": [
+        {
+          "sig": "type ChannelName = ChannelName",
+          "desc": "Branded type for a channel name — prevents mixing up channel names across\ndifferent graphs.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "Reducer",
+      "desc": "Reducer type signature: merge current state with an incoming delta.",
+      "methods": [
+        {
+          "sig": "type Reducer = Reducer<S, D>",
+          "desc": "Reducer type signature: merge current state with an incoming delta.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createChannel",
+      "desc": "Create a state channel with last-write-wins semantics (default reducer\nreplaces the value entirely).",
+      "methods": [
+        {
+          "sig": "createChannel(name: string, defaultValue: T): StateChannel<T, T>",
+          "desc": "Create a state channel with last-write-wins semantics (default reducer\nreplaces the value entirely).",
+          "params": [
+            {
+              "n": "name",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "defaultValue",
+              "t": "T",
+              "r": true,
+              "d": "T"
+            }
+          ],
+          "ret": "StateChannel<T, T>"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createChannelWithReducer",
+      "desc": "Create a state channel with a custom merge reducer.",
+      "methods": [
+        {
+          "sig": "createChannelWithReducer(name: string, reducer: (current: T, delta: D) => T, defaultValue: T, options: { type?: string | undefined; supportsOverwrite?: boolean | undefined; } | undefined): StateChannel<T, D>",
+          "desc": "Create a state channel with a custom merge reducer.",
+          "params": [
+            {
+              "n": "name",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "reducer",
+              "t": "(current: T, delta: D) => T",
+              "r": true,
+              "d": "(current: T, delta: D) => T"
+            },
+            {
+              "n": "defaultValue",
+              "t": "T",
+              "r": true,
+              "d": "T"
+            },
+            {
+              "n": "options",
+              "t": "{ type?: string | undefined; supportsOverwrite?: boolean | undefined; } | undefined",
+              "r": false,
+              "d": "{ type?: string | undefined; supportsOverwrite?: boolean | undefined; } | undefined"
+            }
+          ],
+          "ret": "StateChannel<T, D>"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "channelName",
+      "desc": "Create a branded channel name.",
+      "methods": [
+        {
+          "sig": "channelName(name: string): ChannelName",
+          "desc": "Create a branded channel name.",
+          "params": [
+            {
+              "n": "name",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "ChannelName"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "isOverwrite",
+      "desc": "Check whether a value is an Overwrite marker.",
+      "methods": [
+        {
+          "sig": "isOverwrite(value: unknown): boolean",
+          "desc": "Check whether a value is an Overwrite marker.",
+          "params": [
+            {
+              "n": "value",
+              "t": "unknown",
+              "r": true,
+              "d": "unknown"
+            }
+          ],
+          "ret": "boolean"
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "StateGraphDefinition",
+      "desc": "Built, validated state graph definition — the immutable contract between\nthe graph definition and its executor/checkpointer.",
+      "methods": [],
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "description",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "channels",
+          "type": "readonly StateChannel<any, any>[]",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "reducers",
+          "type": "readonly [string, (current: any, delta: any) => any][]",
+          "required": true,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "name": "StateGraphBuilder",
+      "desc": "Build a typed state graph definition.\n\nThe builder collects channels, reducers, and validation rules, then\n`build()` produces an executable graph definition.",
+      "methods": [
+        {
+          "sig": "constructor(id: string, name: string, description: string | undefined)",
+          "desc": "Create instance.",
+          "params": [
+            {
+              "n": "id",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "name",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "description",
+              "t": "string | undefined",
+              "r": false,
+              "d": "string | undefined"
+            }
+          ]
+        },
+        {
+          "sig": "addChannel(name: string, channel: StateChannel<T, D>): this",
+          "desc": "Register a channel in the graph state schema.",
+          "params": [
+            {
+              "n": "name",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "channel",
+              "t": "StateChannel<T, D>",
+              "r": true,
+              "d": "StateChannel<T, D>"
+            }
+          ],
+          "ret": "this"
+        },
+        {
+          "sig": "setReducer(name: string, reducer: (current: T, delta: D) => T): this",
+          "desc": "Override the reducer for an existing channel.",
+          "params": [
+            {
+              "n": "name",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "reducer",
+              "t": "(current: T, delta: D) => T",
+              "r": true,
+              "d": "(current: T, delta: D) => T"
+            }
+          ],
+          "ret": "this"
+        },
+        {
+          "sig": "build(): StateGraphDefinition",
+          "desc": "Build and validate the state graph definition.",
+          "params": [],
+          "ret": "StateGraphDefinition"
+        },
+        {
+          "sig": "id: string",
+          "desc": "id",
+          "params": []
+        },
+        {
+          "sig": "name: string",
+          "desc": "name",
+          "params": []
+        },
+        {
+          "sig": "description: string | undefined",
+          "desc": "description",
+          "params": []
+        },
+        {
+          "sig": "channels: Map<string, StateChannel<any, any>>",
+          "desc": "channels",
+          "params": []
+        },
+        {
+          "sig": "reducers: Map<string, (current: any, delta: any) => any>",
+          "desc": "reducers",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "findChannel",
+      "desc": "Look up a channel by name from a graph definition.",
+      "methods": [
+        {
+          "sig": "findChannel(definition: StateGraphDefinition, name: string): StateChannel<any, any>",
+          "desc": "Look up a channel by name from a graph definition.",
+          "params": [
+            {
+              "n": "definition",
+              "t": "StateGraphDefinition",
+              "r": true,
+              "d": "StateGraphDefinition"
+            },
+            {
+              "n": "name",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "StateChannel<any, any>"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "findReducer",
+      "desc": "Look up a reducer by channel name from a graph definition.",
+      "methods": [
+        {
+          "sig": "findReducer(definition: StateGraphDefinition, name: string): (current: any, delta: any) => any",
+          "desc": "Look up a reducer by channel name from a graph definition.",
+          "params": [
+            {
+              "n": "definition",
+              "t": "StateGraphDefinition",
+              "r": true,
+              "d": "StateGraphDefinition"
+            },
+            {
+              "n": "name",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "(current: any, delta: any) => any"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "initialState",
+      "desc": "Initialize state values from a graph definition — every channel gets its\ndefault value.",
+      "methods": [
+        {
+          "sig": "initialState(definition: StateGraphDefinition): StateValues",
+          "desc": "Initialize state values from a graph definition — every channel gets its\ndefault value.",
+          "params": [
+            {
+              "n": "definition",
+              "t": "StateGraphDefinition",
+              "r": true,
+              "d": "StateGraphDefinition"
+            }
+          ],
+          "ret": "StateValues"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "applyDelta",
+      "desc": "Apply a partial state delta to current values, running each channel's\nreducer. Channels not in the delta are left unchanged.",
+      "methods": [
+        {
+          "sig": "applyDelta(definition: StateGraphDefinition, current: StateValues, delta: PartialState): StateValues",
+          "desc": "Apply a partial state delta to current values, running each channel's\nreducer. Channels not in the delta are left unchanged.",
+          "params": [
+            {
+              "n": "definition",
+              "t": "StateGraphDefinition",
+              "r": true,
+              "d": "StateGraphDefinition"
+            },
+            {
+              "n": "current",
+              "t": "StateValues",
+              "r": true,
+              "d": "StateValues"
+            },
+            {
+              "n": "delta",
+              "t": "PartialState",
+              "r": true,
+              "d": "PartialState"
+            }
+          ],
+          "ret": "StateValues"
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "GraphConfig",
+      "desc": "Configuration for a graph execution thread — identifies the conversation\nand optional checkpoint namespace (for subgraphs).",
+      "methods": [],
+      "props": [
+        {
+          "name": "threadId",
+          "type": "string",
+          "required": true,
+          "desc": "Conversation/thread identifier — maps to vinhnt sessionId."
+        },
+        {
+          "name": "checkpointNs",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Checkpoint namespace — \"\" for root, namespaced for subgraphs."
+        },
+        {
+          "name": "checkpointId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Specific checkpoint id to resume from (optional)."
+        },
+        {
+          "name": "traceId",
+          "type": "TraceId | undefined",
+          "required": false,
+          "desc": "Correlation id for tracing."
+        },
+        {
+          "name": "requestId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Request id for tracing."
+        },
+        {
+          "name": "metadata",
+          "type": "Record<string, unknown> | undefined",
+          "required": false,
+          "desc": "Metadata attached to this execution."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "StateSnapshot",
+      "desc": "A snapshot of graph state at a point in time — the durable checkpoint.\nContains everything needed to resume execution.",
+      "methods": [],
+      "props": [
+        {
+          "name": "values",
+          "type": "StateValues",
+          "required": true,
+          "desc": "Current channel values."
+        },
+        {
+          "name": "next",
+          "type": "readonly string[]",
+          "required": true,
+          "desc": "Next node(s) to execute — empty array means completed."
+        },
+        {
+          "name": "config",
+          "type": "GraphConfig",
+          "required": true,
+          "desc": "Graph configuration (thread, checkpoint namespace, ids)."
+        },
+        {
+          "name": "metadata",
+          "type": "Readonly<Record<string, unknown>>",
+          "required": true,
+          "desc": "Metadata about this snapshot (source, writes, step, etc.)."
+        },
+        {
+          "name": "createdAt",
+          "type": "string",
+          "required": true,
+          "desc": "ISO timestamp when the snapshot was created."
+        },
+        {
+          "name": "parentConfig",
+          "type": "GraphConfig | null",
+          "required": true,
+          "desc": "Parent checkpoint id — null for the first checkpoint."
+        },
+        {
+          "name": "tasks",
+          "type": "readonly PendingTask[]",
+          "required": true,
+          "desc": "Pending tasks at the snapshot point (interrupts, in-flight steps)."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "PendingTask",
+      "desc": "A pending task recorded at snapshot time — used for interrupt/resume.",
+      "methods": [],
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "error",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "interrupts",
+          "type": "readonly InterruptRecord[]",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "state",
+          "type": "StateValues | undefined",
+          "required": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "InterruptRecord",
+      "desc": "An interrupt record — a pause point waiting for user input.",
+      "methods": [],
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "value",
+          "type": "unknown",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "resumed",
+          "type": "boolean",
+          "required": true,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "ResumeResult",
+      "desc": "Result of resuming a graph from a checkpoint with a Command.",
+      "methods": [],
+      "props": [
+        {
+          "name": "snapshot",
+          "type": "StateSnapshot",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "completed",
+          "type": "boolean",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "output",
+          "type": "unknown",
+          "required": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "Checkpointer",
+      "desc": "Checkpointer interface — abstract storage for graph snapshots.\n\nImplementations can be in-memory (dev), SQLite (production via vinhnt\nsession store), Postgres, MongoDB, Redis, etc.",
+      "methods": [
+        {
+          "sig": "put(config: GraphConfig, snapshot: StateSnapshot): Promise<void>",
+          "desc": "Save a snapshot for a thread.",
+          "params": [
+            {
+              "n": "config",
+              "t": "GraphConfig",
+              "r": true,
+              "d": "GraphConfig"
+            },
+            {
+              "n": "snapshot",
+              "t": "StateSnapshot",
+              "r": true,
+              "d": "StateSnapshot"
+            }
+          ],
+          "ret": "Promise<void>"
+        },
+        {
+          "sig": "putWrites(config: GraphConfig, writes: readonly [string, unknown][]): Promise<void>",
+          "desc": "Save intermediate writes (node outputs) before the next checkpoint.",
+          "params": [
+            {
+              "n": "config",
+              "t": "GraphConfig",
+              "r": true,
+              "d": "GraphConfig"
+            },
+            {
+              "n": "writes",
+              "t": "readonly [string, unknown][]",
+              "r": true,
+              "d": "readonly [string, unknown][]"
+            }
+          ],
+          "ret": "Promise<void>"
+        },
+        {
+          "sig": "getTuple(config: GraphConfig): Promise<StateSnapshot | null>",
+          "desc": "Get the latest snapshot for a thread.",
+          "params": [
+            {
+              "n": "config",
+              "t": "GraphConfig",
+              "r": true,
+              "d": "GraphConfig"
+            }
+          ],
+          "ret": "Promise<StateSnapshot | null>"
+        },
+        {
+          "sig": "list(threadId: string): Promise<readonly StateSnapshot[]>",
+          "desc": "List snapshots for a thread (newest first).",
+          "params": [
+            {
+              "n": "threadId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "Promise<readonly StateSnapshot[]>"
+        },
+        {
+          "sig": "delete(config: GraphConfig): Promise<void>",
+          "desc": "Delete a snapshot (optional — may throw if not supported).",
+          "params": [
+            {
+              "n": "config",
+              "t": "GraphConfig",
+              "r": true,
+              "d": "GraphConfig"
+            }
+          ],
+          "ret": "Promise<void>"
+        }
+      ],
+      "props": []
+    },
+    {
+      "type": "class",
+      "name": "MemoryCheckpointer",
+      "desc": "In-memory checkpointer — suitable for development and testing. Not durable\nacross process restarts. Use a durable implementation (SQLite, Postgres,\netc.) for production.",
+      "methods": [
+        {
+          "sig": "key(config: GraphConfig): string",
+          "desc": "",
+          "params": [
+            {
+              "n": "config",
+              "t": "GraphConfig",
+              "r": true,
+              "d": "GraphConfig"
+            }
+          ],
+          "ret": "string"
+        },
+        {
+          "sig": "put(config: GraphConfig, snapshot: StateSnapshot): Promise<void>",
+          "desc": "",
+          "params": [
+            {
+              "n": "config",
+              "t": "GraphConfig",
+              "r": true,
+              "d": "GraphConfig"
+            },
+            {
+              "n": "snapshot",
+              "t": "StateSnapshot",
+              "r": true,
+              "d": "StateSnapshot"
+            }
+          ],
+          "ret": "Promise<void>"
+        },
+        {
+          "sig": "putWrites(config: GraphConfig, writes: readonly [string, unknown][]): Promise<void>",
+          "desc": "",
+          "params": [
+            {
+              "n": "config",
+              "t": "GraphConfig",
+              "r": true,
+              "d": "GraphConfig"
+            },
+            {
+              "n": "writes",
+              "t": "readonly [string, unknown][]",
+              "r": true,
+              "d": "readonly [string, unknown][]"
+            }
+          ],
+          "ret": "Promise<void>"
+        },
+        {
+          "sig": "getTuple(config: GraphConfig): Promise<StateSnapshot | null>",
+          "desc": "",
+          "params": [
+            {
+              "n": "config",
+              "t": "GraphConfig",
+              "r": true,
+              "d": "GraphConfig"
+            }
+          ],
+          "ret": "Promise<StateSnapshot | null>"
+        },
+        {
+          "sig": "list(threadId: string): Promise<readonly StateSnapshot[]>",
+          "desc": "",
+          "params": [
+            {
+              "n": "threadId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "Promise<readonly StateSnapshot[]>"
+        },
+        {
+          "sig": "delete(config: GraphConfig): Promise<void>",
+          "desc": "",
+          "params": [
+            {
+              "n": "config",
+              "t": "GraphConfig",
+              "r": true,
+              "d": "GraphConfig"
+            }
+          ],
+          "ret": "Promise<void>"
+        },
+        {
+          "sig": "snapshots: Map<string, StateSnapshot[]>",
+          "desc": "snapshots",
+          "params": []
+        },
+        {
+          "sig": "writes: Map<string, readonly [string, unknown][]>",
+          "desc": "writes",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createMemoryCheckpointer",
+      "desc": "Create a default MemoryCheckpointer instance.",
+      "methods": [
+        {
+          "sig": "createMemoryCheckpointer(): MemoryCheckpointer",
+          "desc": "Create a default MemoryCheckpointer instance.",
+          "params": [],
+          "ret": "MemoryCheckpointer"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "serializeSnapshot",
+      "desc": "Serialize a StateSnapshot to a plain JSON-safe object.",
+      "methods": [
+        {
+          "sig": "serializeSnapshot(snapshot: StateSnapshot): unknown",
+          "desc": "Serialize a StateSnapshot to a plain JSON-safe object.",
+          "params": [
+            {
+              "n": "snapshot",
+              "t": "StateSnapshot",
+              "r": true,
+              "d": "StateSnapshot"
+            }
+          ],
+          "ret": "unknown"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "deserializeSnapshot",
+      "desc": "Deserialize a StateSnapshot from a plain object.",
+      "methods": [
+        {
+          "sig": "deserializeSnapshot(raw: unknown): StateSnapshot",
+          "desc": "Deserialize a StateSnapshot from a plain object.",
+          "params": [
+            {
+              "n": "raw",
+              "t": "unknown",
+              "r": true,
+              "d": "unknown"
+            }
+          ],
+          "ret": "StateSnapshot"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createSnapshot",
+      "desc": "Create a new StateSnapshot.",
+      "methods": [
+        {
+          "sig": "createSnapshot(config: GraphConfig, values: StateValues, options: { next?: readonly string[] | undefined; metadata?: Record<string, unknown> | undefined; parentConfig?: GraphConfig | ...): StateSnapshot",
+          "desc": "Create a new StateSnapshot.",
+          "params": [
+            {
+              "n": "config",
+              "t": "GraphConfig",
+              "r": true,
+              "d": "GraphConfig"
+            },
+            {
+              "n": "values",
+              "t": "StateValues",
+              "r": true,
+              "d": "StateValues"
+            },
+            {
+              "n": "options",
+              "t": "{ next?: readonly string[] | undefined; metadata?: Record<string, unknown> | undefined; parentConfig?: GraphConfig | ...",
+              "r": false,
+              "d": "{ next?: readonly string[] | undefined; metadata?: Record<string, unknown> | undefined; parentConfig?: GraphConfig | ..."
+            }
+          ],
+          "ret": "StateSnapshot"
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "name": "StateGraphExecutor",
+      "desc": "Graph executor — drives a compiled StateGraphDefinition node by node,\napplying deltas via reducers and checkpointing at super-step boundaries.",
+      "methods": [
+        {
+          "sig": "constructor(definition: StateGraphDefinition, checkpointer: Checkpointer)",
+          "desc": "Create instance.",
+          "params": [
+            {
+              "n": "definition",
+              "t": "StateGraphDefinition",
+              "r": true,
+              "d": "StateGraphDefinition"
+            },
+            {
+              "n": "checkpointer",
+              "t": "Checkpointer",
+              "r": true,
+              "d": "Checkpointer"
+            }
+          ]
+        },
+        {
+          "sig": "addNode(nodeId: string, node: GraphNode): this",
+          "desc": "Register a node implementation by id.",
+          "params": [
+            {
+              "n": "nodeId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "node",
+              "t": "GraphNode",
+              "r": true,
+              "d": "GraphNode"
+            }
+          ],
+          "ret": "this"
+        },
+        {
+          "sig": "run(entryNode: string, config: GraphConfig): Promise<StepResult>",
+          "desc": "Run the graph from the beginning (or from checkpointId if provided).",
+          "params": [
+            {
+              "n": "entryNode",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "config",
+              "t": "GraphConfig",
+              "r": true,
+              "d": "GraphConfig"
+            }
+          ],
+          "ret": "Promise<StepResult>"
+        },
+        {
+          "sig": "resume(config: GraphConfig, command: Command<unknown>): Promise<StepResult>",
+          "desc": "Resume from an interrupt with a Command value.",
+          "params": [
+            {
+              "n": "config",
+              "t": "GraphConfig",
+              "r": true,
+              "d": "GraphConfig"
+            },
+            {
+              "n": "command",
+              "t": "Command<unknown>",
+              "r": true,
+              "d": "Command<unknown>"
+            }
+          ],
+          "ret": "Promise<StepResult>"
+        },
+        {
+          "sig": "history(threadId: string): Promise<readonly StateSnapshot[]>",
+          "desc": "List all snapshots for a thread (time-travel history).",
+          "params": [
+            {
+              "n": "threadId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "Promise<readonly StateSnapshot[]>"
+        },
+        {
+          "sig": "initialState(): StateValues",
+          "desc": "",
+          "params": [],
+          "ret": "StateValues"
+        },
+        {
+          "sig": "applyDelta(current: StateValues, delta: PartialState): StateValues",
+          "desc": "",
+          "params": [
+            {
+              "n": "current",
+              "t": "StateValues",
+              "r": true,
+              "d": "StateValues"
+            },
+            {
+              "n": "delta",
+              "t": "PartialState",
+              "r": true,
+              "d": "PartialState"
+            }
+          ],
+          "ret": "StateValues"
+        },
+        {
+          "sig": "isCommandLike(value: unknown): boolean",
+          "desc": "",
+          "params": [
+            {
+              "n": "value",
+              "t": "unknown",
+              "r": true,
+              "d": "unknown"
+            }
+          ],
+          "ret": "boolean"
+        },
+        {
+          "sig": "makeSnapshot(config: GraphConfig, values: StateValues, next: string[], parentConfig: GraphConfig | null, tasks: readonly PendingTask[]): StateSnapshot",
+          "desc": "",
+          "params": [
+            {
+              "n": "config",
+              "t": "GraphConfig",
+              "r": true,
+              "d": "GraphConfig"
+            },
+            {
+              "n": "values",
+              "t": "StateValues",
+              "r": true,
+              "d": "StateValues"
+            },
+            {
+              "n": "next",
+              "t": "string[]",
+              "r": true,
+              "d": "string[]"
+            },
+            {
+              "n": "parentConfig",
+              "t": "GraphConfig | null",
+              "r": true,
+              "d": "GraphConfig | null"
+            },
+            {
+              "n": "tasks",
+              "t": "readonly PendingTask[]",
+              "r": true,
+              "d": "readonly PendingTask[]"
+            }
+          ],
+          "ret": "StateSnapshot"
+        },
+        {
+          "sig": "ensureCheckpointId(snapshot: StateSnapshot, _config: GraphConfig): StateSnapshot",
+          "desc": "Ensure every persisted snapshot carries a stable checkpointId for resume/time-travel.",
+          "params": [
+            {
+              "n": "snapshot",
+              "t": "StateSnapshot",
+              "r": true,
+              "d": "StateSnapshot"
+            },
+            {
+              "n": "_config",
+              "t": "GraphConfig",
+              "r": true,
+              "d": "GraphConfig"
+            }
+          ],
+          "ret": "StateSnapshot"
+        },
+        {
+          "sig": "definition: StateGraphDefinition",
+          "desc": "definition",
+          "params": []
+        },
+        {
+          "sig": "checkpointer: Checkpointer",
+          "desc": "checkpointer",
+          "params": []
+        },
+        {
+          "sig": "nodes: Map<string, GraphNode>",
+          "desc": "nodes",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "StepResult",
+      "desc": "Result of a graph execution step.",
+      "methods": [],
+      "props": [
+        {
+          "name": "snapshot",
+          "type": "StateSnapshot",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "completed",
+          "type": "boolean",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "output",
+          "type": "unknown",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "interrupt",
+          "type": "InterruptRecord | undefined",
+          "required": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "GraphNode",
+      "desc": "Node function type — receives current state and returns a partial delta\n(or a Command for control flow).",
+      "methods": [
+        {
+          "sig": "type GraphNode = GraphNode",
+          "desc": "Node function type — receives current state and returns a partial delta\n(or a Command for control flow).",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "InterruptResult",
+      "desc": "Result of calling interrupt() inside a node — never returns normally.\nThrown as GraphInterrupt to pause execution.",
+      "methods": [],
+      "props": [
+        {
+          "name": "type",
+          "type": "\"interrupt\"",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "value",
+          "type": "Value",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "interruptId",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "InterruptId",
+      "desc": "Branded type for an interrupt id.",
+      "methods": [
+        {
+          "sig": "type InterruptId = InterruptId",
+          "desc": "Branded type for an interrupt id.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "Command",
+      "desc": "A Command returned by a node or passed to resume a graph.\n\nCommands combine state updates with control-flow instructions:\n- `resume` — provide the value an interrupted node is waiting for\n- `update` — apply state changes before continuing\n- `goto` — jump to a specific node\n- `graph` — navigate to a parent graph (Command.PARENT) or subgraph",
+      "methods": [],
+      "props": [
+        {
+          "name": "resume",
+          "type": "ResumeValue | undefined",
+          "required": false,
+          "desc": "Resume value for an interrupt — if set, the graph continues from interrupt."
+        },
+        {
+          "name": "update",
+          "type": "Record<string, unknown> | undefined",
+          "required": false,
+          "desc": "State delta to apply before continuing."
+        },
+        {
+          "name": "goto",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Node to jump to next."
+        },
+        {
+          "name": "graph",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Navigate to parent graph (Command.PARENT) or a named subgraph."
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "interrupt",
+      "desc": "Pause graph execution at this point and wait for external input.\n\nThe graph saves a checkpoint and throws GraphInterrupt. On resume with\n`Command({ resume: value })`, the node that called interrupt() receives\n`value` as its return value.",
+      "methods": [
+        {
+          "sig": "interrupt(value: T, options: { nodeId?: string | undefined; interruptId?: string | undefined; } | undefined): never",
+          "desc": "Pause graph execution at this point and wait for external input.\n\nThe graph saves a checkpoint and throws GraphInterrupt. On resume with\n`Command({ resume: value })`, the node that called interrupt() receives\n`value` as its return value.",
+          "params": [
+            {
+              "n": "value",
+              "t": "T",
+              "r": true,
+              "d": "T"
+            },
+            {
+              "n": "options",
+              "t": "{ nodeId?: string | undefined; interruptId?: string | undefined; } | undefined",
+              "r": false,
+              "d": "{ nodeId?: string | undefined; interruptId?: string | undefined; } | undefined"
+            }
+          ],
+          "ret": "never"
+        }
+      ],
+      "example": "```typescript\n// Inside a node function:\nconst userChoice = interrupt(\"Approve this action?\", { nodeId: \"approval-node\" });\n// Execution pauses here. On resume:\n//   const userChoice = \"yes\"; // value from Command({ resume: \"yes\" })\n```"
+    },
+    {
+      "type": "function",
+      "name": "isCommand",
+      "desc": "Type guard: is a value a Command?",
+      "methods": [
+        {
+          "sig": "isCommand(value: unknown): boolean",
+          "desc": "Type guard: is a value a Command?",
+          "params": [
+            {
+              "n": "value",
+              "t": "unknown",
+              "r": true,
+              "d": "unknown"
+            }
+          ],
+          "ret": "boolean"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "interruptId",
+      "desc": "Create a branded interrupt id.",
+      "methods": [
+        {
+          "sig": "interruptId(id: string): InterruptId",
+          "desc": "Create a branded interrupt id.",
+          "params": [
+            {
+              "n": "id",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "InterruptId"
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "AttachmentKind",
+      "desc": "Kind of attachment — file or image.",
+      "methods": [
+        {
+          "sig": "type AttachmentKind = AttachmentKind",
+          "desc": "Kind of attachment — file or image.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "AttachmentRef",
+      "desc": "A lightweight reference to a binary attachment stored outside JSON state.\n\nThe attachment payload itself lives in an external store (filesystem, S3,\nobject storage). The checkpoint/snapshot only stores this reference,\navoiding base64 bloat in JSON snapshots while still allowing the attachment\nto be resolved and restored when needed.",
+      "methods": [],
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "desc": "Globally unique attachment identifier."
+        },
+        {
+          "name": "sessionId",
+          "type": "string",
+          "required": true,
+          "desc": "Session the attachment belongs to."
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "required": true,
+          "desc": "Storage path — filesystem path or object-store key."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "desc": "Original file name."
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "required": true,
+          "desc": "File size in bytes."
+        },
+        {
+          "name": "mimeType",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "MIME type (optional — inferred if not provided)."
+        },
+        {
+          "name": "kind",
+          "type": "AttachmentKind",
+          "required": true,
+          "desc": "\"file\" or \"image\"."
+        },
+        {
+          "name": "createdAt",
+          "type": "string",
+          "required": true,
+          "desc": "ISO timestamp when the attachment was stored."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "BinaryAttachmentStore",
+      "desc": "Abstract store for binary attachments — save, retrieve, list, delete.\n\nImplementations can use local filesystem (matching vinhnt-agent's\n`POST /agent/uploads`), S3, or any object store.",
+      "methods": [
+        {
+          "sig": "save(sessionId: string, name: string, content: Buffer<ArrayBufferLike> | Uint8Array<ArrayBufferLike> | ReadableStream<Uint8Array<ArrayBufferLike>>, options: { mimeType?: string | undefined; kind?: AttachmentKind | undefined; } | undefined): Promise<AttachmentRef>",
+          "desc": "Store binary content and return an AttachmentRef.",
+          "params": [
+            {
+              "n": "sessionId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "name",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "content",
+              "t": "Buffer<ArrayBufferLike> | Uint8Array<ArrayBufferLike> | ReadableStream<Uint8Array<ArrayBufferLike>>",
+              "r": true,
+              "d": "Buffer<ArrayBufferLike> | Uint8Array<ArrayBufferLike> | ReadableStream<Uint8Array<ArrayBufferLike>>"
+            },
+            {
+              "n": "options",
+              "t": "{ mimeType?: string | undefined; kind?: AttachmentKind | undefined; } | undefined",
+              "r": false,
+              "d": "{ mimeType?: string | undefined; kind?: AttachmentKind | undefined; } | undefined"
+            }
+          ],
+          "ret": "Promise<AttachmentRef>"
+        },
+        {
+          "sig": "get(attachmentId: string): Promise<{ ref: AttachmentRef; content: ReadableStream<Uint8Array<ArrayBufferLike>>; }>",
+          "desc": "Retrieve binary content by attachment id.",
+          "params": [
+            {
+              "n": "attachmentId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "Promise<{ ref: AttachmentRef; content: ReadableStream<Uint8Array<ArrayBufferLike>>; }>"
+        },
+        {
+          "sig": "list(sessionId: string): Promise<readonly AttachmentRef[]>",
+          "desc": "List attachments for a session.",
+          "params": [
+            {
+              "n": "sessionId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "Promise<readonly AttachmentRef[]>"
+        },
+        {
+          "sig": "delete(attachmentId: string): Promise<void>",
+          "desc": "Delete an attachment by id.",
+          "params": [
+            {
+              "n": "attachmentId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "Promise<void>"
+        },
+        {
+          "sig": "exists(attachmentId: string): Promise<boolean>",
+          "desc": "Check whether an attachment exists.",
+          "params": [
+            {
+              "n": "attachmentId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "Promise<boolean>"
+        }
+      ],
+      "props": []
+    },
+    {
+      "type": "function",
+      "name": "createAttachmentRef",
+      "desc": "Create an AttachmentRef.",
+      "methods": [
+        {
+          "sig": "createAttachmentRef(init: Omit<AttachmentRef, \"id\" | \"createdAt\"> & { id?: string | undefined; createdAt?: string | undefined; }): AttachmentRef",
+          "desc": "Create an AttachmentRef.",
+          "params": [
+            {
+              "n": "init",
+              "t": "Omit<AttachmentRef, \"id\" | \"createdAt\"> & { id?: string | undefined; createdAt?: string | undefined; }",
+              "r": true,
+              "d": "Omit<AttachmentRef, \"id\" | \"createdAt\"> & { id?: string | undefined; createdAt?: string | undefined; }"
+            }
+          ],
+          "ret": "AttachmentRef"
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "name": "InMemoryBinaryAttachmentStore",
+      "desc": "In-memory binary attachment store — for development and testing only.\nNot durable across process restarts.",
+      "methods": [
+        {
+          "sig": "save(sessionId: string, name: string, content: Buffer<ArrayBufferLike> | Uint8Array<ArrayBufferLike> | ReadableStream<Uint8Array<ArrayBufferLike>>, options: { mimeType?: string | undefined; kind?: AttachmentKind | undefined; } | undefined): Promise<AttachmentRef>",
+          "desc": "",
+          "params": [
+            {
+              "n": "sessionId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "name",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "content",
+              "t": "Buffer<ArrayBufferLike> | Uint8Array<ArrayBufferLike> | ReadableStream<Uint8Array<ArrayBufferLike>>",
+              "r": true,
+              "d": "Buffer<ArrayBufferLike> | Uint8Array<ArrayBufferLike> | ReadableStream<Uint8Array<ArrayBufferLike>>"
+            },
+            {
+              "n": "options",
+              "t": "{ mimeType?: string | undefined; kind?: AttachmentKind | undefined; } | undefined",
+              "r": false,
+              "d": "{ mimeType?: string | undefined; kind?: AttachmentKind | undefined; } | undefined"
+            }
+          ],
+          "ret": "Promise<AttachmentRef>"
+        },
+        {
+          "sig": "get(attachmentId: string): Promise<{ ref: AttachmentRef; content: ReadableStream<Uint8Array<ArrayBufferLike>>; }>",
+          "desc": "",
+          "params": [
+            {
+              "n": "attachmentId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "Promise<{ ref: AttachmentRef; content: ReadableStream<Uint8Array<ArrayBufferLike>>; }>"
+        },
+        {
+          "sig": "list(sessionId: string): Promise<readonly AttachmentRef[]>",
+          "desc": "",
+          "params": [
+            {
+              "n": "sessionId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "Promise<readonly AttachmentRef[]>"
+        },
+        {
+          "sig": "delete(attachmentId: string): Promise<void>",
+          "desc": "",
+          "params": [
+            {
+              "n": "attachmentId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "Promise<void>"
+        },
+        {
+          "sig": "exists(attachmentId: string): Promise<boolean>",
+          "desc": "",
+          "params": [
+            {
+              "n": "attachmentId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "Promise<boolean>"
+        },
+        {
+          "sig": "attachments: Map<string, AttachmentRef>",
+          "desc": "attachments",
+          "params": []
+        },
+        {
+          "sig": "contents: Map<string, Uint8Array<ArrayBufferLike>>",
+          "desc": "contents",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createInMemoryBinaryAttachmentStore",
+      "desc": "Create a default in-memory binary attachment store.",
+      "methods": [
+        {
+          "sig": "createInMemoryBinaryAttachmentStore(): InMemoryBinaryAttachmentStore",
+          "desc": "Create a default in-memory binary attachment store.",
+          "params": [],
+          "ret": "InMemoryBinaryAttachmentStore"
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "DurableStateDomain",
+      "desc": "Error domain for durable-state package.\nLocal definition to avoid coupling to schema's closed ErrorDomain union.",
+      "methods": [
+        {
+          "sig": "type DurableStateDomain = string",
+          "desc": "Error domain for durable-state package.\nLocal definition to avoid coupling to schema's closed ErrorDomain union.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "DurableStateCategory",
+      "desc": "Error category for durable-state package.",
+      "methods": [
+        {
+          "sig": "type DurableStateCategory = DurableStateCategory",
+          "desc": "Error category for durable-state package.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "name": "DurableStateError",
+      "desc": "Base error for all",
+      "methods": [
+        {
+          "sig": "constructor(code: string, message: string, options: { retryable?: boolean | undefined; cause?: unknown; requestId?: string | undefined; traceId?: string | undefined; cat...)",
+          "desc": "Create instance.",
+          "params": [
+            {
+              "n": "code",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "message",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "options",
+              "t": "{ retryable?: boolean | undefined; cause?: unknown; requestId?: string | undefined; traceId?: string | undefined; cat...",
+              "r": false,
+              "d": "{ retryable?: boolean | undefined; cause?: unknown; requestId?: string | undefined; traceId?: string | undefined; cat..."
+            }
+          ]
+        },
+        {
+          "sig": "isInstance(error: unknown): boolean",
+          "desc": "",
+          "params": [
+            {
+              "n": "error",
+              "t": "unknown",
+              "r": true,
+              "d": "unknown"
+            }
+          ],
+          "ret": "boolean"
+        },
+        {
+          "sig": "context: Record<string, unknown> | undefined",
+          "desc": "Additional structured context attached to the error.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "name": "ChannelNotFoundError",
+      "desc": "Thrown when a state channel is referenced but not declared in the graph.",
+      "methods": [
+        {
+          "sig": "constructor(channel: string, graphId: string, ctx: { requestId?: string | undefined; traceId?: string | undefined; } | undefined)",
+          "desc": "Create instance.",
+          "params": [
+            {
+              "n": "channel",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "graphId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "ctx",
+              "t": "{ requestId?: string | undefined; traceId?: string | undefined; } | undefined",
+              "r": false,
+              "d": "{ requestId?: string | undefined; traceId?: string | undefined; } | undefined"
+            }
+          ]
+        },
+        {
+          "sig": "isInstance(error: unknown): boolean",
+          "desc": "",
+          "params": [
+            {
+              "n": "error",
+              "t": "unknown",
+              "r": true,
+              "d": "unknown"
+            }
+          ],
+          "ret": "boolean"
+        },
+        {
+          "sig": "channel: string",
+          "desc": "channel",
+          "params": []
+        },
+        {
+          "sig": "graphId: string",
+          "desc": "graphId",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "name": "CheckpointError",
+      "desc": "Thrown when a checkpoint operation fails (storage unavailable, corrupt data).",
+      "methods": [
+        {
+          "sig": "constructor(message: string, options: { checkpointId?: string | undefined; threadId?: string | undefined; cause?: unknown; retryable?: boolean | undefined;...)",
+          "desc": "Create instance.",
+          "params": [
+            {
+              "n": "message",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "options",
+              "t": "{ checkpointId?: string | undefined; threadId?: string | undefined; cause?: unknown; retryable?: boolean | undefined;...",
+              "r": false,
+              "d": "{ checkpointId?: string | undefined; threadId?: string | undefined; cause?: unknown; retryable?: boolean | undefined;..."
+            }
+          ]
+        },
+        {
+          "sig": "isInstance(error: unknown): boolean",
+          "desc": "",
+          "params": [
+            {
+              "n": "error",
+              "t": "unknown",
+              "r": true,
+              "d": "unknown"
+            }
+          ],
+          "ret": "boolean"
+        },
+        {
+          "sig": "checkpointId: string | undefined",
+          "desc": "checkpointId",
+          "params": []
+        },
+        {
+          "sig": "threadId: string | undefined",
+          "desc": "threadId",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "name": "GraphInterrupt",
+      "desc": "Thrown when an interrupt is triggered during graph execution.\n\nThis is a control-flow exception, not a failure. The graph pauses at the\ninterrupt point and can be resumed with `Command({ resume: value })`.",
+      "methods": [
+        {
+          "sig": "constructor(interruptValue: unknown, options: { interruptId?: string | undefined; nodeId?: string | undefined; requestId?: string | undefined; traceId?: string | u...)",
+          "desc": "Create instance.",
+          "params": [
+            {
+              "n": "interruptValue",
+              "t": "unknown",
+              "r": true,
+              "d": "unknown"
+            },
+            {
+              "n": "options",
+              "t": "{ interruptId?: string | undefined; nodeId?: string | undefined; requestId?: string | undefined; traceId?: string | u...",
+              "r": false,
+              "d": "{ interruptId?: string | undefined; nodeId?: string | undefined; requestId?: string | undefined; traceId?: string | u..."
+            }
+          ]
+        },
+        {
+          "sig": "isInstance(error: unknown): boolean",
+          "desc": "",
+          "params": [
+            {
+              "n": "error",
+              "t": "unknown",
+              "r": true,
+              "d": "unknown"
+            }
+          ],
+          "ret": "boolean"
+        },
+        {
+          "sig": "interruptValue: unknown",
+          "desc": "The value passed to interrupt(), available on resume.",
+          "params": []
+        },
+        {
+          "sig": "interruptId: string",
+          "desc": "Stable interrupt id for multi-interrupt resume mapping.",
+          "params": []
+        },
+        {
+          "sig": "nodeId: string",
+          "desc": "Node that raised the interrupt.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "name": "CommandError",
+      "desc": "Thrown when a Command is issued but the graph is not in a resumable state.",
+      "methods": [
+        {
+          "sig": "constructor(message: string, commandType: string, options: { requestId?: string | undefined; traceId?: string | undefined; context?: Record<string, unknown> | undefined; } | un...)",
+          "desc": "Create instance.",
+          "params": [
+            {
+              "n": "message",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "commandType",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "options",
+              "t": "{ requestId?: string | undefined; traceId?: string | undefined; context?: Record<string, unknown> | undefined; } | un...",
+              "r": false,
+              "d": "{ requestId?: string | undefined; traceId?: string | undefined; context?: Record<string, unknown> | undefined; } | un..."
+            }
+          ]
+        },
+        {
+          "sig": "isInstance(error: unknown): boolean",
+          "desc": "",
+          "params": [
+            {
+              "n": "error",
+              "t": "unknown",
+              "r": true,
+              "d": "unknown"
+            }
+          ],
+          "ret": "boolean"
+        },
+        {
+          "sig": "commandType: string",
+          "desc": "commandType",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "name": "AttachmentRefError",
+      "desc": "Thrown when an attachment reference cannot be resolved (missing file, corrupt ref).",
+      "methods": [
+        {
+          "sig": "constructor(attachmentId: string, message: string, options: { cause?: unknown; requestId?: string | undefined; traceId?: string | undefined; } | undefined)",
+          "desc": "Create instance.",
+          "params": [
+            {
+              "n": "attachmentId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "message",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "options",
+              "t": "{ cause?: unknown; requestId?: string | undefined; traceId?: string | undefined; } | undefined",
+              "r": false,
+              "d": "{ cause?: unknown; requestId?: string | undefined; traceId?: string | undefined; } | undefined"
+            }
+          ]
+        },
+        {
+          "sig": "isInstance(error: unknown): boolean",
+          "desc": "",
+          "params": [
+            {
+              "n": "error",
+              "t": "unknown",
+              "r": true,
+              "d": "unknown"
+            }
+          ],
+          "ret": "boolean"
+        },
+        {
+          "sig": "attachmentId: string",
+          "desc": "attachmentId",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "isDurableStateError",
+      "desc": "Type-safe guard for DurableStateError across module boundaries.",
+      "methods": [
+        {
+          "sig": "isDurableStateError(value: unknown): boolean",
+          "desc": "Type-safe guard for DurableStateError across module boundaries.",
+          "params": [
+            {
+              "n": "value",
+              "t": "unknown",
+              "r": true,
+              "d": "unknown"
+            }
+          ],
+          "ret": "boolean"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "hasDurableStateErrorCode",
+      "desc": "Structural error-code check — safe across duplicated package installs.",
+      "methods": [
+        {
+          "sig": "hasDurableStateErrorCode(value: unknown, code: string): boolean",
+          "desc": "Structural error-code check — safe across duplicated package installs.",
+          "params": [
+            {
+              "n": "value",
+              "t": "unknown",
+              "r": true,
+              "d": "unknown"
+            },
+            {
+              "n": "code",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "boolean"
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "SerializedRunState",
+      "desc": "Versioned checkpoint of a run's conversation, ready for JSON transport.",
+      "methods": [],
+      "props": [
+        {
+          "name": "version",
+          "type": "number",
+          "required": true,
+          "desc": "Schema version — {@link RUN_STATE_VERSION}."
+        },
+        {
+          "name": "savedAt",
+          "type": "string",
+          "required": true,
+          "desc": "ISO timestamp of when the state was captured."
+        },
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "desc": "The prompt `runFromState` will send as the latest user turn.\nMatches the `sessionState` contract of `kernel.run()`."
+        },
+        {
+          "name": "messages",
+          "type": "readonly ChatMessage[]",
+          "required": true,
+          "desc": "Conversation history BEFORE {@link SerializedRunState.prompt} is appended —\ni.e. exactly what `loadSessionHistory` returns (never includes the fresh\nprompt). The kernel appends the prompt itself, so resume replays\n`system + history + prompt` and persists the prompt once."
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "required": true,
+          "desc": "Step counter restored into the run loop (max-steps accounting)."
+        },
+        {
+          "name": "toolCallCount",
+          "type": "number",
+          "required": true,
+          "desc": "Cumulative tool calls restored into the session state."
+        },
+        {
+          "name": "sessionId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Session the run belongs to (threaded through to `kernel.run`)."
+        },
+        {
+          "name": "runId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Source run this state was captured from (informational)."
+        },
+        {
+          "name": "model",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "provider",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "agentId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "totalInputTokens",
+          "type": "number | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "totalOutputTokens",
+          "type": "number | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "finalOutput",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "userContentParts",
+          "type": "readonly MessageContentPart[] | undefined",
+          "required": false,
+          "desc": "Multimodal parts of the prompt, when the original run had them."
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "runStateToSnapshot",
+      "desc": "Convert a {@link SerializedRunState} into a {@link StateSnapshot}.\n\nThe run state's `messages`, `step`, `toolCallCount`, `model`, `provider`,\n`agentId`, `finalOutput` and `userContentParts` are packed into the\nsnapshot's `values` under well-known channel names so they survive\ncheckpoint/resume cycles.",
+      "methods": [
+        {
+          "sig": "runStateToSnapshot(runState: SerializedRunState, config: GraphConfig): StateSnapshot",
+          "desc": "Convert a {@link SerializedRunState} into a {@link StateSnapshot}.\n\nThe run state's `messages`, `step`, `toolCallCount`, `model`, `provider`,\n`agentId`, `finalOutput` and `userContentParts` are packed into the\nsnapshot's `values` under well-known channel names so they survive\ncheckpoint/resume cycles.",
+          "params": [
+            {
+              "n": "runState",
+              "t": "SerializedRunState",
+              "r": true,
+              "d": "SerializedRunState"
+            },
+            {
+              "n": "config",
+              "t": "GraphConfig",
+              "r": true,
+              "d": "GraphConfig"
+            }
+          ],
+          "ret": "StateSnapshot"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "snapshotToRunState",
+      "desc": "Convert a {@link StateSnapshot} back into a {@link SerializedRunState}.\n\nExtracts well-known channel names from `values` and maps them to the\nrun state fields. Unknown channels are dropped (they belong to the\ndur­able-state channel layer, not the run loop).",
+      "methods": [
+        {
+          "sig": "snapshotToRunState(snapshot: StateSnapshot): SerializedRunState",
+          "desc": "Convert a {@link StateSnapshot} back into a {@link SerializedRunState}.\n\nExtracts well-known channel names from `values` and maps them to the\nrun state fields. Unknown channels are dropped (they belong to the\ndur­able-state channel layer, not the run loop).",
+          "params": [
+            {
+              "n": "snapshot",
+              "t": "StateSnapshot",
+              "r": true,
+              "d": "StateSnapshot"
+            }
+          ],
+          "ret": "SerializedRunState"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "snapshotFromDefinition",
+      "desc": "Build an initial {@link StateSnapshot} from a {@link StateGraphDefinition}\nand a {@link GraphConfig} — all channels set to their defaults.",
+      "methods": [
+        {
+          "sig": "snapshotFromDefinition(definition: StateGraphDefinition, config: GraphConfig): StateSnapshot",
+          "desc": "Build an initial {@link StateSnapshot} from a {@link StateGraphDefinition}\nand a {@link GraphConfig} — all channels set to their defaults.",
+          "params": [
+            {
+              "n": "definition",
+              "t": "StateGraphDefinition",
+              "r": true,
+              "d": "StateGraphDefinition"
+            },
+            {
+              "n": "config",
+              "t": "GraphConfig",
+              "r": true,
+              "d": "GraphConfig"
+            }
+          ],
+          "ret": "StateSnapshot"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "applyDeltaToSnapshot",
+      "desc": "Apply a `PartialState` delta to a snapshot's values using the graph\ndefinition's reducers, returning a new snapshot.",
+      "methods": [
+        {
+          "sig": "applyDeltaToSnapshot(definition: StateGraphDefinition, snapshot: StateSnapshot, delta: Record<string, unknown>): StateSnapshot",
+          "desc": "Apply a `PartialState` delta to a snapshot's values using the graph\ndefinition's reducers, returning a new snapshot.",
+          "params": [
+            {
+              "n": "definition",
+              "t": "StateGraphDefinition",
+              "r": true,
+              "d": "StateGraphDefinition"
+            },
+            {
+              "n": "snapshot",
+              "t": "StateSnapshot",
+              "r": true,
+              "d": "StateSnapshot"
+            },
+            {
+              "n": "delta",
+              "t": "Record<string, unknown>",
+              "r": true,
+              "d": "Record<string, unknown>"
+            }
+          ],
+          "ret": "StateSnapshot"
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "name": "SessionStoreCheckpointer",
+      "desc": "A Checkpointer backed by a vinhnt {@link SessionStore} and {@link RunEventStore}.\n\nSnapshots are serialized as JSON and stored via the event store's\n`saveSnapshot`/`getSnapshot` (per runId = threadId). The runId doubles as\nthe graph threadId, so `threadId` maps 1:1 to a durable run.\n\nRequires `@vinhnt-sdk/session` to be installed (peer dependency).",
+      "methods": [
+        {
+          "sig": "constructor(eventStore: { saveSnapshot(runId: string, state: Record<string, unknown>): Promise<void>; getSnapshot(runId: string): Promise<{ s...)",
+          "desc": "Create instance.",
+          "params": [
+            {
+              "n": "eventStore",
+              "t": "{ saveSnapshot(runId: string, state: Record<string, unknown>): Promise<void>; getSnapshot(runId: string): Promise<{ s...",
+              "r": true,
+              "d": "{ saveSnapshot(runId: string, state: Record<string, unknown>): Promise<void>; getSnapshot(runId: string): Promise<{ s..."
+            }
+          ]
+        },
+        {
+          "sig": "put(config: GraphConfig, snapshot: StateSnapshot): Promise<void>",
+          "desc": "",
+          "params": [
+            {
+              "n": "config",
+              "t": "GraphConfig",
+              "r": true,
+              "d": "GraphConfig"
+            },
+            {
+              "n": "snapshot",
+              "t": "StateSnapshot",
+              "r": true,
+              "d": "StateSnapshot"
+            }
+          ],
+          "ret": "Promise<void>"
+        },
+        {
+          "sig": "putWrites(_config: GraphConfig, _writes: readonly [string, unknown][]): Promise<void>",
+          "desc": "",
+          "params": [
+            {
+              "n": "_config",
+              "t": "GraphConfig",
+              "r": true,
+              "d": "GraphConfig"
+            },
+            {
+              "n": "_writes",
+              "t": "readonly [string, unknown][]",
+              "r": true,
+              "d": "readonly [string, unknown][]"
+            }
+          ],
+          "ret": "Promise<void>"
+        },
+        {
+          "sig": "getTuple(config: GraphConfig): Promise<StateSnapshot | null>",
+          "desc": "",
+          "params": [
+            {
+              "n": "config",
+              "t": "GraphConfig",
+              "r": true,
+              "d": "GraphConfig"
+            }
+          ],
+          "ret": "Promise<StateSnapshot | null>"
+        },
+        {
+          "sig": "list(_threadId: string): Promise<readonly StateSnapshot[]>",
+          "desc": "",
+          "params": [
+            {
+              "n": "_threadId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "Promise<readonly StateSnapshot[]>"
+        },
+        {
+          "sig": "delete(_config: GraphConfig): Promise<void>",
+          "desc": "",
+          "params": [
+            {
+              "n": "_config",
+              "t": "GraphConfig",
+              "r": true,
+              "d": "GraphConfig"
+            }
+          ],
+          "ret": "Promise<void>"
+        },
+        {
+          "sig": "deserialize(state: Record<string, unknown>): StateSnapshot",
+          "desc": "",
+          "params": [
+            {
+              "n": "state",
+              "t": "Record<string, unknown>",
+              "r": true,
+              "d": "Record<string, unknown>"
+            }
+          ],
+          "ret": "StateSnapshot"
+        },
+        {
+          "sig": "eventStore: { saveSnapshot(runId: string, state: Record<string, unknown>): Promise<void>; getSnapshot(runId: string): Promise<{ s...",
+          "desc": "eventStore",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "isChannelNotFoundError",
+      "desc": "Type guard: is a value a ChannelNotFoundError?",
+      "methods": [
+        {
+          "sig": "isChannelNotFoundError(value: unknown): boolean",
+          "desc": "Type guard: is a value a ChannelNotFoundError?",
+          "params": [
+            {
+              "n": "value",
+              "t": "unknown",
+              "r": true,
+              "d": "unknown"
+            }
+          ],
+          "ret": "boolean"
+        }
+      ]
     }
   ]
 },
@@ -19693,7 +26433,7 @@ window.PKG = [
           "ret": "ModelProvider"
         },
         {
-          "sig": "callModelStream(messages: ChatMessage[], step: number, runId: RunId, ctx: { requestId: string & { readonly __brand: \"RequestId\"; }; traceId: string & { readonly __brand: \"TraceId\"; }; actorId..., signal: AbortSignal, agentMaxTokens: number | undefined, disableTools: boolean | undefined, toolChoiceOverride: ToolChoice | undefined): Promise<ModelResponse>",
+          "sig": "callModelStream(messages: ChatMessage[], step: number, runId: RunId, ctx: { requestId: string & { readonly __brand: \"RequestId\"; }; traceId: string & { readonly __brand: \"TraceId\"; }; actorId..., signal: AbortSignal, agentMaxTokens: number | undefined, disableTools: boolean | undefined, toolChoiceOverride: ToolChoice | undefined, persistResponseEvent: boolean, phase: LlmCallPhase): Promise<ModelResponse>",
           "desc": "",
           "params": [
             {
@@ -19743,6 +26483,18 @@ window.PKG = [
               "t": "ToolChoice | undefined",
               "r": false,
               "d": "ToolChoice | undefined"
+            },
+            {
+              "n": "persistResponseEvent",
+              "t": "boolean",
+              "r": false,
+              "d": "boolean"
+            },
+            {
+              "n": "phase",
+              "t": "LlmCallPhase",
+              "r": false,
+              "d": "LlmCallPhase"
             }
           ],
           "ret": "Promise<ModelResponse>"
@@ -19911,6 +26663,12 @@ window.PKG = [
           "type": "string",
           "required": true,
           "desc": ""
+        },
+        {
+          "name": "captureRequestSnapshot",
+          "type": "boolean | undefined",
+          "required": false,
+          "desc": "Include full prompt/tool contents in `llm.request` events; defaults to true."
         },
         {
           "name": "pluginManager",
@@ -20319,7 +27077,26 @@ window.PKG = [
           "ret": "Promise<PermissionReply>"
         },
         {
-          "sig": "resolveRequest(requestId: string, reply: PermissionReply): void",
+          "sig": "awaitReplyWithReason(request: PermissionRequest, opts: AwaitReplyOptions | undefined): Promise<ApprovalReply>",
+          "desc": "",
+          "params": [
+            {
+              "n": "request",
+              "t": "PermissionRequest",
+              "r": true,
+              "d": "PermissionRequest"
+            },
+            {
+              "n": "opts",
+              "t": "AwaitReplyOptions | undefined",
+              "r": false,
+              "d": "AwaitReplyOptions | undefined"
+            }
+          ],
+          "ret": "Promise<ApprovalReply>"
+        },
+        {
+          "sig": "resolveRequest(requestId: string, reply: PermissionReply, reason: string | undefined): void",
           "desc": "",
           "params": [
             {
@@ -20333,6 +27110,12 @@ window.PKG = [
               "t": "PermissionReply",
               "r": true,
               "d": "PermissionReply"
+            },
+            {
+              "n": "reason",
+              "t": "string | undefined",
+              "r": false,
+              "d": "string | undefined"
             }
           ],
           "ret": "void"
@@ -20465,7 +27248,7 @@ window.PKG = [
           "ret": "boolean"
         },
         {
-          "sig": "pending: Map<string, (reply: PermissionReply) => void>",
+          "sig": "pending: Map<string, (answer: ApprovalReply) => void>",
           "desc": "pending",
           "params": []
         },
@@ -20582,8 +27365,27 @@ window.PKG = [
           "ret": "Promise<PermissionReply>"
         },
         {
-          "sig": "resolveRequest(requestId: string, reply: PermissionReply): void",
-          "desc": "",
+          "sig": "awaitReplyWithReason(request: PermissionRequest, opts: AwaitReplyOptions | undefined): Promise<ApprovalReply>",
+          "desc": "Optional richer variant of {@link awaitReply} that also surfaces a\r\nuser-supplied reason (why a call was rejected), when the store records one.\r\nStores that omit it degrade gracefully to decision-only replies.",
+          "params": [
+            {
+              "n": "request",
+              "t": "PermissionRequest",
+              "r": true,
+              "d": "PermissionRequest"
+            },
+            {
+              "n": "opts",
+              "t": "AwaitReplyOptions | undefined",
+              "r": false,
+              "d": "AwaitReplyOptions | undefined"
+            }
+          ],
+          "ret": "Promise<ApprovalReply>"
+        },
+        {
+          "sig": "resolveRequest(requestId: string, reply: PermissionReply, reason: string | undefined): void",
+          "desc": "Resolve a pending request; `reason` is optional user feedback.",
           "params": [
             {
               "n": "requestId",
@@ -20596,6 +27398,12 @@ window.PKG = [
               "t": "PermissionReply",
               "r": true,
               "d": "PermissionReply"
+            },
+            {
+              "n": "reason",
+              "t": "string | undefined",
+              "r": false,
+              "d": "string | undefined"
             }
           ],
           "ret": "void"
@@ -20764,6 +27572,30 @@ window.PKG = [
     },
     {
       "type": "type",
+      "name": "PermissionMode",
+      "desc": "Approval mode for a run — the security vocabulary lives in the SDK so no\r\napplication owns it (P6.5 / research P7, modeled on Claude Agent SDK\r\npermission modes; G5 completes the Claude-style set).\r\n\r\nKnown modes (see {@link KNOWN_PERMISSION_MODES}):\r\n- `default` — prompt before tool execution (fail-closed default)\r\n- `acceptEdits` — auto-approve file edits (risk `write` asks from the risk\r\n  floor); everything else still prompts. Alias: `edit` (P6.5).\r\n- `plan` — read-only planning mode: `write`/`destructive` tools are denied\r\n  even when rules allow them\r\n- `bypass` — auto-approve all prompts; the risk-floor deny is lifted\r\n  (explicit rule denies still win). Alias: `full` (P6.5).\r\n- `auto` — every risk-floor ask is classified (`PermissionClassifier`,\r\n  Claude-style); `allow` auto-proceeds, `ask` opens the dialog. Explicit\r\n  rule `ask`s always open the dialog; explicit `deny`s always deny.\r\n- `ask` — legacy alias of `default` (P6.5, kept for backward compatibility)\r\n\r\nOpen union per the library-design rule (new modes ship without a breaking\r\ntype change); validation and UI lists must use KNOWN_PERMISSION_MODES.\r\nUnknown mode strings behave like `default` (never widen access).",
+      "methods": [
+        {
+          "sig": "type PermissionMode = PermissionMode",
+          "desc": "Approval mode for a run — the security vocabulary lives in the SDK so no\r\napplication owns it (P6.5 / research P7, modeled on Claude Agent SDK\r\npermission modes; G5 completes the Claude-style set).\r\n\r\nKnown modes (see {@link KNOWN_PERMISSION_MODES}):\r\n- `default` — prompt before tool execution (fail-closed default)\r\n- `acceptEdits` — auto-approve file edits (risk `write` asks from the risk\r\n  floor); everything else still prompts. Alias: `edit` (P6.5).\r\n- `plan` — read-only planning mode: `write`/`destructive` tools are denied\r\n  even when rules allow them\r\n- `bypass` — auto-approve all prompts; the risk-floor deny is lifted\r\n  (explicit rule denies still win). Alias: `full` (P6.5).\r\n- `auto` — every risk-floor ask is classified (`PermissionClassifier`,\r\n  Claude-style); `allow` auto-proceeds, `ask` opens the dialog. Explicit\r\n  rule `ask`s always open the dialog; explicit `deny`s always deny.\r\n- `ask` — legacy alias of `default` (P6.5, kept for backward compatibility)\r\n\r\nOpen union per the library-design rule (new modes ship without a breaking\r\ntype change); validation and UI lists must use KNOWN_PERMISSION_MODES.\r\nUnknown mode strings behave like `default` (never widen access).",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "KnownPermissionMode",
+      "desc": "Narrowed union of {@link KNOWN_PERMISSION_MODES}.",
+      "methods": [
+        {
+          "sig": "type KnownPermissionMode = \"ask\" | \"default\" | \"plan\" | \"acceptEdits\" | \"bypass\" | \"auto\" | \"edit\" | \"full\"",
+          "desc": "Narrowed union of {@link KNOWN_PERMISSION_MODES}.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
       "name": "PermissionRule",
       "desc": "PermissionRule",
       "methods": [],
@@ -20809,6 +27641,212 @@ window.PKG = [
           "sig": "type PermissionRuleset = PermissionRuleset",
           "desc": "PermissionRuleset",
           "params": []
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "applyPermissionMode",
+      "desc": "Apply a permission-mode overlay (G5, Claude-style modes) on top of the\neffect the rule pipeline resolved. Pure and synchronous — the `auto`\nclassifier runs separately at the ask (`PermissionGate.askForTool`).\n\nPrecedence: explicit rule `deny` always wins; `plan` hard-blocks mutating\nrisks; `bypass` lifts every prompt plus the risk-floor deny; `acceptEdits`\nonly lifts risk-floor `write` asks; `auto` escalates the risk-floor deny to\nan ask so the classifier/dialog can decide.",
+      "methods": [
+        {
+          "sig": "applyPermissionMode(input: PermissionModeInput): PermissionModeDecision",
+          "desc": "Apply a permission-mode overlay (G5, Claude-style modes) on top of the\neffect the rule pipeline resolved. Pure and synchronous — the `auto`\nclassifier runs separately at the ask (`PermissionGate.askForTool`).\n\nPrecedence: explicit rule `deny` always wins; `plan` hard-blocks mutating\nrisks; `bypass` lifts every prompt plus the risk-floor deny; `acceptEdits`\nonly lifts risk-floor `write` asks; `auto` escalates the risk-floor deny to\nan ask so the classifier/dialog can decide.",
+          "params": [
+            {
+              "n": "input",
+              "t": "PermissionModeInput",
+              "r": true,
+              "d": "PermissionModeInput"
+            }
+          ],
+          "ret": "PermissionModeDecision"
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "ModeEffect",
+      "desc": "Effect produced by the rule pipeline before the mode overlay runs.",
+      "methods": [
+        {
+          "sig": "type ModeEffect = ModeEffect",
+          "desc": "Effect produced by the rule pipeline before the mode overlay runs.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "ModeEffectSource",
+      "desc": "Where the base effect came from:\n- `rules` — an explicit permission rule / agent policy (user intent — only\n  `bypass` lifts a rule `ask`, and no mode lifts a rule `deny`).\n- `risk` — the risk-level default floor (read allow, write ask, destructive\n  deny) — this is what the mode reshapes.",
+      "methods": [
+        {
+          "sig": "type ModeEffectSource = ModeEffectSource",
+          "desc": "Where the base effect came from:\n- `rules` — an explicit permission rule / agent policy (user intent — only\n  `bypass` lifts a rule `ask`, and no mode lifts a rule `deny`).\n- `risk` — the risk-level default floor (read allow, write ask, destructive\n  deny) — this is what the mode reshapes.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "PermissionModeInput",
+      "desc": "PermissionModeInput",
+      "methods": [],
+      "props": [
+        {
+          "name": "mode",
+          "type": "PermissionMode",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "effect",
+          "type": "ModeEffect",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "source",
+          "type": "ModeEffectSource",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "toolName",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "risk",
+          "type": "string",
+          "required": true,
+          "desc": "Risk of the tool. Typed as an open string because `ToolRisk` lives in\n`@vinhnt-sdk/tools` and this package depends only on the schema."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "PermissionModeDecision",
+      "desc": "PermissionModeDecision",
+      "methods": [],
+      "props": [
+        {
+          "name": "effect",
+          "type": "ModeEffect",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "reason",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Replaces the pipeline reason when the overlay changes the effect."
+        },
+        {
+          "name": "overridden",
+          "type": "boolean",
+          "required": true,
+          "desc": "True when the overlay changed the base effect."
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createRiskPermissionClassifier",
+      "desc": "Default classifier for `auto` mode: risk-based and fail-closed — unknown or\nmissing risk always asks. Pure and deterministic (reads/writes auto-proceed,\nnetwork/destructive prompt) so runs stay reproducible; inject a model-backed\nclassifier via {@link createCallbackPermissionClassifier} for Claude-style\nsemantic classification.",
+      "methods": [
+        {
+          "sig": "createRiskPermissionClassifier(): PermissionClassifier",
+          "desc": "Default classifier for `auto` mode: risk-based and fail-closed — unknown or\nmissing risk always asks. Pure and deterministic (reads/writes auto-proceed,\nnetwork/destructive prompt) so runs stay reproducible; inject a model-backed\nclassifier via {@link createCallbackPermissionClassifier} for Claude-style\nsemantic classification.",
+          "params": [],
+          "ret": "PermissionClassifier"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createCallbackPermissionClassifier",
+      "desc": "Wrap an application classifier (e.g. an LLM-backed safety classifier) as a\n{@link PermissionClassifier}. Rejections from the callback are caught by the\ngate and fail closed to the approval dialog.",
+      "methods": [
+        {
+          "sig": "createCallbackPermissionClassifier(classify: (input: PermissionClassifierInput) => Promise<PermissionClassification>): PermissionClassifier",
+          "desc": "Wrap an application classifier (e.g. an LLM-backed safety classifier) as a\n{@link PermissionClassifier}. Rejections from the callback are caught by the\ngate and fail closed to the approval dialog.",
+          "params": [
+            {
+              "n": "classify",
+              "t": "(input: PermissionClassifierInput) => Promise<PermissionClassification>",
+              "r": true,
+              "d": "(input: PermissionClassifierInput) => Promise<PermissionClassification>"
+            }
+          ],
+          "ret": "PermissionClassifier"
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "PermissionClassification",
+      "desc": "Classification result: `allow` auto-proceeds, `ask` opens the dialog.",
+      "methods": [
+        {
+          "sig": "type PermissionClassification = PermissionClassification",
+          "desc": "Classification result: `allow` auto-proceeds, `ask` opens the dialog.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "PermissionClassifier",
+      "desc": "Classifies an approval-worthy tool call before the dialog opens (G5,\nClaude-style `auto` mode). The gate only consults it for risk-floor asks —\nexplicit rule `ask`s always surface the dialog.",
+      "methods": [
+        {
+          "sig": "classify(input: PermissionClassifierInput): Promise<PermissionClassification>",
+          "desc": "",
+          "params": [
+            {
+              "n": "input",
+              "t": "PermissionClassifierInput",
+              "r": true,
+              "d": "PermissionClassifierInput"
+            }
+          ],
+          "ret": "Promise<PermissionClassification>"
+        }
+      ],
+      "props": []
+    },
+    {
+      "type": "type",
+      "name": "PermissionClassifierInput",
+      "desc": "PermissionClassifierInput",
+      "methods": [],
+      "props": [
+        {
+          "name": "toolName",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "risk",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Risk of the tool; undefined when the caller could not supply one."
+        },
+        {
+          "name": "args",
+          "type": "Record<string, unknown> | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "source",
+          "type": "ModeEffectSource | undefined",
+          "required": false,
+          "desc": "Whether the ask came from an explicit rule or the risk floor."
         }
       ]
     },
@@ -20859,6 +27897,18 @@ window.PKG = [
           "type": "string",
           "required": true,
           "desc": ""
+        },
+        {
+          "name": "scope",
+          "type": "readonly string[] | undefined",
+          "required": false,
+          "desc": "Allow-rule patterns that a `\"always\"` reply would persist (the scope the\nuser is granting). Empty/absent → `\"always\"` grants no durable scope beyond\nthe current call. Surfaced so the approval UI can show what \"always\" covers."
+        },
+        {
+          "name": "source",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Origin of the ask (e.g. `rules` | `risk`) for UI explanation."
         }
       ]
     },
@@ -21197,6 +28247,32 @@ window.PKG = [
               "t": "{ status: string; output?: string; error?: string; stopCondition?: string; }",
               "r": true,
               "d": "{ status: string; output?: string; error?: string; stopCondition?: string; }"
+            }
+          ],
+          "ret": "Promise<void>"
+        },
+        {
+          "sig": "onPreCompact(data: { trigger: \"auto\" | \"manual\"; messageCount: number; sessionId?: string; }): Promise<void>",
+          "desc": "Fired BEFORE the context compactor runs (auto-compaction, after the\ntoken threshold is exceeded). Read-only — compaction still proceeds;\n`onContextCompressed` reports the result afterwards.",
+          "params": [
+            {
+              "n": "data",
+              "t": "{ trigger: \"auto\" | \"manual\"; messageCount: number; sessionId?: string; }",
+              "r": true,
+              "d": "{ trigger: \"auto\" | \"manual\"; messageCount: number; sessionId?: string; }"
+            }
+          ],
+          "ret": "Promise<void>"
+        },
+        {
+          "sig": "onSessionEnd(data: { sessionId: string; }): Promise<void>",
+          "desc": "Fired when a session is ended via `kernel.endSession(sessionId)` — the\nhost decides when a session is over (the SDK is a library, so unlike\nClaude Code's process-exit trigger there is no implicit site).",
+          "params": [
+            {
+              "n": "data",
+              "t": "{ sessionId: string; }",
+              "r": true,
+              "d": "{ sessionId: string; }"
             }
           ],
           "ret": "Promise<void>"
@@ -21901,13 +28977,69 @@ window.PKG = [
           "ret": "Promise<Response>"
         },
         {
+          "sig": "notifyWireResponse(url: string, status: number, body: unknown, metadata: Pick<ModelCallMetadata, \"attemptId\" | \"phase\" | \"runId\"> | undefined): Promise<void>",
+          "desc": "",
+          "params": [
+            {
+              "n": "url",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "status",
+              "t": "number",
+              "r": true,
+              "d": "number"
+            },
+            {
+              "n": "body",
+              "t": "unknown",
+              "r": true,
+              "d": "unknown"
+            },
+            {
+              "n": "metadata",
+              "t": "Pick<ModelCallMetadata, \"attemptId\" | \"phase\" | \"runId\"> | undefined",
+              "r": false,
+              "d": "Pick<ModelCallMetadata, \"attemptId\" | \"phase\" | \"runId\"> | undefined"
+            }
+          ],
+          "ret": "Promise<void>"
+        },
+        {
+          "sig": "notifyWireRequest(url: string, body: OpenAICompatibleRequestBody, metadata: Pick<ModelCallMetadata, \"attemptId\" | \"phase\" | \"runId\"> | undefined): Promise<void>",
+          "desc": "",
+          "params": [
+            {
+              "n": "url",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "body",
+              "t": "OpenAICompatibleRequestBody",
+              "r": true,
+              "d": "OpenAICompatibleRequestBody"
+            },
+            {
+              "n": "metadata",
+              "t": "Pick<ModelCallMetadata, \"attemptId\" | \"phase\" | \"runId\"> | undefined",
+              "r": false,
+              "d": "Pick<ModelCallMetadata, \"attemptId\" | \"phase\" | \"runId\"> | undefined"
+            }
+          ],
+          "ret": "Promise<void>"
+        },
+        {
           "sig": "buildHeaders(): Record<string, string>",
           "desc": "",
           "params": [],
           "ret": "Record<string, string>"
         },
         {
-          "sig": "fetchWithRetry(url: string, init: RequestInit, signal: AbortSignal | undefined): Promise<Response>",
+          "sig": "fetchWithRetry(url: string, init: RequestInit, signal: AbortSignal | undefined, diagnosticUrl: string | undefined, diagnosticBody: OpenAICompatibleRequestBody | undefined, callMetadata: Pick<ModelCallMetadata, \"attemptId\" | \"phase\" | \"runId\"> | undefined): Promise<Response>",
           "desc": "",
           "params": [
             {
@@ -21927,6 +29059,24 @@ window.PKG = [
               "t": "AbortSignal | undefined",
               "r": false,
               "d": "AbortSignal | undefined"
+            },
+            {
+              "n": "diagnosticUrl",
+              "t": "string | undefined",
+              "r": false,
+              "d": "string | undefined"
+            },
+            {
+              "n": "diagnosticBody",
+              "t": "OpenAICompatibleRequestBody | undefined",
+              "r": false,
+              "d": "OpenAICompatibleRequestBody | undefined"
+            },
+            {
+              "n": "callMetadata",
+              "t": "Pick<ModelCallMetadata, \"attemptId\" | \"phase\" | \"runId\"> | undefined",
+              "r": false,
+              "d": "Pick<ModelCallMetadata, \"attemptId\" | \"phase\" | \"runId\"> | undefined"
             }
           ],
           "ret": "Promise<Response>"
@@ -21987,13 +29137,38 @@ window.PKG = [
           "params": []
         },
         {
+          "sig": "promptCache: PromptCacheShaping | undefined",
+          "desc": "promptCache",
+          "params": []
+        },
+        {
           "sig": "fetchImpl: typeof fetch",
           "desc": "fetchImpl",
           "params": []
         },
         {
-          "sig": "onWireRequest: ((url: string, body: OpenAICompatibleRequestBody) => void) | undefined",
+          "sig": "stripParameters: ReadonlySet<string>",
+          "desc": "stripParameters",
+          "params": []
+        },
+        {
+          "sig": "onWireRequest: ((url: string, body: OpenAICompatibleRequestBody, callMetadata?: Pick<ModelCallMetadata, \"attemptId\" | \"phase\" | \"run...",
           "desc": "onWireRequest",
+          "params": []
+        },
+        {
+          "sig": "onWireResponse: ((url: string, status: number, body: unknown, callMetadata?: Pick<ModelCallMetadata, \"attemptId\" | \"phase\" | \"runId\">...",
+          "desc": "onWireResponse",
+          "params": []
+        },
+        {
+          "sig": "authStyle: \"bearer\" | \"query\" | \"header-x-goog\" | \"header-x-api-key\"",
+          "desc": "authStyle",
+          "params": []
+        },
+        {
+          "sig": "nativeChatUrl: string | undefined",
+          "desc": "nativeChatUrl",
           "params": []
         }
       ]
@@ -22071,22 +29246,52 @@ window.PKG = [
           "desc": "Whether to request token usage via `stream_options.include_usage` when\r\nstreaming. Some OpenAI-compatible shims (e.g. Ollama) reject unknown\r\n`stream_options` fields — set `false` for those. Per-call override:\r\n`request.streamOptions.includeUsage`. Default: true."
         },
         {
+          "name": "promptCache",
+          "type": "PromptCacheShaping | undefined",
+          "required": false,
+          "desc": "Prompt-cache request shaping (P2-9): `cache_control` breakpoints or an\r\nOpenAI `prompt_cache_key`. Default: none. Applied to every request this\r\nprovider builds."
+        },
+        {
           "name": "fetchImpl",
           "type": "typeof fetch | undefined",
           "required": false,
           "desc": "Injectable fetch implementation (defaults to the global `fetch`)."
         },
         {
-          "name": "onWireRequest",
-          "type": "((url: string, body: OpenAICompatibleRequestBody) => void) | undefined",
+          "name": "stripParameters",
+          "type": "ReadonlySet<string> | undefined",
           "required": false,
-          "desc": "Called with the exact wire body right before POST (for debug/trajectory).\r\n`url` is the endpoint; headers are NOT passed — redact secrets yourself\r\nif you log beyond the JSON body."
+          "desc": "Parameter names to strip from the request body before sending upstream.\r\nUseful for providers that reject OpenAI-specific fields they don't\r\nrecognise (e.g. `parallel_tool_calls`, `stream_options`,\r\n`presence_penalty`, `frequency_penalty` on Google's OpenAI-compatible\r\nendpoint)."
+        },
+        {
+          "name": "onWireRequest",
+          "type": "((url: string, body: OpenAICompatibleRequestBody, callMetadata?: Pick<ModelCallMetadata, \"attemptId\" | \"phase\" | \"run...",
+          "required": false,
+          "desc": "Called with the exact wire body right before POST (for debug/trajectory).\r\nMay be async; the provider waits for it and isolates diagnostic failures.\r\n`url` is the endpoint; headers are NOT passed — redact secrets yourself\r\nif you log beyond the JSON body."
+        },
+        {
+          "name": "onWireResponse",
+          "type": "((url: string, status: number, body: unknown, callMetadata?: Pick<ModelCallMetadata, \"attemptId\" | \"phase\" | \"runId\">...",
+          "required": false,
+          "desc": "Called with parsed upstream response bodies; request headers and credentials are never included. May be async."
         },
         {
           "name": "metadata",
           "type": "Record<string, unknown> | undefined",
           "required": false,
           "desc": ""
+        },
+        {
+          "name": "authStyle",
+          "type": "\"bearer\" | \"query\" | \"header-x-goog\" | \"header-x-api-key\" | undefined",
+          "required": false,
+          "desc": "Authentication style for the API key.\r\n- 'bearer' (default): `Authorization: Bearer <key>` — OpenAI, Groq, Mistral, …\r\n- 'query': `?key=<key>` appended to URL — Google native models endpoint\r\n- 'header-x-goog': `x-goog-api-key: <key>` — Google native generateContent\r\n- 'header-x-api-key': `x-api-key: <key>` — Anthropic"
+        },
+        {
+          "name": "nativeChatUrl",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Override chat/completions URL per provider.\r\nDefaults to `${baseUrl}/chat/completions`.\r\nSet this when the provider's chat endpoint differs from the standard path,\r\ne.g. Google native: `https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent`."
         }
       ]
     },
@@ -22243,6 +29448,18 @@ window.PKG = [
           "desc": ""
         },
         {
+          "name": "prompt_cache_key",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Opaque prompt-cache key for automatic prefix caching (P2-9, opt-in)."
+        },
+        {
+          "name": "prompt_cache_retention",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Cache retention hint (provider support varies — forwarded verbatim)."
+        },
+        {
           "name": "response_format",
           "type": "{ readonly type: \"json_object\"; } | { readonly type: \"json_schema\"; readonly json_schema: { readonly name: string; re...",
           "required": false,
@@ -22273,6 +29490,114 @@ window.PKG = [
           "type": "boolean | undefined",
           "required": false,
           "desc": "Track request/response token usage in streamed responses."
+        },
+        {
+          "name": "promptCache",
+          "type": "PromptCacheShaping | undefined",
+          "required": false,
+          "desc": "Prompt-cache request shaping (P2-9): `cache_control` breakpoints on the\r\nstable prefix or an OpenAI `prompt_cache_key`. Default: none — the body\r\nis unchanged (unknown fields would break strict OpenAI endpoints)."
+        },
+        {
+          "name": "stripParameters",
+          "type": "ReadonlySet<string> | undefined",
+          "required": false,
+          "desc": "Parameter names to strip from the request body before returning.\r\nUsed to drop fields a provider doesn't recognise (e.g. Google)."
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "applyPromptCacheShaping",
+      "desc": "Apply `mode: \"cache_control\"` shaping to the prompt parts.\nReturns new arrays — inputs are never mutated. Other modes → pass-through.",
+      "methods": [
+        {
+          "sig": "applyPromptCacheShaping(messages: readonly OpenAIMessage[], tools: readonly ToolLike[] | undefined, shaping: PromptCacheShaping | undefined): ShapedPrompt",
+          "desc": "Apply `mode: \"cache_control\"` shaping to the prompt parts.\nReturns new arrays — inputs are never mutated. Other modes → pass-through.",
+          "params": [
+            {
+              "n": "messages",
+              "t": "readonly OpenAIMessage[]",
+              "r": true,
+              "d": "readonly OpenAIMessage[]"
+            },
+            {
+              "n": "tools",
+              "t": "readonly ToolLike[] | undefined",
+              "r": true,
+              "d": "readonly ToolLike[] | undefined"
+            },
+            {
+              "n": "shaping",
+              "t": "PromptCacheShaping | undefined",
+              "r": true,
+              "d": "PromptCacheShaping | undefined"
+            }
+          ],
+          "ret": "ShapedPrompt"
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "PromptCacheShaping",
+      "desc": "Prompt-cache request shaping (P2-9). Default: no shaping at all.",
+      "methods": [
+        {
+          "sig": "type PromptCacheShaping = PromptCacheShaping",
+          "desc": "Prompt-cache request shaping (P2-9). Default: no shaping at all.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "PromptCacheControlOptions",
+      "desc": "Where/how to place `cache_control` breakpoints (mode `\"cache_control\"`).",
+      "methods": [],
+      "props": [
+        {
+          "name": "tools",
+          "type": "boolean | undefined",
+          "required": false,
+          "desc": "Annotate the LAST tool definition (tools prefix). Default `true`."
+        },
+        {
+          "name": "system",
+          "type": "boolean | undefined",
+          "required": false,
+          "desc": "Annotate the system message when present. Default `true`."
+        },
+        {
+          "name": "messages",
+          "type": "false | \"last\" | \"before-last\" | undefined",
+          "required": false,
+          "desc": "Message breakpoint placement: `\"last\"` annotates the final message,\n`\"before-last\"` (default) annotates the message before the newest turn\n(stable-prefix end), `false` annotates no message."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "ShapedPrompt",
+      "desc": "Result of applying `cache_control` shaping (immutable copies).",
+      "methods": [],
+      "props": [
+        {
+          "name": "messages",
+          "type": "readonly OpenAIMessage[]",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "tools",
+          "type": "readonly ToolLike[] | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "breakpoints",
+          "type": "number",
+          "required": true,
+          "desc": "Number of breakpoints placed (Anthropic cap: 4)."
         }
       ]
     },
@@ -22472,7 +29797,7 @@ window.PKG = [
       "desc": "Error representing a non-transient (or exhausted) upstream HTTP failure.\r\nCarries the HTTP status and an `ERR_UPSTREAM_<STATUS>` code.",
       "methods": [
         {
-          "sig": "constructor(status: number, message: string, opts: { retryAfterMs?: number; cause?: unknown; } | undefined)",
+          "sig": "constructor(status: number, message: string, opts: { retryAfterMs?: number; cause?: unknown; retryable?: boolean; code?: string; rawBody?: unknown; } | undefined)",
           "desc": "Create instance.",
           "params": [
             {
@@ -22489,9 +29814,9 @@ window.PKG = [
             },
             {
               "n": "opts",
-              "t": "{ retryAfterMs?: number; cause?: unknown; } | undefined",
+              "t": "{ retryAfterMs?: number; cause?: unknown; retryable?: boolean; code?: string; rawBody?: unknown; } | undefined",
               "r": false,
-              "d": "{ retryAfterMs?: number; cause?: unknown; } | undefined"
+              "d": "{ retryAfterMs?: number; cause?: unknown; retryable?: boolean; code?: string; rawBody?: unknown; } | undefined"
             }
           ]
         },
@@ -22504,6 +29829,31 @@ window.PKG = [
           "sig": "retryAfterMs: number | undefined",
           "desc": "retryAfterMs",
           "params": []
+        },
+        {
+          "sig": "rawBody: unknown",
+          "desc": "Raw upstream provider error body (redacted) for diagnostics.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "isBillingError",
+      "desc": "Detect a billing/quota failure from an upstream error body.\r\nUsed to carve billing responses out of the retryable 429 class.",
+      "methods": [
+        {
+          "sig": "isBillingError(body: unknown): boolean",
+          "desc": "Detect a billing/quota failure from an upstream error body.\r\nUsed to carve billing responses out of the retryable 429 class.",
+          "params": [
+            {
+              "n": "body",
+              "t": "unknown",
+              "r": true,
+              "d": "unknown"
+            }
+          ],
+          "ret": "boolean"
         }
       ]
     },
@@ -22660,11 +30010,11 @@ window.PKG = [
     {
       "type": "function",
       "name": "toUpstreamError",
-      "desc": "Map an upstream failure into a VntError. Prefers the provider's\r\nstructured OpenAI error body via `fromOpenAIError`, otherwise produces\r\nan `UpstreamError` with an `ERR_UPSTREAM_*` code.",
+      "desc": "Map an upstream failure into a VntError. Prefers the structured error\r\nmessage from an OpenAI-style body (redacted) and carves billing/quota\r\nfailures out of the retryable class; otherwise produces an `UpstreamError`\r\nwith an `ERR_UPSTREAM_*` code. (Note: `fromOpenAIError` in convert.ts is a\r\nstandalone public helper that maps `error.type` to typed VntErrors — it is\r\nintentionally NOT used here, because that path loses the HTTP status,\r\nRetry-After, retryable and billing semantics this mapper carries.)",
       "methods": [
         {
           "sig": "toUpstreamError(status: number, body: unknown, headers: Headers | undefined, cause: unknown): VntError",
-          "desc": "Map an upstream failure into a VntError. Prefers the provider's\r\nstructured OpenAI error body via `fromOpenAIError`, otherwise produces\r\nan `UpstreamError` with an `ERR_UPSTREAM_*` code.",
+          "desc": "Map an upstream failure into a VntError. Prefers the structured error\r\nmessage from an OpenAI-style body (redacted) and carves billing/quota\r\nfailures out of the retryable class; otherwise produces an `UpstreamError`\r\nwith an `ERR_UPSTREAM_*` code. (Note: `fromOpenAIError` in convert.ts is a\r\nstandalone public helper that maps `error.type` to typed VntErrors — it is\r\nintentionally NOT used here, because that path loses the HTTP status,\r\nRetry-After, retryable and billing semantics this mapper carries.)",
           "params": [
             {
               "n": "status",
@@ -22774,6 +30124,12 @@ window.PKG = [
           "type": "string | null | undefined",
           "required": false,
           "desc": ""
+        },
+        {
+          "name": "cache_control",
+          "type": "{ readonly type: \"ephemeral\"; } | undefined",
+          "required": false,
+          "desc": "Prompt-cache breakpoint (Anthropic-style, `{\"type\":\"ephemeral\"}`) marking\nthe end of the stable prefix. Set only when prompt-cache shaping is\nopted in (`PromptCacheShaping` in provider-openai-compatible)."
         }
       ]
     },
@@ -23027,71 +30383,11 @@ window.PKG = [
     },
     {
       "type": "function",
-      "name": "createDeepSeekProvider",
-      "desc": "createDeepSeekProvider",
-      "methods": [
-        {
-          "sig": "createDeepSeekProvider(opts: DeepSeekProviderOptions): ModelProvider",
-          "desc": "createDeepSeekProvider",
-          "params": [
-            {
-              "n": "opts",
-              "t": "DeepSeekProviderOptions",
-              "r": true,
-              "d": "DeepSeekProviderOptions"
-            }
-          ],
-          "ret": "ModelProvider"
-        }
-      ]
-    },
-    {
-      "type": "function",
-      "name": "createAnthropicProvider",
-      "desc": "createAnthropicProvider",
-      "methods": [
-        {
-          "sig": "createAnthropicProvider(opts: AnthropicProviderOptions): ModelProvider",
-          "desc": "createAnthropicProvider",
-          "params": [
-            {
-              "n": "opts",
-              "t": "AnthropicProviderOptions",
-              "r": true,
-              "d": "AnthropicProviderOptions"
-            }
-          ],
-          "ret": "ModelProvider"
-        }
-      ]
-    },
-    {
-      "type": "function",
-      "name": "createOllamaProvider",
-      "desc": "createOllamaProvider",
-      "methods": [
-        {
-          "sig": "createOllamaProvider(opts: OllamaProviderOptions): ModelProvider",
-          "desc": "createOllamaProvider",
-          "params": [
-            {
-              "n": "opts",
-              "t": "OllamaProviderOptions",
-              "r": false,
-              "d": "OllamaProviderOptions"
-            }
-          ],
-          "ret": "ModelProvider"
-        }
-      ]
-    },
-    {
-      "type": "function",
       "name": "createProviderFromPreset",
       "desc": "Create a provider from a generic preset configuration.",
       "methods": [
         {
-          "sig": "createProviderFromPreset(preset: ProviderPreset, opts: { apiKey?: string; pricing?: ModelPricing; retry?: RetryOptions; fetchImpl?: typeof fetch; }): ModelProvider",
+          "sig": "createProviderFromPreset(preset: ProviderPreset, opts: { apiKey?: string; pricing?: ModelPricing; retry?: RetryOptions; timeoutMs?: number; fetchImpl?: typeof fetch; }): ModelProvider",
           "desc": "Create a provider from a generic preset configuration.",
           "params": [
             {
@@ -23102,247 +30398,15 @@ window.PKG = [
             },
             {
               "n": "opts",
-              "t": "{ apiKey?: string; pricing?: ModelPricing; retry?: RetryOptions; fetchImpl?: typeof fetch; }",
+              "t": "{ apiKey?: string; pricing?: ModelPricing; retry?: RetryOptions; timeoutMs?: number; fetchImpl?: typeof fetch; }",
               "r": false,
-              "d": "{ apiKey?: string; pricing?: ModelPricing; retry?: RetryOptions; fetchImpl?: typeof fetch; }"
+              "d": "{ apiKey?: string; pricing?: ModelPricing; retry?: RetryOptions; timeoutMs?: number; fetchImpl?: typeof fetch; }"
             }
           ],
           "ret": "ModelProvider"
         }
       ],
-      "example": "```ts\r\nconst custom = createProviderFromPreset({\r\n  name: \"my-llm\",\r\n  baseUrl: \"https://my-llm.example.com/v1\",\r\n  defaultModel: \"my-model\",\r\n  contextLimit: 32000,\r\n  capabilities: { streaming: true, toolCalling: true },\r\n}, { apiKey: \"sk-...\" });\r\n```"
-    },
-    {
-      "type": "function",
-      "name": "resolveDeepSeekOptions",
-      "desc": "resolveDeepSeekOptions",
-      "methods": [
-        {
-          "sig": "resolveDeepSeekOptions(opts: DeepSeekProviderOptions, env: EnvSnapshot | undefined): ResolvedDeepSeekConfig",
-          "desc": "resolveDeepSeekOptions",
-          "params": [
-            {
-              "n": "opts",
-              "t": "DeepSeekProviderOptions",
-              "r": true,
-              "d": "DeepSeekProviderOptions"
-            },
-            {
-              "n": "env",
-              "t": "EnvSnapshot | undefined",
-              "r": false,
-              "d": "EnvSnapshot | undefined"
-            }
-          ],
-          "ret": "ResolvedDeepSeekConfig"
-        }
-      ]
-    },
-    {
-      "type": "type",
-      "name": "DeepSeekProviderOptions",
-      "desc": "DeepSeekProviderOptions",
-      "methods": [],
-      "props": [
-        {
-          "name": "apiKey",
-          "type": "string | undefined",
-          "required": false,
-          "desc": ""
-        },
-        {
-          "name": "apiKeyRef",
-          "type": "CredentialRef | undefined",
-          "required": false,
-          "desc": ""
-        },
-        {
-          "name": "baseUrl",
-          "type": "string | undefined",
-          "required": false,
-          "desc": ""
-        },
-        {
-          "name": "model",
-          "type": "string | undefined",
-          "required": false,
-          "desc": ""
-        },
-        {
-          "name": "contextLimit",
-          "type": "number | undefined",
-          "required": false,
-          "desc": ""
-        },
-        {
-          "name": "capabilities",
-          "type": "Partial<ModelCapabilities> | undefined",
-          "required": false,
-          "desc": ""
-        },
-        {
-          "name": "pricing",
-          "type": "ModelPricing | undefined",
-          "required": false,
-          "desc": ""
-        },
-        {
-          "name": "retry",
-          "type": "RetryOptions | undefined",
-          "required": false,
-          "desc": ""
-        },
-        {
-          "name": "fetchImpl",
-          "type": "typeof fetch | undefined",
-          "required": false,
-          "desc": ""
-        }
-      ]
-    },
-    {
-      "type": "type",
-      "name": "ResolvedDeepSeekConfig",
-      "desc": "ResolvedDeepSeekConfig",
-      "methods": [],
-      "props": [
-        {
-          "name": "apiKey",
-          "type": "string",
-          "required": true,
-          "desc": ""
-        },
-        {
-          "name": "baseUrl",
-          "type": "string",
-          "required": true,
-          "desc": ""
-        },
-        {
-          "name": "model",
-          "type": "string",
-          "required": true,
-          "desc": ""
-        },
-        {
-          "name": "contextLimit",
-          "type": "number",
-          "required": true,
-          "desc": ""
-        },
-        {
-          "name": "capabilities",
-          "type": "ModelCapabilities",
-          "required": true,
-          "desc": ""
-        }
-      ]
-    },
-    {
-      "type": "type",
-      "name": "AnthropicProviderOptions",
-      "desc": "AnthropicProviderOptions",
-      "methods": [],
-      "props": [
-        {
-          "name": "apiKey",
-          "type": "string",
-          "required": true,
-          "desc": ""
-        },
-        {
-          "name": "baseUrl",
-          "type": "string | undefined",
-          "required": false,
-          "desc": ""
-        },
-        {
-          "name": "model",
-          "type": "string | undefined",
-          "required": false,
-          "desc": ""
-        },
-        {
-          "name": "contextLimit",
-          "type": "number | undefined",
-          "required": false,
-          "desc": ""
-        },
-        {
-          "name": "capabilities",
-          "type": "Partial<ModelCapabilities> | undefined",
-          "required": false,
-          "desc": ""
-        },
-        {
-          "name": "pricing",
-          "type": "ModelPricing | undefined",
-          "required": false,
-          "desc": ""
-        },
-        {
-          "name": "retry",
-          "type": "RetryOptions | undefined",
-          "required": false,
-          "desc": ""
-        },
-        {
-          "name": "fetchImpl",
-          "type": "typeof fetch | undefined",
-          "required": false,
-          "desc": ""
-        }
-      ]
-    },
-    {
-      "type": "type",
-      "name": "OllamaProviderOptions",
-      "desc": "OllamaProviderOptions",
-      "methods": [],
-      "props": [
-        {
-          "name": "baseUrl",
-          "type": "string | undefined",
-          "required": false,
-          "desc": ""
-        },
-        {
-          "name": "model",
-          "type": "string | undefined",
-          "required": false,
-          "desc": ""
-        },
-        {
-          "name": "contextLimit",
-          "type": "number | undefined",
-          "required": false,
-          "desc": ""
-        },
-        {
-          "name": "capabilities",
-          "type": "Partial<ModelCapabilities> | undefined",
-          "required": false,
-          "desc": ""
-        },
-        {
-          "name": "pricing",
-          "type": "ModelPricing | undefined",
-          "required": false,
-          "desc": ""
-        },
-        {
-          "name": "retry",
-          "type": "RetryOptions | undefined",
-          "required": false,
-          "desc": ""
-        },
-        {
-          "name": "fetchImpl",
-          "type": "typeof fetch | undefined",
-          "required": false,
-          "desc": ""
-        }
-      ]
+      "example": "```ts\nconst custom = createProviderFromPreset({\n  name: \"my-llm\",\n  baseUrl: \"https://my-llm.example.com/v1\",\n  defaultModel: \"my-model\",\n  contextLimit: 32000,\n  capabilities: { streaming: true, toolCalling: true },\n}, { apiKey: \"sk-...\" });\n```"
     },
     {
       "type": "type",
@@ -23383,6 +30447,30 @@ window.PKG = [
         {
           "name": "headers",
           "type": "Record<string, string> | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "timeoutMs",
+          "type": "number | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "retry",
+          "type": "RetryOptions | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "authStyle",
+          "type": "\"bearer\" | \"query\" | \"header-x-goog\" | \"header-x-api-key\" | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "nativeChatUrl",
+          "type": "string | undefined",
           "required": false,
           "desc": ""
         }
@@ -23883,6 +30971,76 @@ window.PKG = [
             }
           ],
           "ret": "ProcessSandbox"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createContainerSandbox",
+      "desc": "Create the Docker container isolation backend (G17).\n\n- Workspace isolation: host cwd bind-mounted at `/workspace` (nothing else).\n- Egress: `allowNetwork: false` → `--network none`; optional\n  `metadata.egressProxyUrl` forces traffic through an allowlisting proxy.\n- Timeout/abort kills the docker CLI **and** the container by name.\n- Missing docker CLI fails closed (exit 127 + clear stderr) — never downgrades.\n\nConfig extras (via `SandboxConfig.metadata`): `containerImage`,\n`dockerBinary`, `egressProxyUrl`.",
+      "methods": [
+        {
+          "sig": "createContainerSandbox(config: SandboxConfig): ProcessSandbox",
+          "desc": "Create the Docker container isolation backend (G17).\n\n- Workspace isolation: host cwd bind-mounted at `/workspace` (nothing else).\n- Egress: `allowNetwork: false` → `--network none`; optional\n  `metadata.egressProxyUrl` forces traffic through an allowlisting proxy.\n- Timeout/abort kills the docker CLI **and** the container by name.\n- Missing docker CLI fails closed (exit 127 + clear stderr) — never downgrades.\n\nConfig extras (via `SandboxConfig.metadata`): `containerImage`,\n`dockerBinary`, `egressProxyUrl`.",
+          "params": [
+            {
+              "n": "config",
+              "t": "SandboxConfig",
+              "r": true,
+              "d": "SandboxConfig"
+            }
+          ],
+          "ret": "ProcessSandbox"
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "ContainerRunSpec",
+      "desc": "Spec for one `docker run` invocation — pure data, built by the backend.",
+      "methods": [],
+      "props": [
+        {
+          "name": "command",
+          "type": "string",
+          "required": true,
+          "desc": "Shell command executed as `sh -c <command>` inside the container."
+        },
+        {
+          "name": "hostCwd",
+          "type": "string",
+          "required": true,
+          "desc": "Host path bind-mounted read-write at {@link CONTAINER_WORKSPACE}."
+        },
+        {
+          "name": "containerName",
+          "type": "string",
+          "required": true,
+          "desc": "Unique container name (used for kill/cleanup on timeout/abort)."
+        },
+        {
+          "name": "image",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "allowNetwork",
+          "type": "boolean",
+          "required": true,
+          "desc": "false -> `--network none` (deny-all egress); true -> Docker default bridge."
+        },
+        {
+          "name": "env",
+          "type": "Readonly<Record<string, string>>",
+          "required": true,
+          "desc": "Environment variables forwarded into the container (already filtered)."
+        },
+        {
+          "name": "proxyUrl",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Optional egress allowlist proxy — sets HTTP_PROXY/HTTPS_PROXY inside the container."
         }
       ]
     }
@@ -24401,6 +31559,18 @@ window.PKG = [
           "type": "RunId | undefined",
           "required": false,
           "desc": ""
+        },
+        {
+          "name": "sessionId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "subAgent",
+          "type": "{ mode: \"tool\" | \"handoff\"; parentAgentId?: string | undefined; toolName?: string | undefined; allowlist?: string[] |...",
+          "required": false,
+          "desc": ""
         }
       ]
     },
@@ -24455,6 +31625,12 @@ window.PKG = [
           "type": "number",
           "required": true,
           "desc": ""
+        },
+        {
+          "name": "attemptId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
         }
       ]
     },
@@ -24494,6 +31670,54 @@ window.PKG = [
           "name": "step",
           "type": "number",
           "required": true,
+          "desc": ""
+        },
+        {
+          "name": "attemptId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Correlates this SDK thinking pass with its model-call request snapshot."
+        },
+        {
+          "name": "phase",
+          "type": "LlmCallPhase | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "source",
+          "type": "\"sdk-prepass\" | \"provider\" | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "outcome",
+          "type": "\"completed\" | \"failed\" | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "error",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "finishReason",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "durationMs",
+          "type": "number | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "usage",
+          "type": "{ readonly inputTokens: number; readonly outputTokens: number; readonly reasoningTokens?: number; } | undefined",
+          "required": false,
           "desc": ""
         }
       ]
@@ -24878,7 +32102,7 @@ window.PKG = [
       "props": [
         {
           "name": "status",
-          "type": "\"succeeded\" | \"failed\"",
+          "type": "\"failed\" | \"succeeded\"",
           "required": true,
           "desc": ""
         },
@@ -24985,6 +32209,18 @@ window.PKG = [
           "type": "string | undefined",
           "required": false,
           "desc": ""
+        },
+        {
+          "name": "scope",
+          "type": "readonly string[] | undefined",
+          "required": false,
+          "desc": "Allow-rule patterns a `\"always\"` reply would persist (scope the user is\r\ngranting). Empty/absent → no durable scope beyond the current call."
+        },
+        {
+          "name": "source",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Origin of the ask (e.g. `rules` | `risk`) for UI explanation."
         }
       ]
     },
@@ -25004,6 +32240,12 @@ window.PKG = [
           "name": "reply",
           "type": "\"once\" | \"always\" | \"reject\"",
           "required": true,
+          "desc": ""
+        },
+        {
+          "name": "reason",
+          "type": "string | undefined",
+          "required": false,
           "desc": ""
         }
       ]
@@ -25103,6 +32345,24 @@ window.PKG = [
           "type": "string | undefined",
           "required": false,
           "desc": ""
+        },
+        {
+          "name": "subAgent",
+          "type": "{ mode: \"tool\" | \"handoff\"; parentAgentId?: string | undefined; toolName?: string | undefined; allowlist?: string[] |...",
+          "required": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "LlmCallPhase",
+      "desc": "Data payload for the `llm.request` event.\r\n\r\nGrouped: `params` (generation knobs), `prompt` (assembly summary),\r\noptional top-level snapshot (`messages`/`tools`/`selection`/`agent`).\r\nPrefer Zod-derived type from `./schema/run-event.js` when validating.",
+      "methods": [
+        {
+          "sig": "type LlmCallPhase = LlmCallPhase",
+          "desc": "Data payload for the `llm.request` event.\r\n\r\nGrouped: `params` (generation knobs), `prompt` (assembly summary),\r\noptional top-level snapshot (`messages`/`tools`/`selection`/`agent`).\r\nPrefer Zod-derived type from `./schema/run-event.js` when validating.",
+          "params": []
         }
       ]
     },
@@ -25244,13 +32504,541 @@ window.PKG = [
     },
     {
       "type": "type",
+      "name": "TodoItem",
+      "desc": "A single todo item in the agent's task list.\r\nPrefer the Zod-derived type from `./schema/run-event.js` when validating.",
+      "methods": [],
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "content",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "activeForm",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Continuous-present form of `content` (e.g. \"Running tests\")."
+        },
+        {
+          "name": "status",
+          "type": "\"completed\" | \"pending\" | \"in_progress\" | \"cancelled\"",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "priority",
+          "type": "\"high\" | \"medium\" | \"low\" | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "createdAt",
+          "type": "number | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "updatedAt",
+          "type": "number | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "metadata",
+          "type": "Record<string, unknown> | undefined",
+          "required": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "TodoUpdatedData",
+      "desc": "Data payload for the `todo.updated` event — full task-list snapshot.",
+      "methods": [],
+      "props": [
+        {
+          "name": "sessionId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "todos",
+          "type": "readonly TodoItem[]",
+          "required": true,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "QuestionOption",
+      "desc": "A single selectable option for a question.",
+      "methods": [],
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "description",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "QuestionItem",
+      "desc": "One question within a `question.requested` batch (1–4 per request).",
+      "methods": [],
+      "props": [
+        {
+          "name": "header",
+          "type": "string",
+          "required": true,
+          "desc": "Short title for the question (≤ 30 chars)."
+        },
+        {
+          "name": "question",
+          "type": "string",
+          "required": true,
+          "desc": "The question text shown to the user."
+        },
+        {
+          "name": "options",
+          "type": "readonly QuestionOption[] | undefined",
+          "required": false,
+          "desc": "Predefined answer options; absent → free-text answer."
+        },
+        {
+          "name": "multiple",
+          "type": "boolean | undefined",
+          "required": false,
+          "desc": "Allow selecting multiple options (default false)."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "QuestionRequestedData",
+      "desc": "Data payload for the `question.requested` event (HITL ask).",
+      "methods": [],
+      "props": [
+        {
+          "name": "requestId",
+          "type": "RequestId",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "sessionId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "questions",
+          "type": "readonly QuestionItem[]",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "allowCustom",
+          "type": "boolean | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "expiresAt",
+          "type": "number | undefined",
+          "required": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "QuestionAnswer",
+      "desc": "Answer to a single question in a batch.",
+      "methods": [],
+      "props": [
+        {
+          "name": "header",
+          "type": "string",
+          "required": true,
+          "desc": "Matches the `header` of the corresponding {@link QuestionItem}."
+        },
+        {
+          "name": "selected",
+          "type": "readonly string[]",
+          "required": true,
+          "desc": "Selected option labels (empty for free-text-only answers)."
+        },
+        {
+          "name": "text",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Free-text (\"Other\") answer, when the user typed one."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "QuestionRepliedData",
+      "desc": "Data payload for the `question.replied` event.",
+      "methods": [],
+      "props": [
+        {
+          "name": "requestId",
+          "type": "RequestId",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "action",
+          "type": "\"accept\" | \"decline\" | \"cancel\"",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "answers",
+          "type": "readonly QuestionAnswer[] | undefined",
+          "required": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "ElicitationMode",
+      "desc": "Delivery mode of an elicitation (MCP `elicitation/create`).",
+      "methods": [
+        {
+          "sig": "type ElicitationMode = ElicitationMode",
+          "desc": "Delivery mode of an elicitation (MCP `elicitation/create`).",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "ElicitationFieldSchema",
+      "desc": "A single primitive field in an elicitation form — a flattened, client-safe\r\nsubset of JSON Schema (MCP elicitation `requestedSchema`).",
+      "methods": [
+        {
+          "sig": "type ElicitationFieldSchema = ElicitationFieldSchema",
+          "desc": "A single primitive field in an elicitation form — a flattened, client-safe\r\nsubset of JSON Schema (MCP elicitation `requestedSchema`).",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "ElicitationRequestedSchema",
+      "desc": "Flat form schema for a form-mode elicitation request.",
+      "methods": [],
+      "props": [
+        {
+          "name": "type",
+          "type": "\"object\"",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "properties",
+          "type": "Readonly<Record<string, ElicitationFieldSchema>>",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "required",
+          "type": "readonly string[] | undefined",
+          "required": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "ElicitationRequestedData",
+      "desc": "Data payload for the `elicitation.requested` event (MCP elicitation).",
+      "methods": [],
+      "props": [
+        {
+          "name": "requestId",
+          "type": "RequestId",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "sessionId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "required": true,
+          "desc": "Human-readable prompt shown above the form."
+        },
+        {
+          "name": "mode",
+          "type": "ElicitationMode | undefined",
+          "required": false,
+          "desc": "`form` (default) renders a schema-driven form; `url` prompts to open a link."
+        },
+        {
+          "name": "url",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Target URL when `mode === \"url\"`."
+        },
+        {
+          "name": "requestedSchema",
+          "type": "ElicitationRequestedSchema | undefined",
+          "required": false,
+          "desc": "Flat form schema when `mode === \"form\"`."
+        },
+        {
+          "name": "expiresAt",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "Epoch ms after which the request expires (graceful expiry)."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "ElicitationRepliedData",
+      "desc": "Data payload for the `elicitation.replied` event.",
+      "methods": [],
+      "props": [
+        {
+          "name": "requestId",
+          "type": "RequestId",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "action",
+          "type": "\"accept\" | \"decline\" | \"cancel\"",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "content",
+          "type": "Readonly<Record<string, unknown>> | undefined",
+          "required": false,
+          "desc": "Accepted form values (present only when `action === \"accept\"`)."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "PlanApprovalStep",
+      "desc": "A single step in a plan presented for approval (`plan.requested`).",
+      "methods": [],
+      "props": [
+        {
+          "name": "id",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Stable step id; the UI falls back to the array index when absent."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "desc": "The step text shown to the user."
+        },
+        {
+          "name": "status",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Optional per-step status hint (\"pending\" | \"in_progress\" | \"completed\" | …)."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "PlanRequestedData",
+      "desc": "Data payload for the `plan.requested` event (HITL plan approval).",
+      "methods": [],
+      "props": [
+        {
+          "name": "requestId",
+          "type": "RequestId",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "sessionId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "title",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "steps",
+          "type": "readonly PlanApprovalStep[]",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "explanation",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "expiresAt",
+          "type": "number | undefined",
+          "required": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "PlanRepliedData",
+      "desc": "Data payload for the `plan.replied` event.",
+      "methods": [],
+      "props": [
+        {
+          "name": "requestId",
+          "type": "RequestId",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "decision",
+          "type": "\"cancel\" | \"approve\" | \"request_changes\"",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "feedback",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "UiSurfaceTone",
+      "desc": "Semantic color for a surface callout/badge.",
+      "methods": [
+        {
+          "sig": "type UiSurfaceTone = UiSurfaceTone",
+          "desc": "Semantic color for a surface callout/badge.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "UiSurfaceComponent",
+      "desc": "A single component inside a generative-UI surface. The set is a closed,\r\nclient-rendered whitelist — consumers drop unknown types. Mirrors the Zod\r\ndiscriminated union in `./schema/run-event.js`. The `html` escape hatch is\r\nrendered by clients inside a sandboxed iframe; scripts only run when\r\n`allowScripts` is set.",
+      "methods": [
+        {
+          "sig": "type UiSurfaceComponent = UiSurfaceComponent",
+          "desc": "A single component inside a generative-UI surface. The set is a closed,\r\nclient-rendered whitelist — consumers drop unknown types. Mirrors the Zod\r\ndiscriminated union in `./schema/run-event.js`. The `html` escape hatch is\r\nrendered by clients inside a sandboxed iframe; scripts only run when\r\n`allowScripts` is set.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "UiSurface",
+      "desc": "A named generative-UI surface the agent renders for the user.",
+      "methods": [],
+      "props": [
+        {
+          "name": "surfaceId",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "title",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "description",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "components",
+          "type": "readonly UiSurfaceComponent[]",
+          "required": true,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "UiSurfaceData",
+      "desc": "Data payload for the `ui.surface` event. Full-surface snapshot (last-write-\r\nwins); `action: \"delete\"` removes the surface. Durable so the UI can replay.",
+      "methods": [],
+      "props": [
+        {
+          "name": "surfaceId",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "sessionId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "action",
+          "type": "\"upsert\" | \"delete\" | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "surface",
+          "type": "UiSurface | undefined",
+          "required": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
       "name": "LlmSnapshotMessage",
       "desc": "Simplified message representation for LLM request snapshots.\r\nUses strict role enum (state machine core).",
       "methods": [],
       "props": [
         {
           "name": "role",
-          "type": "\"system\" | \"user\" | \"assistant\" | \"developer\" | \"tool\"",
+          "type": "\"tool\" | \"system\" | \"user\" | \"assistant\" | \"developer\"",
           "required": true,
           "desc": ""
         },
@@ -25340,10 +33128,114 @@ window.PKG = [
     },
     {
       "type": "type",
+      "name": "LlmRequestData",
+      "desc": "LlmRequestData",
+      "methods": [],
+      "props": [
+        {
+          "name": "step",
+          "type": "number",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "attemptId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Unique identifier for this individual normalized model-call attempt."
+        },
+        {
+          "name": "phase",
+          "type": "LlmCallPhase | undefined",
+          "required": false,
+          "desc": "Model-call phase; absent on historical events, which represent the main call."
+        },
+        {
+          "name": "model",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "provider",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "tokenBudget",
+          "type": "{ readonly requestedMaxTokens?: number; readonly effectiveMaxTokens?: number; readonly contextLimit?: number; readonl...",
+          "required": false,
+          "desc": "Inputs used to derive the effective output-token budget below."
+        },
+        {
+          "name": "params",
+          "type": "{ readonly temperature?: number; readonly maxTokens?: number; readonly maxCompletionTokens?: number; readonly thinkin...",
+          "required": false,
+          "desc": "Generation / sampling knobs."
+        },
+        {
+          "name": "prompt",
+          "type": "{ readonly systemPromptLength?: number; readonly systemPrompt?: string; readonly messageCount?: number; readonly tool...",
+          "required": false,
+          "desc": "Prompt assembly summary."
+        },
+        {
+          "name": "messages",
+          "type": "readonly LlmSnapshotMessage[] | undefined",
+          "required": false,
+          "desc": "Full messages array sent to LLM."
+        },
+        {
+          "name": "tools",
+          "type": "readonly LlmSnapshotToolDef[] | undefined",
+          "required": false,
+          "desc": "Tool definitions with schemas."
+        },
+        {
+          "name": "selection",
+          "type": "LlmSnapshotSelection | undefined",
+          "required": false,
+          "desc": "User-selected resources from composer."
+        },
+        {
+          "name": "agent",
+          "type": "{ readonly id?: string; readonly name?: string; } | undefined",
+          "required": false,
+          "desc": "Agent identity at time of request."
+        }
+      ]
+    },
+    {
+      "type": "type",
       "name": "LlmResponseData",
       "desc": "Data payload for the `llm.response` event.\r\nCaptures the full model response as a unified snapshot.",
       "methods": [],
       "props": [
+        {
+          "name": "attemptId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Correlates this response with its normalized model-call request."
+        },
+        {
+          "name": "phase",
+          "type": "LlmCallPhase | undefined",
+          "required": false,
+          "desc": "Model-call phase; absent on historical events, which represent the main call."
+        },
+        {
+          "name": "outcome",
+          "type": "\"completed\" | \"failed\" | \"incomplete\" | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "error",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
         {
           "name": "content",
           "type": "string",
@@ -25429,6 +33321,26 @@ window.PKG = [
             }
           ],
           "ret": "string"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "isToolFailureEnvelope",
+      "desc": "True if a tool message content looks like our failure envelope.",
+      "methods": [
+        {
+          "sig": "isToolFailureEnvelope(content: string): boolean",
+          "desc": "True if a tool message content looks like our failure envelope.",
+          "params": [
+            {
+              "n": "content",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "boolean"
         }
       ]
     },
@@ -25632,7 +33544,7 @@ window.PKG = [
         },
         {
           "name": "status",
-          "type": "\"succeeded\" | \"failed\" | \"cancelled\"",
+          "type": "\"failed\" | \"succeeded\" | \"cancelled\"",
           "required": true,
           "desc": ""
         },
@@ -26728,7 +34640,7 @@ window.PKG = [
       "desc": "Inferred type of {@link RunStatusSchema}.",
       "methods": [
         {
-          "sig": "type RunStatus = \"succeeded\" | \"failed\" | \"cancelled\" | \"queued\" | \"running\" | \"awaiting_approval\" | \"paused\"",
+          "sig": "type RunStatus = \"failed\" | \"succeeded\" | \"cancelled\" | \"queued\" | \"running\" | \"awaiting_approval\" | \"paused\"",
           "desc": "Inferred type of {@link RunStatusSchema}.",
           "params": []
         }
@@ -26742,6 +34654,18 @@ window.PKG = [
         {
           "sig": "type RequestContext = { requestId: string & { readonly __brand: \"RequestId\"; }; traceId: string & { readonly __brand: \"...",
           "desc": "Inferred type of {@link RequestContextSchema}.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "SubAgentExecution",
+      "desc": "SubAgentExecution",
+      "methods": [
+        {
+          "sig": "type SubAgentExecution = { mode: \"tool\" | \"handoff\"; parentAgentId?: string | undefined; toolName?: string | undefined; al...",
+          "desc": "SubAgentExecution",
           "params": []
         }
       ]
@@ -27923,6 +35847,18 @@ window.PKG = [
           "type": "string",
           "required": true,
           "desc": ""
+        },
+        {
+          "name": "scope",
+          "type": "readonly string[] | undefined",
+          "required": false,
+          "desc": "Allow-rule patterns that a `\"always\"` reply would persist (the scope the\nuser is granting). Empty/absent → `\"always\"` grants no durable scope beyond\nthe current call. Surfaced so the approval UI can show what \"always\" covers."
+        },
+        {
+          "name": "source",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Origin of the ask (e.g. `rules` | `risk`) for UI explanation."
         }
       ]
     },
@@ -27935,6 +35871,26 @@ window.PKG = [
           "sig": "type PermissionReply = PermissionReply",
           "desc": "PermissionReply",
           "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "ApprovalReply",
+      "desc": "Full approval reply: the decision plus an optional user-supplied reason\n(e.g. why a tool call was rejected). Additive companion to\n{@link PermissionReply}; surfaced by `ApprovalStore.awaitReplyWithReason`.",
+      "methods": [],
+      "props": [
+        {
+          "name": "reply",
+          "type": "PermissionReply",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "reason",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
         }
       ]
     },
@@ -27966,8 +35922,40 @@ window.PKG = [
     },
     {
       "type": "type",
+      "name": "ModelCallMetadata",
+      "desc": "Model request — parameters for LLM generation.\r\n\r\nAligned with OpenAI Chat Completion format. All fields are optional\r\nexcept `messages` and `tools`.\nCorrelation metadata generated by the SDK; provider adapters must never serialize it to the wire.",
+      "methods": [],
+      "props": [
+        {
+          "name": "attemptId",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "runId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Owning SDK run; diagnostic-only and never serialized to provider wire payloads."
+        },
+        {
+          "name": "phase",
+          "type": "\"thinking\" | \"main\" | \"repair\" | \"self-correction\"",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "outcome",
+          "type": "\"completed\" | \"failed\" | \"incomplete\" | undefined",
+          "required": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
       "name": "ModelRequest",
-      "desc": "Model request — parameters for LLM generation.\r\n\r\nAligned with OpenAI Chat Completion format. All fields are optional\r\nexcept `messages` and `tools`.",
+      "desc": "ModelRequest",
       "methods": [],
       "props": [
         {
@@ -28041,6 +36029,12 @@ window.PKG = [
           "type": "Record<string, unknown> | undefined",
           "required": false,
           "desc": ""
+        },
+        {
+          "name": "callMetadata",
+          "type": "Pick<ModelCallMetadata, \"attemptId\" | \"phase\" | \"runId\"> | undefined",
+          "required": false,
+          "desc": "SDK-only telemetry context for correlating provider wire diagnostics."
         },
         {
           "name": "system",
@@ -28193,6 +36187,18 @@ window.PKG = [
           "type": "string | undefined",
           "required": false,
           "desc": "OpenAI: refusal — model's refusal message (Structured Outputs safety)."
+        },
+        {
+          "name": "metadata",
+          "type": "Record<string, unknown> | undefined",
+          "required": false,
+          "desc": "Provider-specific diagnostic metadata; adapters should omit secrets and prompt bodies."
+        },
+        {
+          "name": "callMetadata",
+          "type": "ModelCallMetadata | undefined",
+          "required": false,
+          "desc": "SDK model-call correlation metadata; populated by ModelCaller after provider execution."
         }
       ]
     },
@@ -29369,7 +37375,7 @@ window.PKG = [
         },
         {
           "name": "status",
-          "type": "\"failed\" | \"completed\" | \"running\"",
+          "type": "\"completed\" | \"failed\" | \"running\"",
           "required": true,
           "desc": ""
         },
@@ -29823,7 +37829,7 @@ window.PKG = [
       "props": [
         {
           "name": "role",
-          "type": "\"system\" | \"user\" | \"assistant\" | \"developer\" | \"tool\"",
+          "type": "\"tool\" | \"system\" | \"user\" | \"assistant\" | \"developer\"",
           "required": true,
           "desc": ""
         },
@@ -29856,6 +37862,12 @@ window.PKG = [
           "type": "string | null | undefined",
           "required": false,
           "desc": ""
+        },
+        {
+          "name": "cache_control",
+          "type": "{ readonly type: \"ephemeral\"; } | undefined",
+          "required": false,
+          "desc": "Prompt-cache breakpoint (Anthropic-style, `{\"type\":\"ephemeral\"}`) marking\r\nthe end of the stable prefix. Set only when prompt-cache shaping is\r\nopted in (`PromptCacheShaping` in provider-openai-compatible)."
         }
       ]
     },
@@ -30234,6 +38246,46 @@ window.PKG = [
             }
           ],
           "ret": "Result<T, E>"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "parseRunEvent",
+      "desc": "Parse unknown data as a KnownRunEvent. Throws ZodError on mismatch.\nInferred type of {@link parseRunEventSchema}.",
+      "methods": [
+        {
+          "sig": "parseRunEvent(data: unknown): { id: string; runId: string & { readonly __brand: \"RunId\"; }; sequence: number; occurredAt: string; traceId: string &...",
+          "desc": "Parse unknown data as a KnownRunEvent. Throws ZodError on mismatch.\nInferred type of {@link parseRunEventSchema}.",
+          "params": [
+            {
+              "n": "data",
+              "t": "unknown",
+              "r": true,
+              "d": "unknown"
+            }
+          ],
+          "ret": "{ id: string; runId: string & { readonly __brand: \"RunId\"; }; sequence: number; occurredAt: string; traceId: string &..."
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "safeParseRunEvent",
+      "desc": "Safe parse — returns { success, data } or { success, error }\nInferred type of {@link safeParseRunEventSchema}.",
+      "methods": [
+        {
+          "sig": "safeParseRunEvent(data: unknown): ZodSafeParseResult<{ id: string; runId: string & { readonly __brand: \"RunId\"; }; sequence: number; occurredAt: string...",
+          "desc": "Safe parse — returns { success, data } or { success, error }\nInferred type of {@link safeParseRunEventSchema}.",
+          "params": [
+            {
+              "n": "data",
+              "t": "unknown",
+              "r": true,
+              "d": "unknown"
+            }
+          ],
+          "ret": "ZodSafeParseResult<{ id: string; runId: string & { readonly __brand: \"RunId\"; }; sequence: number; occurredAt: string..."
         }
       ]
     },
@@ -30717,6 +38769,7 @@ window.PKG = [
   "tag": "Core",
   "desc": "Session persistence, conversation compaction, title generation.",
   "deps": [
+    "guard",
     "schema"
   ],
   "exports": [
@@ -31383,11 +39436,11 @@ window.PKG = [
           "ret": "Promise<RunEventSnapshot | null>"
         },
         {
-          "sig": "getNextSequence(_aggregateId: string): Promise<number>",
+          "sig": "getNextSequence(aggregateId: string): Promise<number>",
           "desc": "",
           "params": [
             {
-              "n": "_aggregateId",
+              "n": "aggregateId",
               "t": "string",
               "r": true,
               "d": "string"
@@ -31416,6 +39469,11 @@ window.PKG = [
         {
           "sig": "events: RunEvent<unknown>[]",
           "desc": "events",
+          "params": []
+        },
+        {
+          "sig": "sequences: Map<string, number>",
+          "desc": "Per-aggregate sequence counter. Kept monotonic even though this store does\r\nnot serve `list()` — a constant sequence (the old `return 1`) silently\r\nviolates the \"sequence is monotonic per aggregate\" invariant for any caller\r\nthat still assigns sequences through this store.",
           "params": []
         }
       ]
@@ -31654,6 +39712,456 @@ window.PKG = [
       ]
     },
     {
+      "type": "class",
+      "name": "InMemorySessionStore",
+      "desc": "In-memory {@link SessionStore} reference implementation (G4.1).\n\nFully functional (unlike {@link NullSessionStore}) so tests, prototypes and\n`forkSessionHistory` exercise real message storage without a database —\nthe hand-rolled partial store fakes in durable-reload tests collapse into\nthis one. Mirrors the sqlite store's semantics: `forkSession` links a child\nsession but does NOT copy messages (use `forkSessionHistory` for that).",
+      "methods": [
+        {
+          "sig": "nextId(prefix: \"ses\" | \"msg\"): string",
+          "desc": "",
+          "params": [
+            {
+              "n": "prefix",
+              "t": "\"ses\" | \"msg\"",
+              "r": true,
+              "d": "\"ses\" | \"msg\""
+            }
+          ],
+          "ret": "string"
+        },
+        {
+          "sig": "touch(sessionId: string): void",
+          "desc": "",
+          "params": [
+            {
+              "n": "sessionId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "void"
+        },
+        {
+          "sig": "createSession(title: string | undefined, parentSessionId: string | undefined): Promise<{ id: string & { readonly __brand: \"SessionId\"; }; title: string; createdAt: string; updatedAt: string; isAct...",
+          "desc": "",
+          "params": [
+            {
+              "n": "title",
+              "t": "string | undefined",
+              "r": false,
+              "d": "string | undefined"
+            },
+            {
+              "n": "parentSessionId",
+              "t": "string | undefined",
+              "r": false,
+              "d": "string | undefined"
+            }
+          ],
+          "ret": "Promise<{ id: string & { readonly __brand: \"SessionId\"; }; title: string; createdAt: string; updatedAt: string; isAct..."
+        },
+        {
+          "sig": "forkSession(sourceSessionId: string, title: string | undefined): Promise<{ id: string & { readonly __brand: \"SessionId\"; }; title: string; createdAt: string; updatedAt: string; isAct...",
+          "desc": "Link-only fork (SessionStore contract) — copy messages via `forkSessionHistory`.",
+          "params": [
+            {
+              "n": "sourceSessionId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "title",
+              "t": "string | undefined",
+              "r": false,
+              "d": "string | undefined"
+            }
+          ],
+          "ret": "Promise<{ id: string & { readonly __brand: \"SessionId\"; }; title: string; createdAt: string; updatedAt: string; isAct..."
+        },
+        {
+          "sig": "getSession(id: string): Promise<{ id: string & { readonly __brand: \"SessionId\"; }; title: string; createdAt: string; updatedAt: string; isAct...",
+          "desc": "",
+          "params": [
+            {
+              "n": "id",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "Promise<{ id: string & { readonly __brand: \"SessionId\"; }; title: string; createdAt: string; updatedAt: string; isAct..."
+        },
+        {
+          "sig": "listSessions(limit: number | undefined, offset: number | undefined): Promise<readonly { id: string & { readonly __brand: \"SessionId\"; }; title: string; createdAt: string; updatedAt: stri...",
+          "desc": "",
+          "params": [
+            {
+              "n": "limit",
+              "t": "number | undefined",
+              "r": false,
+              "d": "number | undefined"
+            },
+            {
+              "n": "offset",
+              "t": "number | undefined",
+              "r": false,
+              "d": "number | undefined"
+            }
+          ],
+          "ret": "Promise<readonly { id: string & { readonly __brand: \"SessionId\"; }; title: string; createdAt: string; updatedAt: stri..."
+        },
+        {
+          "sig": "updateSession(id: string, updates: Partial<Pick<{ id: string & { readonly __brand: \"SessionId\"; }; title: string; createdAt: string; updatedAt: string; ...): Promise<void>",
+          "desc": "",
+          "params": [
+            {
+              "n": "id",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "updates",
+              "t": "Partial<Pick<{ id: string & { readonly __brand: \"SessionId\"; }; title: string; createdAt: string; updatedAt: string; ...",
+              "r": true,
+              "d": "Partial<Pick<{ id: string & { readonly __brand: \"SessionId\"; }; title: string; createdAt: string; updatedAt: string; ..."
+            }
+          ],
+          "ret": "Promise<void>"
+        },
+        {
+          "sig": "deleteSession(id: string): Promise<void>",
+          "desc": "",
+          "params": [
+            {
+              "n": "id",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "Promise<void>"
+        },
+        {
+          "sig": "addMessage(sessionId: string, roleOrMessage: string | AddMessageOptions, content: string | undefined, toolCallId: string | undefined, tokens: { input: number; output: number; reasoning?: number; } | undefined, model: string | undefined, cost: number | undefined, admittedSeq: number | undefined): Promise<{ id: string & { readonly __brand: \"MessageId\"; }; role: string; content: string; createdAt: string; sessionI...",
+          "desc": "Dual signature: options object (preferred) or legacy positional params.",
+          "params": [
+            {
+              "n": "sessionId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "roleOrMessage",
+              "t": "string | AddMessageOptions",
+              "r": true,
+              "d": "string | AddMessageOptions"
+            },
+            {
+              "n": "content",
+              "t": "string | undefined",
+              "r": false,
+              "d": "string | undefined"
+            },
+            {
+              "n": "toolCallId",
+              "t": "string | undefined",
+              "r": false,
+              "d": "string | undefined"
+            },
+            {
+              "n": "tokens",
+              "t": "{ input: number; output: number; reasoning?: number; } | undefined",
+              "r": false,
+              "d": "{ input: number; output: number; reasoning?: number; } | undefined"
+            },
+            {
+              "n": "model",
+              "t": "string | undefined",
+              "r": false,
+              "d": "string | undefined"
+            },
+            {
+              "n": "cost",
+              "t": "number | undefined",
+              "r": false,
+              "d": "number | undefined"
+            },
+            {
+              "n": "admittedSeq",
+              "t": "number | undefined",
+              "r": false,
+              "d": "number | undefined"
+            }
+          ],
+          "ret": "Promise<{ id: string & { readonly __brand: \"MessageId\"; }; role: string; content: string; createdAt: string; sessionI..."
+        },
+        {
+          "sig": "updateMessage(sessionId: string, messageId: string, updates: { admittedSeq?: number; promotedSeq?: number; }): Promise<void>",
+          "desc": "",
+          "params": [
+            {
+              "n": "sessionId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "messageId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "updates",
+              "t": "{ admittedSeq?: number; promotedSeq?: number; }",
+              "r": true,
+              "d": "{ admittedSeq?: number; promotedSeq?: number; }"
+            }
+          ],
+          "ret": "Promise<void>"
+        },
+        {
+          "sig": "listMessages(sessionId: string, options: { limit?: number; offset?: number; role?: string; } | undefined): Promise<readonly { id: string & { readonly __brand: \"MessageId\"; }; role: string; content: string; createdAt: string;...",
+          "desc": "",
+          "params": [
+            {
+              "n": "sessionId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "options",
+              "t": "{ limit?: number; offset?: number; role?: string; } | undefined",
+              "r": false,
+              "d": "{ limit?: number; offset?: number; role?: string; } | undefined"
+            }
+          ],
+          "ret": "Promise<readonly { id: string & { readonly __brand: \"MessageId\"; }; role: string; content: string; createdAt: string;..."
+        },
+        {
+          "sig": "searchMessages(query: string, options: { sessionId?: string; limit?: number; } | undefined): Promise<readonly { id: string & { readonly __brand: \"MessageId\"; }; role: string; content: string; createdAt: string;...",
+          "desc": "",
+          "params": [
+            {
+              "n": "query",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "options",
+              "t": "{ sessionId?: string; limit?: number; } | undefined",
+              "r": false,
+              "d": "{ sessionId?: string; limit?: number; } | undefined"
+            }
+          ],
+          "ret": "Promise<readonly { id: string & { readonly __brand: \"MessageId\"; }; role: string; content: string; createdAt: string;..."
+        },
+        {
+          "sig": "getSessionStats(): Promise<SessionStats>",
+          "desc": "",
+          "params": [],
+          "ret": "Promise<SessionStats>"
+        },
+        {
+          "sig": "sessions: Map<string, { id: string & { readonly __brand: \"SessionId\"; }; title: string; createdAt: string; updatedAt: string; i...",
+          "desc": "sessions",
+          "params": []
+        },
+        {
+          "sig": "messages: Map<string, { id: string & { readonly __brand: \"MessageId\"; }; role: string; content: string; createdAt: string; sess...",
+          "desc": "messages",
+          "params": []
+        },
+        {
+          "sig": "idCounter: number",
+          "desc": "idCounter",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "name": "InMemoryRunEventStore",
+      "desc": "Minimal in-memory {@link RunEventStore} that actually serves `list()` —\nunlike {@link NullRunEventStore} (whose `list()` returns `[]` and therefore\ncannot drive replay). Snapshots are stored per runId.",
+      "methods": [
+        {
+          "sig": "bucket(runId: string): { events: RunEvent<unknown>[]; nextSequence: number; }",
+          "desc": "",
+          "params": [
+            {
+              "n": "runId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "{ events: RunEvent<unknown>[]; nextSequence: number; }"
+        },
+        {
+          "sig": "append(event: RunEvent<unknown>): Promise<void>",
+          "desc": "",
+          "params": [
+            {
+              "n": "event",
+              "t": "RunEvent<unknown>",
+              "r": true,
+              "d": "RunEvent<unknown>"
+            }
+          ],
+          "ret": "Promise<void>"
+        },
+        {
+          "sig": "appendWithSequence(event: RunEvent<unknown>): Promise<number>",
+          "desc": "",
+          "params": [
+            {
+              "n": "event",
+              "t": "RunEvent<unknown>",
+              "r": true,
+              "d": "RunEvent<unknown>"
+            }
+          ],
+          "ret": "Promise<number>"
+        },
+        {
+          "sig": "exists(eventId: string): Promise<boolean>",
+          "desc": "",
+          "params": [
+            {
+              "n": "eventId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "Promise<boolean>"
+        },
+        {
+          "sig": "list(runId: string, afterSequence: number | undefined): Promise<readonly RunEvent<unknown>[]>",
+          "desc": "",
+          "params": [
+            {
+              "n": "runId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "afterSequence",
+              "t": "number | undefined",
+              "r": false,
+              "d": "number | undefined"
+            }
+          ],
+          "ret": "Promise<readonly RunEvent<unknown>[]>"
+        },
+        {
+          "sig": "listRunIds(): Promise<string[]>",
+          "desc": "",
+          "params": [],
+          "ret": "Promise<string[]>"
+        },
+        {
+          "sig": "getNextSequence(aggregateId: string): Promise<number>",
+          "desc": "",
+          "params": [
+            {
+              "n": "aggregateId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "Promise<number>"
+        },
+        {
+          "sig": "saveSnapshot(runId: string, state: Record<string, unknown>): Promise<void>",
+          "desc": "",
+          "params": [
+            {
+              "n": "runId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "state",
+              "t": "Record<string, unknown>",
+              "r": true,
+              "d": "Record<string, unknown>"
+            }
+          ],
+          "ret": "Promise<void>"
+        },
+        {
+          "sig": "getSnapshot(runId: string): Promise<RunEventSnapshot | null>",
+          "desc": "",
+          "params": [
+            {
+              "n": "runId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "Promise<RunEventSnapshot | null>"
+        },
+        {
+          "sig": "getSnapshotAfterSequence(runId: string, sequence: number): Promise<RunEventSnapshot | null>",
+          "desc": "",
+          "params": [
+            {
+              "n": "runId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "sequence",
+              "t": "number",
+              "r": true,
+              "d": "number"
+            }
+          ],
+          "ret": "Promise<RunEventSnapshot | null>"
+        },
+        {
+          "sig": "subscribe(listener: RunEventListener): () => void",
+          "desc": "",
+          "params": [
+            {
+              "n": "listener",
+              "t": "RunEventListener",
+              "r": true,
+              "d": "RunEventListener"
+            }
+          ],
+          "ret": "() => void"
+        },
+        {
+          "sig": "eventsByRun: Map<string, RunEventSnapshotState>",
+          "desc": "eventsByRun",
+          "params": []
+        },
+        {
+          "sig": "snapshots: Map<string, RunEventSnapshot>",
+          "desc": "snapshots",
+          "params": []
+        },
+        {
+          "sig": "listeners: Set<RunEventListener>",
+          "desc": "listeners",
+          "params": []
+        }
+      ]
+    },
+    {
       "type": "type",
       "name": "SessionRuntimeState",
       "desc": "Runtime state of an active agent session",
@@ -31765,6 +40273,12 @@ window.PKG = [
           "type": "boolean",
           "required": true,
           "desc": "Whether the session is currently executing"
+        },
+        {
+          "name": "generation",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "Monotonic mutation counter. Implementations that support it increment this\r\nwhenever messages/state are replaced, allowing callers to discard a\r\ncompaction result computed against a stale transcript."
         }
       ]
     },
@@ -31898,6 +40412,11 @@ window.PKG = [
           "params": []
         },
         {
+          "sig": "_generation: number",
+          "desc": "_generation",
+          "params": []
+        },
+        {
           "sig": "step: number",
           "desc": "step",
           "params": []
@@ -31914,6 +40433,11 @@ window.PKG = [
         },
         {
           "sig": "get messages(): readonly ChatMessage[]",
+          "desc": "",
+          "params": []
+        },
+        {
+          "sig": "get generation(): number",
           "desc": "",
           "params": []
         },
@@ -32035,11 +40559,11 @@ window.PKG = [
     {
       "type": "function",
       "name": "loadSessionHistory",
-      "desc": "Load a session's persisted transcript as run-loop-ready {@link ChatMessage}s.\r\n\r\n- Collapses everything before the last compaction summary marker (RV-15) so\r\n  the reloaded context equals the post-compaction conversation.\r\n- Optionally keeps only the last `limit` messages (P4.1 historyLimit) —\r\n  applied AFTER collapse (the summary marker is never the cut point) and\r\n  BEFORE tool-pair repair so orphaned `tool` rows at the window head are\r\n  dropped rather than sent to the provider. Nothing is deleted from the\r\n  store; the trim only affects what this turn's context sees.\r\n- Repairs tool pairing (P1.2): orphan `tool` rows are dropped and dangling\r\n  assistant `toolCalls` entries are stripped so providers never reject the\r\n  reloaded transcript.\r\n- Maps DB rows to ChatMessage (role/content, optional toolCallId,\r\n  assistant toolCalls and structured content blocks).\r\n\r\nIntended for hydrating a {@link SessionRuntimeState} at run start so the\r\nmodel receives prior-turn history instead of a fresh single-turn array.",
+      "desc": "Load a session's persisted transcript as run-loop-ready {@link ChatMessage}s.\r\n\r\n- Drops admitted-but-un-promoted inputs (re-delivered by the kernel instead).\r\n- Collapses everything before the last compaction summary marker (RV-15) so\r\n  the reloaded context equals the post-compaction conversation.\r\n- Optionally keeps only the last `limit` messages (P4.1 historyLimit) —\r\n  applied AFTER collapse (the summary marker is never the cut point) and\r\n  BEFORE tool-pair repair so orphaned `tool` rows at the window head are\r\n  dropped rather than sent to the provider. Nothing is deleted from the\r\n  store; the trim only affects what this turn's context sees.\r\n- Repairs tool pairing (P1.2): orphan `tool` rows are dropped and dangling\r\n  assistant `toolCalls` entries are stripped so providers never reject the\r\n  reloaded transcript.\r\n- Maps DB rows to ChatMessage (role/content, optional toolCallId,\r\n  assistant toolCalls and structured content blocks).\r\n\r\nIntended for hydrating a {@link SessionRuntimeState} at run start so the\r\nmodel receives prior-turn history instead of a fresh single-turn array.",
       "methods": [
         {
           "sig": "loadSessionHistory(sessionStore: SessionStore | undefined, sessionId: string, options: { readonly limit?: number; } | undefined): Promise<ChatMessage[]>",
-          "desc": "Load a session's persisted transcript as run-loop-ready {@link ChatMessage}s.\r\n\r\n- Collapses everything before the last compaction summary marker (RV-15) so\r\n  the reloaded context equals the post-compaction conversation.\r\n- Optionally keeps only the last `limit` messages (P4.1 historyLimit) —\r\n  applied AFTER collapse (the summary marker is never the cut point) and\r\n  BEFORE tool-pair repair so orphaned `tool` rows at the window head are\r\n  dropped rather than sent to the provider. Nothing is deleted from the\r\n  store; the trim only affects what this turn's context sees.\r\n- Repairs tool pairing (P1.2): orphan `tool` rows are dropped and dangling\r\n  assistant `toolCalls` entries are stripped so providers never reject the\r\n  reloaded transcript.\r\n- Maps DB rows to ChatMessage (role/content, optional toolCallId,\r\n  assistant toolCalls and structured content blocks).\r\n\r\nIntended for hydrating a {@link SessionRuntimeState} at run start so the\r\nmodel receives prior-turn history instead of a fresh single-turn array.",
+          "desc": "Load a session's persisted transcript as run-loop-ready {@link ChatMessage}s.\r\n\r\n- Drops admitted-but-un-promoted inputs (re-delivered by the kernel instead).\r\n- Collapses everything before the last compaction summary marker (RV-15) so\r\n  the reloaded context equals the post-compaction conversation.\r\n- Optionally keeps only the last `limit` messages (P4.1 historyLimit) —\r\n  applied AFTER collapse (the summary marker is never the cut point) and\r\n  BEFORE tool-pair repair so orphaned `tool` rows at the window head are\r\n  dropped rather than sent to the provider. Nothing is deleted from the\r\n  store; the trim only affects what this turn's context sees.\r\n- Repairs tool pairing (P1.2): orphan `tool` rows are dropped and dangling\r\n  assistant `toolCalls` entries are stripped so providers never reject the\r\n  reloaded transcript.\r\n- Maps DB rows to ChatMessage (role/content, optional toolCallId,\r\n  assistant toolCalls and structured content blocks).\r\n\r\nIntended for hydrating a {@link SessionRuntimeState} at run start so the\r\nmodel receives prior-turn history instead of a fresh single-turn array.",
           "params": [
             {
               "n": "sessionStore",
@@ -32061,6 +40585,484 @@ window.PKG = [
             }
           ],
           "ret": "Promise<ChatMessage[]>"
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "ReplayOptions",
+      "desc": "Event replay (G4.1) — rebuild a run's ChatMessage transcript purely from its\npersisted run events (opencode-style `run.chat` reconstruction).\n\nWhy events and not the session store: a session's message rows can be\ncompacted/trimmed and a legacy run may predate message persistence, while\nthe run event log is append-only. Replay feeds `RunState`-based continuation\n(`kernel.runFromState`) and session-history forking.\n\nFidelity notes (mirrors the live persistence path in step-executor):\n- `run.started`   → one `user` message (the audit prompt; the raw prompt is\n                    what the session store persists — same string unless a\n  separate system head was joined for audit, in which case replay keeps the\n  effective prompt as the best available source).\n- `llm.response`  → one `assistant` message (content + declared toolCalls);\n  empty responses are skipped, duplicate declarations ignored.\n- `tool.completed` → `tool` message with `redactSecrets` applied (P1-7 —\n  the event carries the RAW output; live redaction happens when the message\n  is built), matching the full (redacted) content the session store keeps.\n- `tool.failed`   → `formatToolFailure` envelope; `decision: \"deny\"` maps to\n  the `permission_denied` kind (best effort — the event carries no kind).\n- `tool.cancelled` → nothing (an aborted run persists no tool message);\n  the declaration is stripped by the final pairing repair.\n- Pairing repair: dangling assistant `toolCalls` entries (declared, never\n  resolved — abort/timeout) are stripped and empty assistant turns dropped,\n  mirroring `repairToolPairing` so providers never reject the transcript.",
+      "methods": [],
+      "props": [
+        {
+          "name": "redactToolOutputs",
+          "type": "boolean | undefined",
+          "required": false,
+          "desc": "Redact secrets from replayed tool outputs. Default `true` (live behavior)."
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "replayRunToMessages",
+      "desc": "Rebuild a single run's conversation from its events.\n\nEvents are sorted by `sequence` (per-run monotonic) before folding. Runs\nresumed from durable storage emit no `run.started`, so their replay simply\nstarts with the first `llm.response`.",
+      "methods": [
+        {
+          "sig": "replayRunToMessages(events: readonly RunEvent<unknown>[], options: ReplayOptions | undefined): ChatMessage[]",
+          "desc": "Rebuild a single run's conversation from its events.\n\nEvents are sorted by `sequence` (per-run monotonic) before folding. Runs\nresumed from durable storage emit no `run.started`, so their replay simply\nstarts with the first `llm.response`.",
+          "params": [
+            {
+              "n": "events",
+              "t": "readonly RunEvent<unknown>[]",
+              "r": true,
+              "d": "readonly RunEvent<unknown>[]"
+            },
+            {
+              "n": "options",
+              "t": "ReplayOptions | undefined",
+              "r": false,
+              "d": "ReplayOptions | undefined"
+            }
+          ],
+          "ret": "ChatMessage[]"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "replayRunFromStore",
+      "desc": "Replay a single run's transcript from its persisted events.",
+      "methods": [
+        {
+          "sig": "replayRunFromStore(eventStore: RunEventStore, runId: RunId, options: ReplayOptions | undefined): Promise<ChatMessage[]>",
+          "desc": "Replay a single run's transcript from its persisted events.",
+          "params": [
+            {
+              "n": "eventStore",
+              "t": "RunEventStore",
+              "r": true,
+              "d": "RunEventStore"
+            },
+            {
+              "n": "runId",
+              "t": "RunId",
+              "r": true,
+              "d": "RunId"
+            },
+            {
+              "n": "options",
+              "t": "ReplayOptions | undefined",
+              "r": false,
+              "d": "ReplayOptions | undefined"
+            }
+          ],
+          "ret": "Promise<ChatMessage[]>"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "replaySessionToMessages",
+      "desc": "Replay a whole session's conversation across all of its runs.\n\nRuns are attributed via `run.started.sessionId` (G4.1) with a\n`snapshot.state.sessionId` fallback for legacy/resumed runs, then merged in\nchronological order of their first event.",
+      "methods": [
+        {
+          "sig": "replaySessionToMessages(eventStore: RunEventStore, sessionId: string, options: ReplayOptions | undefined): Promise<ChatMessage[]>",
+          "desc": "Replay a whole session's conversation across all of its runs.\n\nRuns are attributed via `run.started.sessionId` (G4.1) with a\n`snapshot.state.sessionId` fallback for legacy/resumed runs, then merged in\nchronological order of their first event.",
+          "params": [
+            {
+              "n": "eventStore",
+              "t": "RunEventStore",
+              "r": true,
+              "d": "RunEventStore"
+            },
+            {
+              "n": "sessionId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "options",
+              "t": "ReplayOptions | undefined",
+              "r": false,
+              "d": "ReplayOptions | undefined"
+            }
+          ],
+          "ret": "Promise<ChatMessage[]>"
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "SerializedRunState",
+      "desc": "Versioned checkpoint of a run's conversation, ready for JSON transport.",
+      "methods": [],
+      "props": [
+        {
+          "name": "version",
+          "type": "number",
+          "required": true,
+          "desc": "Schema version — {@link RUN_STATE_VERSION}."
+        },
+        {
+          "name": "savedAt",
+          "type": "string",
+          "required": true,
+          "desc": "ISO timestamp of when the state was captured."
+        },
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "desc": "The prompt `runFromState` will send as the latest user turn.\nMatches the `sessionState` contract of `kernel.run()`."
+        },
+        {
+          "name": "messages",
+          "type": "readonly ChatMessage[]",
+          "required": true,
+          "desc": "Conversation history BEFORE {@link SerializedRunState.prompt} is appended —\ni.e. exactly what `loadSessionHistory` returns (never includes the fresh\nprompt). The kernel appends the prompt itself, so resume replays\n`system + history + prompt` and persists the prompt once."
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "required": true,
+          "desc": "Step counter restored into the run loop (max-steps accounting)."
+        },
+        {
+          "name": "toolCallCount",
+          "type": "number",
+          "required": true,
+          "desc": "Cumulative tool calls restored into the session state."
+        },
+        {
+          "name": "sessionId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Session the run belongs to (threaded through to `kernel.run`)."
+        },
+        {
+          "name": "runId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Source run this state was captured from (informational)."
+        },
+        {
+          "name": "model",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "provider",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "agentId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "totalInputTokens",
+          "type": "number | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "totalOutputTokens",
+          "type": "number | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "finalOutput",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "userContentParts",
+          "type": "readonly MessageContentPart[] | undefined",
+          "required": false,
+          "desc": "Multimodal parts of the prompt, when the original run had them."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "SerializedRunStateInit",
+      "desc": "Input for {@link createRunState}.",
+      "methods": [],
+      "props": [
+        {
+          "name": "prompt",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "messages",
+          "type": "readonly ChatMessage[] | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "step",
+          "type": "number | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "toolCallCount",
+          "type": "number | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "sessionId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "runId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "model",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "provider",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "agentId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "totalInputTokens",
+          "type": "number | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "totalOutputTokens",
+          "type": "number | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "finalOutput",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "userContentParts",
+          "type": "readonly MessageContentPart[] | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "savedAt",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createRunState",
+      "desc": "Build a {@link SerializedRunState} with defaults (step/toolCallCount 0).",
+      "methods": [
+        {
+          "sig": "createRunState(init: SerializedRunStateInit): SerializedRunState",
+          "desc": "Build a {@link SerializedRunState} with defaults (step/toolCallCount 0).",
+          "params": [
+            {
+              "n": "init",
+              "t": "SerializedRunStateInit",
+              "r": true,
+              "d": "SerializedRunStateInit"
+            }
+          ],
+          "ret": "SerializedRunState"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "serializeRunState",
+      "desc": "Serialize a run state to a JSON string (safe for storage/transport).",
+      "methods": [
+        {
+          "sig": "serializeRunState(state: SerializedRunState): string",
+          "desc": "Serialize a run state to a JSON string (safe for storage/transport).",
+          "params": [
+            {
+              "n": "state",
+              "t": "SerializedRunState",
+              "r": true,
+              "d": "SerializedRunState"
+            }
+          ],
+          "ret": "string"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "parseRunState",
+      "desc": "Parse a serialized run state (JSON string or already-decoded object).",
+      "methods": [
+        {
+          "sig": "parseRunState(raw: unknown): SerializedRunState",
+          "desc": "Parse a serialized run state (JSON string or already-decoded object).",
+          "params": [
+            {
+              "n": "raw",
+              "t": "unknown",
+              "r": true,
+              "d": "unknown"
+            }
+          ],
+          "ret": "SerializedRunState"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "runStateFromSessionState",
+      "desc": "Capture a {@link SerializedRunState} from a live session state.\n\n`init.prompt` is the prompt about to be sent (history contract: the prompt\nmust NOT already be part of `sessionState.messages`).",
+      "methods": [
+        {
+          "sig": "runStateFromSessionState(sessionState: SessionRuntimeState, init: SerializedRunStateInit): SerializedRunState",
+          "desc": "Capture a {@link SerializedRunState} from a live session state.\n\n`init.prompt` is the prompt about to be sent (history contract: the prompt\nmust NOT already be part of `sessionState.messages`).",
+          "params": [
+            {
+              "n": "sessionState",
+              "t": "SessionRuntimeState",
+              "r": true,
+              "d": "SessionRuntimeState"
+            },
+            {
+              "n": "init",
+              "t": "SerializedRunStateInit",
+              "r": true,
+              "d": "SerializedRunStateInit"
+            }
+          ],
+          "ret": "SerializedRunState"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "sessionStateFromRunState",
+      "desc": "Rebuild a fresh {@link InMemorySessionState} from a serialized state.",
+      "methods": [
+        {
+          "sig": "sessionStateFromRunState(state: SerializedRunState): InMemorySessionState",
+          "desc": "Rebuild a fresh {@link InMemorySessionState} from a serialized state.",
+          "params": [
+            {
+              "n": "state",
+              "t": "SerializedRunState",
+              "r": true,
+              "d": "SerializedRunState"
+            }
+          ],
+          "ret": "InMemorySessionState"
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "ForkSessionHistoryOptions",
+      "desc": "Session fork with history copy (G4.1) — the `SessionStore.forkSession`\ncontract only links a new session row to its parent (`parentSessionId`);\nimplementations (vinhnt-agent sqlite included) do NOT copy messages, so a\nplain `forkSession` yields an empty transcript. This helper completes the\nfork for ANY store: create the linked session, then copy the source\ntranscript (preserving tool pairing, structured content blocks and token\nattribution).",
+      "methods": [],
+      "props": [
+        {
+          "name": "title",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Forked session title. Defaults to `\"Fork of <source title>\"`."
+        },
+        {
+          "name": "atMessageId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Copy only up to AND including this message id (point-in-time fork)."
+        },
+        {
+          "name": "limit",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "Keep only the last N messages of the (filtered) transcript."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "ForkSessionHistoryResult",
+      "desc": "Result of {@link forkSessionHistory}.",
+      "methods": [],
+      "props": [
+        {
+          "name": "session",
+          "type": "{ id: string & { readonly __brand: \"SessionId\"; }; title: string; createdAt: string; updatedAt: string; isActive: boo...",
+          "required": true,
+          "desc": "The forked session row (already linked to the source via parentSessionId)."
+        },
+        {
+          "name": "copiedMessageCount",
+          "type": "number",
+          "required": true,
+          "desc": "Number of message rows copied into the fork."
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "forkSessionHistory",
+      "desc": "Fork a session INCLUDING its conversation history.\n\nOrder of operations: locate the source row → load its transcript → apply\n`atMessageId` (point-in-time cut) → apply `limit` (tail cut) → create the\nlinked session via `store.forkSession` → copy the filtered rows.",
+      "methods": [
+        {
+          "sig": "forkSessionHistory(store: SessionStore, sourceSessionId: string, options: ForkSessionHistoryOptions | undefined): Promise<ForkSessionHistoryResult>",
+          "desc": "Fork a session INCLUDING its conversation history.\n\nOrder of operations: locate the source row → load its transcript → apply\n`atMessageId` (point-in-time cut) → apply `limit` (tail cut) → create the\nlinked session via `store.forkSession` → copy the filtered rows.",
+          "params": [
+            {
+              "n": "store",
+              "t": "SessionStore",
+              "r": true,
+              "d": "SessionStore"
+            },
+            {
+              "n": "sourceSessionId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "options",
+              "t": "ForkSessionHistoryOptions | undefined",
+              "r": false,
+              "d": "ForkSessionHistoryOptions | undefined"
+            }
+          ],
+          "ret": "Promise<ForkSessionHistoryResult>"
         }
       ]
     },
@@ -33040,10 +42042,58 @@ window.PKG = [
           "desc": "Max chars of a single tool output the model sees (head+tail kept; default 100_000)."
         },
         {
+          "name": "sanitizeLimitChars",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "P7.1: sanitizer truncation cap from `ContextBudget.sanitizeLimitChars`."
+        },
+        {
+          "name": "questionStore",
+          "type": "QuestionStore | undefined",
+          "required": false,
+          "desc": "Store backing the `question` tool's durable request/reply path. When set,\r\n`ctx.askQuestion` emits `question.requested`/`question.replied` and awaits\r\nthe user's reply (HITL ask)."
+        },
+        {
+          "name": "questionTimeoutMs",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "Default timeout (ms) for a question wait."
+        },
+        {
+          "name": "elicitStore",
+          "type": "ElicitationStore | undefined",
+          "required": false,
+          "desc": "Store backing the `elicit` tool's durable request/reply path. When set,\r\n`ctx.askElicitation` emits `elicitation.requested`/`elicitation.replied`\r\nand awaits the user's structured reply (HITL elicitation)."
+        },
+        {
+          "name": "elicitTimeoutMs",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "Default timeout (ms) for an elicitation wait."
+        },
+        {
+          "name": "planStore",
+          "type": "PlanApprovalStore | undefined",
+          "required": false,
+          "desc": "Store backing the `submit_plan` tool's durable request/reply path. When set,\r\n`ctx.askPlan` emits `plan.requested`/`plan.replied` and awaits the user's\r\ndecision (HITL plan approval)."
+        },
+        {
+          "name": "planTimeoutMs",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "Default timeout (ms) for a plan review wait."
+        },
+        {
           "name": "guards",
           "type": "readonly ToolGuard[] | undefined",
           "required": false,
           "desc": "P3.1: monotonic tool guards evaluated before every tool execution.\r\n`deny` fails the call outright; `escalate` forces a user approval ask\r\n(bypasses auto-approval) — see {@link evaluateGuards}."
+        },
+        {
+          "name": "fileSnapshots",
+          "type": "FileSnapshotRecorder | undefined",
+          "required": false,
+          "desc": "G7.2: per-step file snapshot recorder (P2-3). When set, mutating file\r\ntools are pre-imaged right before execution and refs ride the\r\n`tool.completed` event as `metadata.fileSnapshots`. Omit = off."
         }
       ]
     },
@@ -33107,6 +42157,541 @@ window.PKG = [
           "name": "context",
           "type": "Record<string, unknown> | undefined",
           "required": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "name": "FileSnapshotRecorder",
+      "desc": "Bounded in-memory store of file pre-images with capture/undo.\nNot thread-safe across concurrent captures of the same path (per-tool\ncaptures are serialized by the step executor's approval flow).",
+      "methods": [
+        {
+          "sig": "constructor(config: FileSnapshotConfig)",
+          "desc": "Create instance.",
+          "params": [
+            {
+              "n": "config",
+              "t": "FileSnapshotConfig",
+              "r": false,
+              "d": "FileSnapshotConfig"
+            }
+          ]
+        },
+        {
+          "sig": "accepts(toolName: string): boolean",
+          "desc": "Whether the given tool name is eligible for capture.",
+          "params": [
+            {
+              "n": "toolName",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "boolean"
+        },
+        {
+          "sig": "capture(params: FileSnapshotCaptureParams): Promise<readonly FileSnapshotRef[]>",
+          "desc": "Capture pre-images for a mutating tool call (best-effort — never throws).\nReturns the lightweight refs to attach to `tool.completed` metadata.",
+          "params": [
+            {
+              "n": "params",
+              "t": "FileSnapshotCaptureParams",
+              "r": true,
+              "d": "FileSnapshotCaptureParams"
+            }
+          ],
+          "ret": "Promise<readonly FileSnapshotRef[]>"
+        },
+        {
+          "sig": "list(filter: FileSnapshotFilter | undefined): readonly FileSnapshot[]",
+          "desc": "List matching snapshots (copy — oldest first).",
+          "params": [
+            {
+              "n": "filter",
+              "t": "FileSnapshotFilter | undefined",
+              "r": false,
+              "d": "FileSnapshotFilter | undefined"
+            }
+          ],
+          "ret": "readonly FileSnapshot[]"
+        },
+        {
+          "sig": "undo(filter: FileSnapshotFilter): Promise<FileSnapshotUndoResult>",
+          "desc": "Undo matching, NOT-yet-undone snapshots, NEWEST FIRST.\nExisting files → pre-image restored; tool-created files → removed;\nentries without a captured pre-image → skipped with a reason.",
+          "params": [
+            {
+              "n": "filter",
+              "t": "FileSnapshotFilter",
+              "r": false,
+              "d": "FileSnapshotFilter"
+            }
+          ],
+          "ret": "Promise<FileSnapshotUndoResult>"
+        },
+        {
+          "sig": "clear(runId: string | undefined): void",
+          "desc": "Drop snapshots (all, or only a run's) — e.g. after session cleanup.",
+          "params": [
+            {
+              "n": "runId",
+              "t": "string | undefined",
+              "r": false,
+              "d": "string | undefined"
+            }
+          ],
+          "ret": "void"
+        },
+        {
+          "sig": "resolvePath(path: string): string",
+          "desc": "",
+          "params": [
+            {
+              "n": "path",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "string"
+        },
+        {
+          "sig": "toolIds: ReadonlySet<string>",
+          "desc": "toolIds",
+          "params": []
+        },
+        {
+          "sig": "pathArgs: readonly string[]",
+          "desc": "pathArgs",
+          "params": []
+        },
+        {
+          "sig": "maxContentBytes: number",
+          "desc": "maxContentBytes",
+          "params": []
+        },
+        {
+          "sig": "maxSnapshots: number",
+          "desc": "maxSnapshots",
+          "params": []
+        },
+        {
+          "sig": "workspaceRoot: string | undefined",
+          "desc": "workspaceRoot",
+          "params": []
+        },
+        {
+          "sig": "fs: FileSnapshotFs",
+          "desc": "fs",
+          "params": []
+        },
+        {
+          "sig": "snapshots: FileSnapshot[]",
+          "desc": "snapshots",
+          "params": []
+        },
+        {
+          "sig": "get size(): number",
+          "desc": "Total retained snapshots (bounded by `maxSnapshots`, drop-oldest).",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createFileSnapshotRecorder",
+      "desc": "Factory mirroring the SDK's create* conventions.",
+      "methods": [
+        {
+          "sig": "createFileSnapshotRecorder(config: FileSnapshotConfig | undefined): FileSnapshotRecorder",
+          "desc": "Factory mirroring the SDK's create* conventions.",
+          "params": [
+            {
+              "n": "config",
+              "t": "FileSnapshotConfig | undefined",
+              "r": false,
+              "d": "FileSnapshotConfig | undefined"
+            }
+          ],
+          "ret": "FileSnapshotRecorder"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createNodeFileSnapshotFs",
+      "desc": "Filesystem backed by `node:fs/promises`.",
+      "methods": [
+        {
+          "sig": "createNodeFileSnapshotFs(): FileSnapshotFs",
+          "desc": "Filesystem backed by `node:fs/promises`.",
+          "params": [],
+          "ret": "FileSnapshotFs"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "extractSnapshotPaths",
+      "desc": "Extract the target file paths a mutating tool call will touch:\nstructured `apply_patch` patches (via the G2.1 grammar — every\n`*** Update/Add/Delete File:` path plus `*** Move to:` targets), otherwise\nthe first present path arg (`filePath`/`path` by default).\nReturns `[]` when nothing extractable (caller skips capture).",
+      "methods": [
+        {
+          "sig": "extractSnapshotPaths(toolName: string, input: unknown, config: Pick<FileSnapshotConfig, \"pathArgs\"> | undefined): readonly string[]",
+          "desc": "Extract the target file paths a mutating tool call will touch:\nstructured `apply_patch` patches (via the G2.1 grammar — every\n`*** Update/Add/Delete File:` path plus `*** Move to:` targets), otherwise\nthe first present path arg (`filePath`/`path` by default).\nReturns `[]` when nothing extractable (caller skips capture).",
+          "params": [
+            {
+              "n": "toolName",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "input",
+              "t": "unknown",
+              "r": true,
+              "d": "unknown"
+            },
+            {
+              "n": "config",
+              "t": "Pick<FileSnapshotConfig, \"pathArgs\"> | undefined",
+              "r": false,
+              "d": "Pick<FileSnapshotConfig, \"pathArgs\"> | undefined"
+            }
+          ],
+          "ret": "readonly string[]"
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "FileSnapshot",
+      "desc": "Pre-image of one file captured before a mutating tool ran.",
+      "methods": [],
+      "props": [
+        {
+          "name": "path",
+          "type": "string",
+          "required": true,
+          "desc": "Target path (absolute when `workspaceRoot` is known, else as given)."
+        },
+        {
+          "name": "existed",
+          "type": "boolean",
+          "required": true,
+          "desc": "Whether the file existed before the tool ran."
+        },
+        {
+          "name": "content",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Pre-image content. `undefined` when the file did not exist, was\nunreadable, or exceeded `maxContentBytes` (undo then reports \"no\npre-image\" instead of corrupting the file)."
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "required": true,
+          "desc": "Pre-image size in bytes (0 when the file did not exist)."
+        },
+        {
+          "name": "toolCallId",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "toolName",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "runId",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "at",
+          "type": "string",
+          "required": true,
+          "desc": "ISO timestamp of the capture."
+        },
+        {
+          "name": "undone",
+          "type": "boolean",
+          "required": true,
+          "desc": "Set once `undo()` restored/removed this entry (never undone twice)."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "FileSnapshotRef",
+      "desc": "Lightweight snapshot reference attached to `tool.completed` event metadata.",
+      "methods": [],
+      "props": [
+        {
+          "name": "path",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "existed",
+          "type": "boolean",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "hadPreImage",
+          "type": "boolean",
+          "required": true,
+          "desc": "Whether a restorable pre-image was captured (false = over-cap/unreadable)."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "FileSnapshotFs",
+      "desc": "Injectable filesystem seam (defaults to `node:fs/promises`).",
+      "methods": [
+        {
+          "sig": "read(path: string, maxBytes: number): Promise<{ content?: string; size: number; }>",
+          "desc": "Read a utf8 file. Return `content: undefined` when it exceeds `maxBytes`\n(still report `size`). Throw an error with `code: \"ENOENT\"` when missing.",
+          "params": [
+            {
+              "n": "path",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "maxBytes",
+              "t": "number",
+              "r": true,
+              "d": "number"
+            }
+          ],
+          "ret": "Promise<{ content?: string; size: number; }>"
+        },
+        {
+          "sig": "write(path: string, content: string): Promise<void>",
+          "desc": "",
+          "params": [
+            {
+              "n": "path",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "content",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "Promise<void>"
+        },
+        {
+          "sig": "remove(path: string): Promise<void>",
+          "desc": "",
+          "params": [
+            {
+              "n": "path",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "Promise<void>"
+        }
+      ],
+      "props": []
+    },
+    {
+      "type": "type",
+      "name": "FileSnapshotConfig",
+      "desc": "Recorder configuration (all injectable — see defaults below).",
+      "methods": [],
+      "props": [
+        {
+          "name": "toolIds",
+          "type": "readonly string[] | undefined",
+          "required": false,
+          "desc": "Tool names eligible for capture. Default: {@link DEFAULT_SNAPSHOT_TOOL_IDS}."
+        },
+        {
+          "name": "pathArgs",
+          "type": "readonly string[] | undefined",
+          "required": false,
+          "desc": "Arg keys holding the target path (first present wins). Default: {@link DEFAULT_SNAPSHOT_PATH_ARGS}."
+        },
+        {
+          "name": "maxContentBytes",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "Skip capturing content above this many bytes (existence is still recorded). Default: 1 MiB."
+        },
+        {
+          "name": "maxSnapshots",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "Max retained snapshots (drop-oldest). Default: 200."
+        },
+        {
+          "name": "workspaceRoot",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Resolve relative target paths against this root."
+        },
+        {
+          "name": "fs",
+          "type": "FileSnapshotFs | undefined",
+          "required": false,
+          "desc": "Filesystem seam. Default: {@link createNodeFileSnapshotFs}."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "FileSnapshotFilter",
+      "desc": "Selects snapshots for `list()`/`undo()`. At least one field should match.",
+      "methods": [],
+      "props": [
+        {
+          "name": "runId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "step",
+          "type": "number | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "path",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "toolCallId",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "FileSnapshotCaptureParams",
+      "desc": "Input to {@link FileSnapshotRecorder.capture}.",
+      "methods": [],
+      "props": [
+        {
+          "name": "toolName",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "input",
+          "type": "unknown",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "toolCallId",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "runId",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "now",
+          "type": "(() => string) | undefined",
+          "required": false,
+          "desc": "Override the ISO timestamp source (tests)."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "FileSnapshotUndoEntry",
+      "desc": "One successful undo action.",
+      "methods": [],
+      "props": [
+        {
+          "name": "path",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "action",
+          "type": "\"restored\" | \"removed\"",
+          "required": true,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "FileSnapshotUndoSkipped",
+      "desc": "One entry that could not be undone.",
+      "methods": [],
+      "props": [
+        {
+          "name": "path",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "FileSnapshotUndoResult",
+      "desc": "Result of {@link FileSnapshotRecorder.undo}.",
+      "methods": [],
+      "props": [
+        {
+          "name": "restored",
+          "type": "readonly FileSnapshotUndoEntry[]",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "skipped",
+          "type": "readonly FileSnapshotUndoSkipped[]",
+          "required": true,
           "desc": ""
         }
       ]
@@ -33488,6 +43073,32 @@ window.PKG = [
           "ret": "void"
         },
         {
+          "sig": "setPermissionMode(mode: PermissionMode | undefined): void",
+          "desc": "G5: set/replace the permission mode at runtime (undefined = no overlay).",
+          "params": [
+            {
+              "n": "mode",
+              "t": "PermissionMode | undefined",
+              "r": true,
+              "d": "PermissionMode | undefined"
+            }
+          ],
+          "ret": "void"
+        },
+        {
+          "sig": "setPermissionClassifier(classifier: PermissionClassifier | undefined): void",
+          "desc": "G5: set/replace the `auto` classifier at runtime (undefined = risk default).",
+          "params": [
+            {
+              "n": "classifier",
+              "t": "PermissionClassifier | undefined",
+              "r": true,
+              "d": "PermissionClassifier | undefined"
+            }
+          ],
+          "ret": "void"
+        },
+        {
           "sig": "setGlobalRules(configRules: Record<string, string | Record<string, string>>): void",
           "desc": "Parse and apply config-level permission rules (OpenCode-style nested `{ tool: \"allow|deny|ask\" }`).\r\nBare keys are stored as `tool.<name>` so they match {@link checkTool}'s\r\n`tool.${name}` resource (P1-5: bare-name deny removes the tool from the snapshot).",
           "params": [
@@ -33566,8 +43177,45 @@ window.PKG = [
           "ret": "void"
         },
         {
+          "sig": "decide(effect: ModeEffect, source: ModeEffectSource, name: string, risk: string, reason: string | undefined): PermissionCheckResult",
+          "desc": "Map a final effect to the check result, applying the G5 mode overlay\r\nfirst. With no mode configured the overlay passes through — behavior is\r\nbyte-identical to the legacy pipeline.",
+          "params": [
+            {
+              "n": "effect",
+              "t": "ModeEffect",
+              "r": true,
+              "d": "ModeEffect"
+            },
+            {
+              "n": "source",
+              "t": "ModeEffectSource",
+              "r": true,
+              "d": "ModeEffectSource"
+            },
+            {
+              "n": "name",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "risk",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "reason",
+              "t": "string | undefined",
+              "r": false,
+              "d": "string | undefined"
+            }
+          ],
+          "ret": "PermissionCheckResult"
+        },
+        {
           "sig": "checkTool(name: string, risk: string, args: Record<string, unknown> | undefined, agent: { id: string & { readonly __brand: \"AgentId\"; }; profile: { name: string; description: string; version?: string | und...): PermissionCheckResult",
-          "desc": "Evaluate whether a tool call is allowed.\r\n4-phase gate: global rules → agent permissions → dynamic rules → risk defaults.\r\nReturns { allowed, reason, needsApproval }.",
+          "desc": "Evaluate whether a tool call is allowed.\r\n4-phase gate: global rules → agent permissions → dynamic rules → risk defaults,\r\nthen the G5 permission-mode overlay (applied inside {@link decide}).\r\nReturns { allowed, reason, needsApproval, source }.",
           "params": [
             {
               "n": "name",
@@ -33727,7 +43375,7 @@ window.PKG = [
           "ret": "Promise<void>"
         },
         {
-          "sig": "askViaApprovalStore(toolName: string, runId: RunId, reason: string, traceId: string, pluginManager: StepExecutorPluginHooks | undefined, signal: AbortSignal | undefined, permissionKey: string | undefined): Promise<PermissionReply>",
+          "sig": "askViaApprovalStore(toolName: string, runId: RunId, reason: string, traceId: string, pluginManager: StepExecutorPluginHooks | undefined, signal: AbortSignal | undefined, permissionKey: string | undefined, scope: readonly string[] | undefined, source: string | undefined): Promise<ApprovalReply>",
           "desc": "",
           "params": [
             {
@@ -33771,9 +43419,21 @@ window.PKG = [
               "t": "string | undefined",
               "r": false,
               "d": "string | undefined"
+            },
+            {
+              "n": "scope",
+              "t": "readonly string[] | undefined",
+              "r": false,
+              "d": "readonly string[] | undefined"
+            },
+            {
+              "n": "source",
+              "t": "string | undefined",
+              "r": false,
+              "d": "string | undefined"
             }
           ],
-          "ret": "Promise<PermissionReply>"
+          "ret": "Promise<ApprovalReply>"
         },
         {
           "sig": "checkSavedApproval(toolName: string, argsOrAgentId: string | Record<string, unknown> | undefined, agentId: string | undefined): boolean",
@@ -33907,6 +43567,21 @@ window.PKG = [
           "params": []
         },
         {
+          "sig": "mode: PermissionMode | undefined",
+          "desc": "G5: Claude-style mode overlay (undefined = legacy pipeline, no overlay).",
+          "params": []
+        },
+        {
+          "sig": "classifier: PermissionClassifier | undefined",
+          "desc": "G5: injected classifier for `auto` mode; falls back to the risk classifier.",
+          "params": []
+        },
+        {
+          "sig": "fallbackClassifier: PermissionClassifier",
+          "desc": "G5: default `auto` classifier — pure, deterministic, fail-closed.",
+          "params": []
+        },
+        {
           "sig": "approvalTimeoutMs: number",
           "desc": "Per-approval hard timeout — separate from agent stale threshold.",
           "params": []
@@ -33989,6 +43664,12 @@ window.PKG = [
           "type": "boolean | undefined",
           "required": false,
           "desc": ""
+        },
+        {
+          "name": "source",
+          "type": "ModeEffectSource | undefined",
+          "required": false,
+          "desc": "Set on needsApproval results (G5): whether the ask came from an explicit\r\n`rules` decision or the `risk` floor. The `auto` classifier only ever\r\nauto-approves risk-floor asks — explicit rule asks always prompt."
         }
       ]
     },
@@ -34009,6 +43690,30 @@ window.PKG = [
           "type": "string | undefined",
           "required": false,
           "desc": "Permission key reported to hooks/events. Default: `tool.<name>`."
+        },
+        {
+          "name": "risk",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "G5: risk of the tool, passed to the `auto` classifier.\r\nMissing risk makes the default classifier fail closed to the dialog."
+        },
+        {
+          "name": "args",
+          "type": "Record<string, unknown> | undefined",
+          "required": false,
+          "desc": "G5: tool args handed to the `auto` classifier (semantic classification)."
+        },
+        {
+          "name": "source",
+          "type": "ModeEffectSource | undefined",
+          "required": false,
+          "desc": "G5: origin of the ask (`checkTool` result source). The classifier only\r\nruns for `\"risk\"` asks — absent/`\"rules\"` asks always open the dialog."
+        },
+        {
+          "name": "onReply",
+          "type": "((reply: PermissionReply, reason?: string | undefined) => void) | undefined",
+          "required": false,
+          "desc": "Observes the resolved user reply (decision + optional reason). Lets callers\r\nthat keep a decision-only return type still read the user's feedback\r\n(e.g. the reason a call was rejected). Not called for auto-approvals."
         }
       ]
     },
@@ -34409,6 +44114,18 @@ window.PKG = [
       "desc": "Tracks per-run state, abort signals and input queues.",
       "methods": [
         {
+          "sig": "constructor(options: RunStateMachineOptions)",
+          "desc": "Create instance.",
+          "params": [
+            {
+              "n": "options",
+              "t": "RunStateMachineOptions",
+              "r": false,
+              "d": "RunStateMachineOptions"
+            }
+          ]
+        },
+        {
           "sig": "getState(runId: RunId): RunState | undefined",
           "desc": "",
           "params": [
@@ -34563,6 +44280,19 @@ window.PKG = [
           "ret": "void"
         },
         {
+          "sig": "retire(runId: RunId): void",
+          "desc": "Mark a finished/rejected run as post-mortem-only state and enforce the\nretention bound (FIFO: oldest cleaned-up run loses its state first).\n\nActive runs are never evicted — a run re-created after cleanup was\nun-retired by createRun() and skipped here as a safety net.",
+          "params": [
+            {
+              "n": "runId",
+              "t": "RunId",
+              "r": true,
+              "d": "RunId"
+            }
+          ],
+          "ret": "void"
+        },
+        {
           "sig": "cancelAll(): void",
           "desc": "",
           "params": [],
@@ -34599,6 +44329,19 @@ window.PKG = [
             }
           ],
           "ret": "string[]"
+        },
+        {
+          "sig": "hasPendingInputs(runId: RunId): boolean",
+          "desc": "True when inputs are queued but not yet drained into the transcript.",
+          "params": [
+            {
+              "n": "runId",
+              "t": "RunId",
+              "r": true,
+              "d": "RunId"
+            }
+          ],
+          "ret": "boolean"
         },
         {
           "sig": "setModelForRun(runId: RunId, model: unknown): void",
@@ -34663,6 +44406,16 @@ window.PKG = [
           "params": []
         },
         {
+          "sig": "retiredRuns: RunId[]",
+          "desc": "Cleanup order of finished runs — head = next eviction candidate (FIFO).",
+          "params": []
+        },
+        {
+          "sig": "retainedStates: number",
+          "desc": "retainedStates",
+          "params": []
+        },
+        {
           "sig": "runIdStack: RunId[]",
           "desc": "runIdStack",
           "params": []
@@ -34678,6 +44431,20 @@ window.PKG = [
           "sig": "type RunState = RunState",
           "desc": "Lifecycle state of a run.",
           "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "RunStateMachineOptions",
+      "desc": "Tuning for {@link RunStateMachine}.",
+      "methods": [],
+      "props": [
+        {
+          "name": "retainedTerminalStates",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "Retained cleaned-up run states (default {@link MAX_RETAINED_RUN_STATES})."
         }
       ]
     }
@@ -34844,6 +44611,12 @@ window.PKG = [
           "type": "NestedJsonSchema | undefined",
           "required": false,
           "desc": "Optional LLM-facing JSON Schema override (e.g. to advertise `path` aliases)."
+        },
+        {
+          "name": "label",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Human-friendly display name for UI (off-wire, never sent to the LLM provider)."
         }
       ]
     },
@@ -35485,17 +45258,69 @@ window.PKG = [
       "desc": "Context passed to every tool execution — replaces bare AbortSignal",
       "methods": [
         {
-          "sig": "ask(input: { permission: string; resource: string; reason: string; savePatterns?: readonly string[]; }): Promise<PermissionReply>",
+          "sig": "ask(input: { permission: string; resource: string; reason: string; savePatterns?: readonly string[]; onReply?: (reply: Permissio...): Promise<PermissionReply>",
           "desc": "Request human approval for a permission-bound operation.\r\nReturns the user's decision: \"once\" (allow once), \"always\" (approve forever), or \"reject\".\r\nWhen reply is \"always\", savePatterns are persisted as allow rules for future requests.",
           "params": [
             {
               "n": "input",
-              "t": "{ permission: string; resource: string; reason: string; savePatterns?: readonly string[]; }",
+              "t": "{ permission: string; resource: string; reason: string; savePatterns?: readonly string[]; onReply?: (reply: Permissio...",
               "r": true,
-              "d": "{ permission: string; resource: string; reason: string; savePatterns?: readonly string[]; }"
+              "d": "{ permission: string; resource: string; reason: string; savePatterns?: readonly string[]; onReply?: (reply: Permissio..."
             }
           ],
           "ret": "Promise<PermissionReply>"
+        },
+        {
+          "sig": "askQuestion(input: { questions: readonly QuestionItem[]; allowCustom?: boolean; expiresAt?: number; timeoutMs?: number; }): Promise<QuestionReply>",
+          "desc": "Ask the user one or more questions and block until they answer.\r\nDurable request/reply path (mirrors {@link ask}): the host emits\r\n`question.requested`, waits for a reply, then emits `question.replied`.\r\nReturns `{ action: \"cancel\" }` when no store is wired or the run aborts.",
+          "params": [
+            {
+              "n": "input",
+              "t": "{ questions: readonly QuestionItem[]; allowCustom?: boolean; expiresAt?: number; timeoutMs?: number; }",
+              "r": true,
+              "d": "{ questions: readonly QuestionItem[]; allowCustom?: boolean; expiresAt?: number; timeoutMs?: number; }"
+            }
+          ],
+          "ret": "Promise<QuestionReply>"
+        },
+        {
+          "sig": "askElicitation(input: { message: string; mode?: ElicitationMode; url?: string; requestedSchema?: ElicitationRequestedSchema; expiresAt?: nu...): Promise<ElicitationReply>",
+          "desc": "Request structured input from the user and block until they respond\r\n(MCP `elicitation/create` shape). Durable request/reply path (mirrors\r\n{@link askQuestion}): the host emits `elicitation.requested`, waits for a\r\nreply, then emits `elicitation.replied`.\r\nReturns `{ action: \"cancel\" }` when no store is wired or the run aborts.",
+          "params": [
+            {
+              "n": "input",
+              "t": "{ message: string; mode?: ElicitationMode; url?: string; requestedSchema?: ElicitationRequestedSchema; expiresAt?: nu...",
+              "r": true,
+              "d": "{ message: string; mode?: ElicitationMode; url?: string; requestedSchema?: ElicitationRequestedSchema; expiresAt?: nu..."
+            }
+          ],
+          "ret": "Promise<ElicitationReply>"
+        },
+        {
+          "sig": "askPlan(input: { steps: readonly PlanApprovalStep[]; title?: string; explanation?: string; expiresAt?: number; timeoutMs?: number; }): Promise<PlanApprovalReply>",
+          "desc": "Present a plan to the user for approval and block until they decide.\r\nDurable request/reply path (mirrors {@link askQuestion}): the host emits\r\n`plan.requested`, waits for a decision, then emits `plan.replied`.\r\nReturns `{ decision: \"cancel\" }` when no store is wired or the run aborts.",
+          "params": [
+            {
+              "n": "input",
+              "t": "{ steps: readonly PlanApprovalStep[]; title?: string; explanation?: string; expiresAt?: number; timeoutMs?: number; }",
+              "r": true,
+              "d": "{ steps: readonly PlanApprovalStep[]; title?: string; explanation?: string; expiresAt?: number; timeoutMs?: number; }"
+            }
+          ],
+          "ret": "Promise<PlanApprovalReply>"
+        },
+        {
+          "sig": "presentSurface(surface: UiSurface): void | Promise<void>",
+          "desc": "Render a generative-UI surface for the user (non-blocking). The host emits\r\na durable `ui.surface` event; the client renders it against its approved\r\ncatalog. No-op (`undefined`) when the host does not support surfaces.",
+          "params": [
+            {
+              "n": "surface",
+              "t": "UiSurface",
+              "r": true,
+              "d": "UiSurface"
+            }
+          ],
+          "ret": "void | Promise<void>"
         },
         {
           "sig": "metadata(input: { title?: string; metadata?: Record<string, unknown>; }): void",
@@ -35578,6 +45403,12 @@ window.PKG = [
           "type": "string | undefined",
           "required": false,
           "desc": "Effective sandbox scope for shell execution (P3.3), sourced from\r\n`AgentKernelConfig.sandbox.mode`. When set, it overrides the tool's\r\nown `sandboxScope` config. Unknown scopes (e.g. `container`) fail\r\nclosed at execute time with `SandboxUnavailableError`."
+        },
+        {
+          "name": "sanitizeLimitChars",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "P7.1: sanitizer truncation cap (chars) from `ContextBudget.sanitizeLimitChars`.\r\nTools that call `sanitizeForLLM` before returning content should pass this\r\nas the limit so guard truncation stays coordinated with the kernel budget\r\ninstead of the hardcoded 128_000 default."
         },
         {
           "name": "extensionData",
@@ -36729,11 +46560,11 @@ window.PKG = [
     {
       "type": "function",
       "name": "createApplyPatchTool",
-      "desc": "Create the `apply_patch` tool. Applies a SEARCH/REPLACE block patch where\r\neach search string must match exactly once in the target file.",
+      "desc": "Create the `apply_patch` tool. Two wire formats: legacy SEARCH/REPLACE\r\nblocks (requires `filePath`, each search string must match exactly once)\r\nand the structured `*** Begin Patch` grammar (paths come from the patch;\r\nmulti-file edits are transactional - any failure leaves files untouched).",
       "methods": [
         {
-          "sig": "createApplyPatchTool(workspaceRoot: RootGetter, tracker: FileReadTracker | undefined, externalDirAccess: boolean | undefined): ToolDefinition<{ filePath: string; patch: string; }, { patched: string; blocks: number; diff: string; additions: numb...",
-          "desc": "Create the `apply_patch` tool. Applies a SEARCH/REPLACE block patch where\r\neach search string must match exactly once in the target file.",
+          "sig": "createApplyPatchTool(workspaceRoot: RootGetter, tracker: FileReadTracker | undefined, externalDirAccess: boolean | undefined): ToolDefinition<{ filePath?: string | undefined; patch: string; }, { patched: string | string[]; blocks: number; diff:...",
+          "desc": "Create the `apply_patch` tool. Two wire formats: legacy SEARCH/REPLACE\r\nblocks (requires `filePath`, each search string must match exactly once)\r\nand the structured `*** Begin Patch` grammar (paths come from the patch;\r\nmulti-file edits are transactional - any failure leaves files untouched).",
           "params": [
             {
               "n": "workspaceRoot",
@@ -36754,7 +46585,7 @@ window.PKG = [
               "d": "boolean | undefined"
             }
           ],
-          "ret": "ToolDefinition<{ filePath: string; patch: string; }, { patched: string; blocks: number; diff: string; additions: numb..."
+          "ret": "ToolDefinition<{ filePath?: string | undefined; patch: string; }, { patched: string | string[]; blocks: number; diff:..."
         }
       ]
     },
@@ -36831,6 +46662,160 @@ window.PKG = [
             }
           ],
           "ret": "Promise<string>"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "parseApplyPatch",
+      "desc": "Parse a structured apply_patch patch in `strict` or `lenient` mode.",
+      "methods": [
+        {
+          "sig": "parseApplyPatch(patch: string, mode: ApplyPatchMode): ApplyPatchProgram",
+          "desc": "Parse a structured apply_patch patch in `strict` or `lenient` mode.",
+          "params": [
+            {
+              "n": "patch",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "mode",
+              "t": "ApplyPatchMode",
+              "r": true,
+              "d": "ApplyPatchMode"
+            }
+          ],
+          "ret": "ApplyPatchProgram"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "detectApplyPatchFormat",
+      "desc": "Classify `patch` as `structured` or `legacy`. Detection precedence:\n  1. a `*** Begin Patch` line anywhere (leading blanks tolerated) -> structured\n  2. a `<<<<<<< SEARCH` marker -> legacy (a mixed patch must never be\n     silently reinterpreted as structured)\n  3. any `*** Update/Add/Delete File:` section directive -> structured\n  4. otherwise -> legacy",
+      "methods": [
+        {
+          "sig": "detectApplyPatchFormat(patch: string): ApplyPatchFormat",
+          "desc": "Classify `patch` as `structured` or `legacy`. Detection precedence:\n  1. a `*** Begin Patch` line anywhere (leading blanks tolerated) -> structured\n  2. a `<<<<<<< SEARCH` marker -> legacy (a mixed patch must never be\n     silently reinterpreted as structured)\n  3. any `*** Update/Add/Delete File:` section directive -> structured\n  4. otherwise -> legacy",
+          "params": [
+            {
+              "n": "patch",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "ApplyPatchFormat"
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "applyHunkToContent",
+      "desc": "Apply one hunk to `content`: build the search span from context+removed\nlines, the replacement from context+added lines, then splice it in.\nThe `@@` header (when present) anchors where the search starts so repeated\ncontext blocks resolve deterministically.",
+      "methods": [
+        {
+          "sig": "applyHunkToContent(content: string, hunk: ApplyPatchHunk, filePath: string): string",
+          "desc": "Apply one hunk to `content`: build the search span from context+removed\nlines, the replacement from context+added lines, then splice it in.\nThe `@@` header (when present) anchors where the search starts so repeated\ncontext blocks resolve deterministically.",
+          "params": [
+            {
+              "n": "content",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "hunk",
+              "t": "ApplyPatchHunk",
+              "r": true,
+              "d": "ApplyPatchHunk"
+            },
+            {
+              "n": "filePath",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "string"
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "ApplyPatchMode",
+      "desc": "Parse mode - mirrors Codex's strict/lenient apply_patch grammars.",
+      "methods": [
+        {
+          "sig": "type ApplyPatchMode = ApplyPatchMode",
+          "desc": "Parse mode - mirrors Codex's strict/lenient apply_patch grammars.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "ApplyPatchFormat",
+      "desc": "Wire format of a patch payload: structured grammar vs legacy SEARCH blocks.",
+      "methods": [
+        {
+          "sig": "type ApplyPatchFormat = ApplyPatchFormat",
+          "desc": "Wire format of a patch payload: structured grammar vs legacy SEARCH blocks.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "ApplyPatchHunk",
+      "desc": "One `@@` hunk: raw lines (first char = ` ` context, `-` remove, `+` add).",
+      "methods": [],
+      "props": [
+        {
+          "name": "header",
+          "type": "string | undefined",
+          "required": true,
+          "desc": "Text after `@@` - used to anchor the hunk location in the file."
+        },
+        {
+          "name": "lines",
+          "type": "readonly string[]",
+          "required": true,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "ApplyPatchOp",
+      "desc": "A parsed file operation.",
+      "methods": [
+        {
+          "sig": "type ApplyPatchOp = ApplyPatchOp",
+          "desc": "A parsed file operation.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "ApplyPatchProgram",
+      "desc": "Result of a successful parse.",
+      "methods": [],
+      "props": [
+        {
+          "name": "mode",
+          "type": "ApplyPatchMode",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "ops",
+          "type": "readonly ApplyPatchOp[]",
+          "required": true,
+          "desc": ""
         }
       ]
     },
@@ -37439,11 +47424,11 @@ window.PKG = [
     {
       "type": "function",
       "name": "createSandbox",
-      "desc": "Create a process sandbox using the scopes wired into `@vinhnt-sdk/tools`\r\n(`host` and `process`). Unavailable scopes throw `SandboxUnavailableError`.",
+      "desc": "Create a process sandbox using the scopes wired into `@vinhnt-sdk/tools`\r\n(`host`, `process`, `container`). Unavailable scopes throw `SandboxUnavailableError`.",
       "methods": [
         {
           "sig": "createSandbox(config: SandboxConfig): ProcessSandbox",
-          "desc": "Create a process sandbox using the scopes wired into `@vinhnt-sdk/tools`\r\n(`host` and `process`). Unavailable scopes throw `SandboxUnavailableError`.",
+          "desc": "Create a process sandbox using the scopes wired into `@vinhnt-sdk/tools`\r\n(`host`, `process`, `container`). Unavailable scopes throw `SandboxUnavailableError`.",
           "params": [
             {
               "n": "config",
@@ -37939,27 +47924,27 @@ window.PKG = [
     {
       "type": "function",
       "name": "createQuestionTool",
-      "desc": "Create the `question` tool that asks the user a question (with optional\r\npredefined options). Pass a {@link QuestionHandler} to resolve answers.",
+      "desc": "Create the `question` tool that asks the user one or more questions and\nblocks until they answer. Supports a single question (backward compatible)\nor a batch via `questions[]`. Prefers the host-owned `ctx.askQuestion`\nrequest/reply path; a {@link QuestionHandler} may be injected instead.",
       "methods": [
         {
-          "sig": "createQuestionTool(handler: QuestionHandler | undefined): ToolDefinition<QuestionInput, { answer: string; error?: string; }>",
-          "desc": "Create the `question` tool that asks the user a question (with optional\r\npredefined options). Pass a {@link QuestionHandler} to resolve answers.",
+          "sig": "createQuestionTool(handlerOrOptions: QuestionHandler | QuestionToolOptions | undefined): ToolDefinition<unknown, unknown>",
+          "desc": "Create the `question` tool that asks the user one or more questions and\nblocks until they answer. Supports a single question (backward compatible)\nor a batch via `questions[]`. Prefers the host-owned `ctx.askQuestion`\nrequest/reply path; a {@link QuestionHandler} may be injected instead.",
           "params": [
             {
-              "n": "handler",
-              "t": "QuestionHandler | undefined",
+              "n": "handlerOrOptions",
+              "t": "QuestionHandler | QuestionToolOptions | undefined",
               "r": false,
-              "d": "QuestionHandler | undefined"
+              "d": "QuestionHandler | QuestionToolOptions | undefined"
             }
           ],
-          "ret": "ToolDefinition<QuestionInput, { answer: string; error?: string; }>"
+          "ret": "ToolDefinition<unknown, unknown>"
         }
       ]
     },
     {
       "type": "type",
       "name": "QuestionInput",
-      "desc": "Input for the `question` tool.",
+      "desc": "Reply from human-in-the-loop question (kept for API symmetry with permission).",
       "methods": [],
       "props": [
         {
@@ -37991,12 +47976,985 @@ window.PKG = [
     {
       "type": "type",
       "name": "QuestionHandler",
-      "desc": "Resolver that returns the user's answer for a {@link QuestionInput}.",
+      "desc": "Resolver that returns the user's answer for a {@link QuestionRequest}.",
       "methods": [
         {
           "sig": "type QuestionHandler = QuestionHandler",
-          "desc": "Resolver that returns the user's answer for a {@link QuestionInput}.",
+          "desc": "Resolver that returns the user's answer for a {@link QuestionRequest}.",
           "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "QuestionToolOptions",
+      "desc": "Options for {@link createQuestionTool}.",
+      "methods": [],
+      "props": [
+        {
+          "name": "handler",
+          "type": "QuestionHandler | undefined",
+          "required": false,
+          "desc": "App-supplied resolver. When omitted, the tool uses `ctx.askQuestion`\n(the host-owned durable request/reply path)."
+        },
+        {
+          "name": "allowCustom",
+          "type": "boolean | undefined",
+          "required": false,
+          "desc": "Offer an \"Other\" free-text option even when options are predefined."
+        },
+        {
+          "name": "timeoutMs",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "Hard timeout in ms for the whole question batch."
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "name": "InMemoryQuestionStore",
+      "desc": "In-memory {@link QuestionStore} implementation.",
+      "methods": [
+        {
+          "sig": "awaitReply(request: QuestionRequest, opts: AwaitQuestionOptions | undefined): Promise<QuestionReply>",
+          "desc": "",
+          "params": [
+            {
+              "n": "request",
+              "t": "QuestionRequest",
+              "r": true,
+              "d": "QuestionRequest"
+            },
+            {
+              "n": "opts",
+              "t": "AwaitQuestionOptions | undefined",
+              "r": false,
+              "d": "AwaitQuestionOptions | undefined"
+            }
+          ],
+          "ret": "Promise<QuestionReply>"
+        },
+        {
+          "sig": "resolveRequest(requestId: string, reply: QuestionReply): void",
+          "desc": "",
+          "params": [
+            {
+              "n": "requestId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "reply",
+              "t": "QuestionReply",
+              "r": true,
+              "d": "QuestionReply"
+            }
+          ],
+          "ret": "void"
+        },
+        {
+          "sig": "getRequest(requestId: string): QuestionRequest | undefined",
+          "desc": "",
+          "params": [
+            {
+              "n": "requestId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "QuestionRequest | undefined"
+        },
+        {
+          "sig": "pendingRequests(runId: string | undefined): readonly QuestionRequest[]",
+          "desc": "",
+          "params": [
+            {
+              "n": "runId",
+              "t": "string | undefined",
+              "r": false,
+              "d": "string | undefined"
+            }
+          ],
+          "ret": "readonly QuestionRequest[]"
+        },
+        {
+          "sig": "cancelRequest(requestId: string): void",
+          "desc": "",
+          "params": [
+            {
+              "n": "requestId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "void"
+        },
+        {
+          "sig": "pending: Map<string, (reply: QuestionReply) => void>",
+          "desc": "pending",
+          "params": []
+        },
+        {
+          "sig": "requests: QuestionRequest[]",
+          "desc": "requests",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "QuestionStore",
+      "desc": "Store managing in-flight questions the agent is blocked on.\n\nScoped per run so concurrent runs never cross-resolve. The SDK ships an\nin-memory default; applications can inject a durable store (e.g. SQLite)\nwithout forking the tool. Mirrors `ApprovalStore` from `@vinhnt-sdk/permission`.",
+      "methods": [
+        {
+          "sig": "awaitReply(request: QuestionRequest, opts: AwaitQuestionOptions | undefined): Promise<QuestionReply>",
+          "desc": "",
+          "params": [
+            {
+              "n": "request",
+              "t": "QuestionRequest",
+              "r": true,
+              "d": "QuestionRequest"
+            },
+            {
+              "n": "opts",
+              "t": "AwaitQuestionOptions | undefined",
+              "r": false,
+              "d": "AwaitQuestionOptions | undefined"
+            }
+          ],
+          "ret": "Promise<QuestionReply>"
+        },
+        {
+          "sig": "resolveRequest(requestId: string, reply: QuestionReply): void",
+          "desc": "",
+          "params": [
+            {
+              "n": "requestId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "reply",
+              "t": "QuestionReply",
+              "r": true,
+              "d": "QuestionReply"
+            }
+          ],
+          "ret": "void"
+        },
+        {
+          "sig": "getRequest(requestId: string): QuestionRequest | undefined",
+          "desc": "",
+          "params": [
+            {
+              "n": "requestId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "QuestionRequest | undefined"
+        },
+        {
+          "sig": "pendingRequests(runId: string | undefined): readonly QuestionRequest[]",
+          "desc": "",
+          "params": [
+            {
+              "n": "runId",
+              "t": "string | undefined",
+              "r": false,
+              "d": "string | undefined"
+            }
+          ],
+          "ret": "readonly QuestionRequest[]"
+        },
+        {
+          "sig": "cancelRequest(requestId: string): void",
+          "desc": "",
+          "params": [
+            {
+              "n": "requestId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "void"
+        }
+      ],
+      "props": []
+    },
+    {
+      "type": "type",
+      "name": "QuestionRequest",
+      "desc": "A pending question batch the agent is awaiting an answer for.",
+      "methods": [],
+      "props": [
+        {
+          "name": "requestId",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "runId",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "sessionId",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "questions",
+          "type": "readonly QuestionItem[]",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "allowCustom",
+          "type": "boolean | undefined",
+          "required": false,
+          "desc": "Offer an \"Other\" free-text option even when options are predefined."
+        },
+        {
+          "name": "expiresAt",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "Epoch ms after which the question expires."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "QuestionReply",
+      "desc": "The user's (or system's) answer to a {@link QuestionRequest}.",
+      "methods": [],
+      "props": [
+        {
+          "name": "action",
+          "type": "QuestionAction",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "answers",
+          "type": "readonly QuestionAnswer[] | undefined",
+          "required": false,
+          "desc": "Present only when `action === \"accept\"`."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "QuestionAction",
+      "desc": "Terminal action for a question reply.",
+      "methods": [
+        {
+          "sig": "type QuestionAction = QuestionAction",
+          "desc": "Terminal action for a question reply.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "AwaitQuestionOptions",
+      "desc": "Options controlling how long {@link QuestionStore.awaitReply} waits.",
+      "methods": [],
+      "props": [
+        {
+          "name": "signal",
+          "type": "AbortSignal | undefined",
+          "required": false,
+          "desc": "Abort when the caller's run is cancelled; rejects with AbortError."
+        },
+        {
+          "name": "timeoutMs",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "Hard timeout in ms; rejects with AbortError when elapsed."
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createElicitTool",
+      "desc": "Create the `elicit` tool that requests structured input from the user via a\nschema-driven form (MCP `elicitation/create` shape) and blocks until they\nrespond. Prefers the host-owned `ctx.askElicitation` request/reply path; an\n{@link ElicitationHandler} may be injected instead.",
+      "methods": [
+        {
+          "sig": "createElicitTool(handlerOrOptions: ElicitationHandler | ElicitToolOptions | undefined): ToolDefinition<unknown, unknown>",
+          "desc": "Create the `elicit` tool that requests structured input from the user via a\nschema-driven form (MCP `elicitation/create` shape) and blocks until they\nrespond. Prefers the host-owned `ctx.askElicitation` request/reply path; an\n{@link ElicitationHandler} may be injected instead.",
+          "params": [
+            {
+              "n": "handlerOrOptions",
+              "t": "ElicitationHandler | ElicitToolOptions | undefined",
+              "r": false,
+              "d": "ElicitationHandler | ElicitToolOptions | undefined"
+            }
+          ],
+          "ret": "ToolDefinition<unknown, unknown>"
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "ElicitationHandler",
+      "desc": "Resolver that returns the user's response for an {@link ElicitationRequest}.",
+      "methods": [
+        {
+          "sig": "type ElicitationHandler = ElicitationHandler",
+          "desc": "Resolver that returns the user's response for an {@link ElicitationRequest}.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "ElicitToolOptions",
+      "desc": "Options for {@link createElicitTool}.",
+      "methods": [],
+      "props": [
+        {
+          "name": "handler",
+          "type": "ElicitationHandler | undefined",
+          "required": false,
+          "desc": "App-supplied resolver. When omitted, the tool uses `ctx.askElicitation`\n(the host-owned durable request/reply path)."
+        },
+        {
+          "name": "timeoutMs",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "Hard timeout in ms for the whole request."
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "name": "InMemoryElicitationStore",
+      "desc": "In-memory {@link ElicitationStore} implementation.",
+      "methods": [
+        {
+          "sig": "awaitReply(request: ElicitationRequest, opts: AwaitElicitationOptions | undefined): Promise<ElicitationReply>",
+          "desc": "",
+          "params": [
+            {
+              "n": "request",
+              "t": "ElicitationRequest",
+              "r": true,
+              "d": "ElicitationRequest"
+            },
+            {
+              "n": "opts",
+              "t": "AwaitElicitationOptions | undefined",
+              "r": false,
+              "d": "AwaitElicitationOptions | undefined"
+            }
+          ],
+          "ret": "Promise<ElicitationReply>"
+        },
+        {
+          "sig": "resolveRequest(requestId: string, reply: ElicitationReply): void",
+          "desc": "",
+          "params": [
+            {
+              "n": "requestId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "reply",
+              "t": "ElicitationReply",
+              "r": true,
+              "d": "ElicitationReply"
+            }
+          ],
+          "ret": "void"
+        },
+        {
+          "sig": "getRequest(requestId: string): ElicitationRequest | undefined",
+          "desc": "",
+          "params": [
+            {
+              "n": "requestId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "ElicitationRequest | undefined"
+        },
+        {
+          "sig": "pendingRequests(runId: string | undefined): readonly ElicitationRequest[]",
+          "desc": "",
+          "params": [
+            {
+              "n": "runId",
+              "t": "string | undefined",
+              "r": false,
+              "d": "string | undefined"
+            }
+          ],
+          "ret": "readonly ElicitationRequest[]"
+        },
+        {
+          "sig": "cancelRequest(requestId: string): void",
+          "desc": "",
+          "params": [
+            {
+              "n": "requestId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "void"
+        },
+        {
+          "sig": "pending: Map<string, (reply: ElicitationReply) => void>",
+          "desc": "pending",
+          "params": []
+        },
+        {
+          "sig": "requests: ElicitationRequest[]",
+          "desc": "requests",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "ElicitationStore",
+      "desc": "Store managing in-flight elicitation requests the agent is blocked on.\n\nScoped per run so concurrent runs never cross-resolve. The SDK ships an\nin-memory default; applications can inject a durable store (e.g. SQLite)\nwithout forking the tool. Mirrors `QuestionStore`.",
+      "methods": [
+        {
+          "sig": "awaitReply(request: ElicitationRequest, opts: AwaitElicitationOptions | undefined): Promise<ElicitationReply>",
+          "desc": "",
+          "params": [
+            {
+              "n": "request",
+              "t": "ElicitationRequest",
+              "r": true,
+              "d": "ElicitationRequest"
+            },
+            {
+              "n": "opts",
+              "t": "AwaitElicitationOptions | undefined",
+              "r": false,
+              "d": "AwaitElicitationOptions | undefined"
+            }
+          ],
+          "ret": "Promise<ElicitationReply>"
+        },
+        {
+          "sig": "resolveRequest(requestId: string, reply: ElicitationReply): void",
+          "desc": "",
+          "params": [
+            {
+              "n": "requestId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "reply",
+              "t": "ElicitationReply",
+              "r": true,
+              "d": "ElicitationReply"
+            }
+          ],
+          "ret": "void"
+        },
+        {
+          "sig": "getRequest(requestId: string): ElicitationRequest | undefined",
+          "desc": "",
+          "params": [
+            {
+              "n": "requestId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "ElicitationRequest | undefined"
+        },
+        {
+          "sig": "pendingRequests(runId: string | undefined): readonly ElicitationRequest[]",
+          "desc": "",
+          "params": [
+            {
+              "n": "runId",
+              "t": "string | undefined",
+              "r": false,
+              "d": "string | undefined"
+            }
+          ],
+          "ret": "readonly ElicitationRequest[]"
+        },
+        {
+          "sig": "cancelRequest(requestId: string): void",
+          "desc": "",
+          "params": [
+            {
+              "n": "requestId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "void"
+        }
+      ],
+      "props": []
+    },
+    {
+      "type": "type",
+      "name": "ElicitationRequest",
+      "desc": "A pending elicitation the agent is awaiting a structured reply for.",
+      "methods": [],
+      "props": [
+        {
+          "name": "requestId",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "runId",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "sessionId",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "required": true,
+          "desc": "Human-readable prompt shown above the form."
+        },
+        {
+          "name": "mode",
+          "type": "ElicitationMode",
+          "required": true,
+          "desc": "`form` (default) renders a schema-driven form; `url` prompts to open a link."
+        },
+        {
+          "name": "url",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Target URL when `mode === \"url\"`."
+        },
+        {
+          "name": "requestedSchema",
+          "type": "ElicitationRequestedSchema | undefined",
+          "required": false,
+          "desc": "Flat form schema when `mode === \"form\"`."
+        },
+        {
+          "name": "expiresAt",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "Epoch ms after which the request expires."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "ElicitationReply",
+      "desc": "The user's (or system's) response to an {@link ElicitationRequest}.",
+      "methods": [],
+      "props": [
+        {
+          "name": "action",
+          "type": "ElicitationAction",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "content",
+          "type": "Record<string, unknown> | undefined",
+          "required": false,
+          "desc": "Present only when `action === \"accept\"`."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "ElicitationAction",
+      "desc": "Terminal action for an elicitation reply.",
+      "methods": [
+        {
+          "sig": "type ElicitationAction = ElicitationAction",
+          "desc": "Terminal action for an elicitation reply.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "AwaitElicitationOptions",
+      "desc": "Options controlling how long {@link ElicitationStore.awaitReply} waits.",
+      "methods": [],
+      "props": [
+        {
+          "name": "signal",
+          "type": "AbortSignal | undefined",
+          "required": false,
+          "desc": "Abort when the caller's run is cancelled; rejects with AbortError."
+        },
+        {
+          "name": "timeoutMs",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "Hard timeout in ms; rejects with AbortError when elapsed."
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createSubmitPlanTool",
+      "desc": "Create the `submit_plan` tool that presents a plan to the user for approval\nand blocks until they decide (approve / request changes / cancel). Prefers\nthe host-owned `ctx.askPlan` request/reply path; a\n{@link PlanApprovalHandler} may be injected instead.",
+      "methods": [
+        {
+          "sig": "createSubmitPlanTool(handlerOrOptions: PlanApprovalHandler | SubmitPlanToolOptions | undefined): ToolDefinition<unknown, unknown>",
+          "desc": "Create the `submit_plan` tool that presents a plan to the user for approval\nand blocks until they decide (approve / request changes / cancel). Prefers\nthe host-owned `ctx.askPlan` request/reply path; a\n{@link PlanApprovalHandler} may be injected instead.",
+          "params": [
+            {
+              "n": "handlerOrOptions",
+              "t": "PlanApprovalHandler | SubmitPlanToolOptions | undefined",
+              "r": false,
+              "d": "PlanApprovalHandler | SubmitPlanToolOptions | undefined"
+            }
+          ],
+          "ret": "ToolDefinition<unknown, unknown>"
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "PlanApprovalHandler",
+      "desc": "Resolver that returns the user's decision for a {@link PlanApprovalRequest}.",
+      "methods": [
+        {
+          "sig": "type PlanApprovalHandler = PlanApprovalHandler",
+          "desc": "Resolver that returns the user's decision for a {@link PlanApprovalRequest}.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "SubmitPlanToolOptions",
+      "desc": "Options for {@link createSubmitPlanTool}.",
+      "methods": [],
+      "props": [
+        {
+          "name": "handler",
+          "type": "PlanApprovalHandler | undefined",
+          "required": false,
+          "desc": "App-supplied resolver. When omitted, the tool uses `ctx.askPlan`\n(the host-owned durable request/reply path)."
+        },
+        {
+          "name": "timeoutMs",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "Hard timeout in ms for the whole review."
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "name": "InMemoryPlanApprovalStore",
+      "desc": "In-memory {@link PlanApprovalStore} implementation.",
+      "methods": [
+        {
+          "sig": "awaitReply(request: PlanApprovalRequest, opts: AwaitPlanOptions | undefined): Promise<PlanApprovalReply>",
+          "desc": "",
+          "params": [
+            {
+              "n": "request",
+              "t": "PlanApprovalRequest",
+              "r": true,
+              "d": "PlanApprovalRequest"
+            },
+            {
+              "n": "opts",
+              "t": "AwaitPlanOptions | undefined",
+              "r": false,
+              "d": "AwaitPlanOptions | undefined"
+            }
+          ],
+          "ret": "Promise<PlanApprovalReply>"
+        },
+        {
+          "sig": "resolveRequest(requestId: string, reply: PlanApprovalReply): void",
+          "desc": "",
+          "params": [
+            {
+              "n": "requestId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "reply",
+              "t": "PlanApprovalReply",
+              "r": true,
+              "d": "PlanApprovalReply"
+            }
+          ],
+          "ret": "void"
+        },
+        {
+          "sig": "getRequest(requestId: string): PlanApprovalRequest | undefined",
+          "desc": "",
+          "params": [
+            {
+              "n": "requestId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "PlanApprovalRequest | undefined"
+        },
+        {
+          "sig": "pendingRequests(runId: string | undefined): readonly PlanApprovalRequest[]",
+          "desc": "",
+          "params": [
+            {
+              "n": "runId",
+              "t": "string | undefined",
+              "r": false,
+              "d": "string | undefined"
+            }
+          ],
+          "ret": "readonly PlanApprovalRequest[]"
+        },
+        {
+          "sig": "cancelRequest(requestId: string): void",
+          "desc": "",
+          "params": [
+            {
+              "n": "requestId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "void"
+        },
+        {
+          "sig": "pending: Map<string, (reply: PlanApprovalReply) => void>",
+          "desc": "pending",
+          "params": []
+        },
+        {
+          "sig": "requests: PlanApprovalRequest[]",
+          "desc": "requests",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "PlanApprovalStore",
+      "desc": "Store managing in-flight plan reviews the agent is blocked on.\n\nScoped per run so concurrent runs never cross-resolve. The SDK ships an\nin-memory default; applications can inject a durable store (e.g. SQLite)\nwithout forking the tool. Mirrors `QuestionStore` from this package.",
+      "methods": [
+        {
+          "sig": "awaitReply(request: PlanApprovalRequest, opts: AwaitPlanOptions | undefined): Promise<PlanApprovalReply>",
+          "desc": "",
+          "params": [
+            {
+              "n": "request",
+              "t": "PlanApprovalRequest",
+              "r": true,
+              "d": "PlanApprovalRequest"
+            },
+            {
+              "n": "opts",
+              "t": "AwaitPlanOptions | undefined",
+              "r": false,
+              "d": "AwaitPlanOptions | undefined"
+            }
+          ],
+          "ret": "Promise<PlanApprovalReply>"
+        },
+        {
+          "sig": "resolveRequest(requestId: string, reply: PlanApprovalReply): void",
+          "desc": "",
+          "params": [
+            {
+              "n": "requestId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "reply",
+              "t": "PlanApprovalReply",
+              "r": true,
+              "d": "PlanApprovalReply"
+            }
+          ],
+          "ret": "void"
+        },
+        {
+          "sig": "getRequest(requestId: string): PlanApprovalRequest | undefined",
+          "desc": "",
+          "params": [
+            {
+              "n": "requestId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "PlanApprovalRequest | undefined"
+        },
+        {
+          "sig": "pendingRequests(runId: string | undefined): readonly PlanApprovalRequest[]",
+          "desc": "",
+          "params": [
+            {
+              "n": "runId",
+              "t": "string | undefined",
+              "r": false,
+              "d": "string | undefined"
+            }
+          ],
+          "ret": "readonly PlanApprovalRequest[]"
+        },
+        {
+          "sig": "cancelRequest(requestId: string): void",
+          "desc": "",
+          "params": [
+            {
+              "n": "requestId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "void"
+        }
+      ],
+      "props": []
+    },
+    {
+      "type": "type",
+      "name": "PlanApprovalRequest",
+      "desc": "A plan the agent presented to the user and is awaiting a decision on.",
+      "methods": [],
+      "props": [
+        {
+          "name": "requestId",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "runId",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "sessionId",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "steps",
+          "type": "readonly PlanApprovalStep[]",
+          "required": true,
+          "desc": "Ordered plan steps."
+        },
+        {
+          "name": "title",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Optional short plan title."
+        },
+        {
+          "name": "explanation",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Optional rationale for the plan."
+        },
+        {
+          "name": "expiresAt",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "Epoch ms after which the request expires."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "PlanApprovalReply",
+      "desc": "The user's (or system's) decision on a {@link PlanApprovalRequest}.",
+      "methods": [],
+      "props": [
+        {
+          "name": "decision",
+          "type": "PlanDecision",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "feedback",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Feedback, typically present when `decision === \"request_changes\"`."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "PlanDecision",
+      "desc": "Terminal decision for a plan review.",
+      "methods": [
+        {
+          "sig": "type PlanDecision = PlanDecision",
+          "desc": "Terminal decision for a plan review.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "AwaitPlanOptions",
+      "desc": "Options controlling how long {@link PlanApprovalStore.awaitReply} waits.",
+      "methods": [],
+      "props": [
+        {
+          "name": "signal",
+          "type": "AbortSignal | undefined",
+          "required": false,
+          "desc": "Abort when the caller's run is cancelled; rejects with AbortError."
+        },
+        {
+          "name": "timeoutMs",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "Hard timeout in ms; rejects with AbortError when elapsed."
         }
       ]
     },
@@ -38006,12 +48964,215 @@ window.PKG = [
       "desc": "Create the `todowrite` tool managing a structured task list with priorities and status.",
       "methods": [
         {
-          "sig": "createTodoWriteTool(): ToolDefinition<unknown, unknown>",
+          "sig": "createTodoWriteTool(options: TodoWriteToolOptions): ToolDefinition<unknown, unknown>",
           "desc": "Create the `todowrite` tool managing a structured task list with priorities and status.",
-          "params": [],
+          "params": [
+            {
+              "n": "options",
+              "t": "TodoWriteToolOptions",
+              "r": false,
+              "d": "TodoWriteToolOptions"
+            }
+          ],
           "ret": "ToolDefinition<unknown, unknown>"
         }
       ]
+    },
+    {
+      "type": "type",
+      "name": "TodoWriteToolOptions",
+      "desc": "Options for {@link createTodoWriteTool}.",
+      "methods": [],
+      "props": [
+        {
+          "name": "store",
+          "type": "TodoStore | undefined",
+          "required": false,
+          "desc": "Store for the task list (default: fresh `InMemoryTodoStore`)."
+        },
+        {
+          "name": "onUpdate",
+          "type": "((update: TodoUpdate) => void) | undefined",
+          "required": false,
+          "desc": "Called after each mutation so the host can persist/emit `todo.updated`."
+        },
+        {
+          "name": "allowParallelInProgress",
+          "type": "boolean | undefined",
+          "required": false,
+          "desc": "When true, more than one item may be `in_progress` at a time (fan-out).\nDefault false — the tool enforces a single active task (Claude Code rule)."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "TodoUpdate",
+      "desc": "Snapshot emitted after every task-list mutation.",
+      "methods": [],
+      "props": [
+        {
+          "name": "sessionId",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "runId",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "todos",
+          "type": "readonly TodoItem[]",
+          "required": true,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createRenderUiTool",
+      "desc": "Create the `render_ui` tool — renders a generative-UI surface from a closed,\nclient-approved catalog. Components are validated against\n{@link UiSurfaceComponentSchema}; invalid ones are dropped. The tool never\nexecutes code and does not block the run.",
+      "methods": [
+        {
+          "sig": "createRenderUiTool(options: RenderUiToolOptions): ToolDefinition<unknown, unknown>",
+          "desc": "Create the `render_ui` tool — renders a generative-UI surface from a closed,\nclient-approved catalog. Components are validated against\n{@link UiSurfaceComponentSchema}; invalid ones are dropped. The tool never\nexecutes code and does not block the run.",
+          "params": [
+            {
+              "n": "options",
+              "t": "RenderUiToolOptions",
+              "r": false,
+              "d": "RenderUiToolOptions"
+            }
+          ],
+          "ret": "ToolDefinition<unknown, unknown>"
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "RenderUiToolOptions",
+      "desc": "Options for {@link createRenderUiTool}.",
+      "methods": [],
+      "props": [
+        {
+          "name": "maxComponents",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "Hard cap on components per surface (default 60)."
+        }
+      ]
+    },
+    {
+      "type": "class",
+      "name": "InMemoryTodoStore",
+      "desc": "In-memory {@link TodoStore} implementation — one list per session.",
+      "methods": [
+        {
+          "sig": "list(sessionId: string): readonly TodoItem[]",
+          "desc": "",
+          "params": [
+            {
+              "n": "sessionId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "readonly TodoItem[]"
+        },
+        {
+          "sig": "replace(sessionId: string, todos: readonly TodoItem[]): void",
+          "desc": "",
+          "params": [
+            {
+              "n": "sessionId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "todos",
+              "t": "readonly TodoItem[]",
+              "r": true,
+              "d": "readonly TodoItem[]"
+            }
+          ],
+          "ret": "void"
+        },
+        {
+          "sig": "clear(sessionId: string): void",
+          "desc": "",
+          "params": [
+            {
+              "n": "sessionId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "void"
+        },
+        {
+          "sig": "bySession: Map<string, TodoItem[]>",
+          "desc": "bySession",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "TodoStore",
+      "desc": "Persistence contract for the agent's task list.\n\nScoped per session so concurrent runs never leak todos into each other.\nThe SDK ships an in-memory default; applications inject a durable store\n(e.g. backed by SQLite) without forking the tool.",
+      "methods": [
+        {
+          "sig": "list(sessionId: string): readonly TodoItem[]",
+          "desc": "Current task list for a session, in insertion order.",
+          "params": [
+            {
+              "n": "sessionId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "readonly TodoItem[]"
+        },
+        {
+          "sig": "replace(sessionId: string, todos: readonly TodoItem[]): void",
+          "desc": "Replace the entire task list for a session (whole-list semantics).",
+          "params": [
+            {
+              "n": "sessionId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "todos",
+              "t": "readonly TodoItem[]",
+              "r": true,
+              "d": "readonly TodoItem[]"
+            }
+          ],
+          "ret": "void"
+        },
+        {
+          "sig": "clear(sessionId: string): void",
+          "desc": "Drop the task list for a session.",
+          "params": [
+            {
+              "n": "sessionId",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "void"
+        }
+      ],
+      "props": []
     },
     {
       "type": "class",
@@ -38230,6 +49391,301 @@ window.PKG = [
             }
           ],
           "ret": "ToolDescriptionReport[]"
+        }
+      ]
+    }
+  ]
+},
+{
+  "id": "tools-browser",
+  "name": "@vinhnt-sdk/tools-browser",
+  "icon": "T",
+  "tag": "Core",
+  "desc": "tools-browser",
+  "deps": [
+    "guard",
+    "schema",
+    "tools"
+  ],
+  "exports": [
+    {
+      "type": "function",
+      "name": "createBrowserTools",
+      "desc": "Create the browser/computer-use tool set over an injected driver.\n\nTools: `browser_navigate` (external), `browser_snapshot` (read — content is\nsanitized/truncated through `ctx.sanitizeLimitChars`), `browser_click`\n(external), `browser_type` (external), `browser_close` (external, no-op when\nthe driver has no `close`). Risk `external` means the permission floor asks\non `acceptEdits`/`default` until an allow rule exists.",
+      "methods": [
+        {
+          "sig": "createBrowserTools(config: BrowserToolsConfig): readonly ToolDefinition<unknown, unknown>[]",
+          "desc": "Create the browser/computer-use tool set over an injected driver.\n\nTools: `browser_navigate` (external), `browser_snapshot` (read — content is\nsanitized/truncated through `ctx.sanitizeLimitChars`), `browser_click`\n(external), `browser_type` (external), `browser_close` (external, no-op when\nthe driver has no `close`). Risk `external` means the permission floor asks\non `acceptEdits`/`default` until an allow rule exists.",
+          "params": [
+            {
+              "n": "config",
+              "t": "BrowserToolsConfig",
+              "r": true,
+              "d": "BrowserToolsConfig"
+            }
+          ],
+          "ret": "readonly ToolDefinition<unknown, unknown>[]"
+        }
+      ],
+      "example": "```typescript\nconst tools = createBrowserTools({ driver });\nconst kernel = new AgentKernel({ tools: [...tools], model, store });\n```"
+    },
+    {
+      "type": "type",
+      "name": "BrowserToolsConfig",
+      "desc": "Configuration for {@link createBrowserTools}.",
+      "methods": [],
+      "props": [
+        {
+          "name": "driver",
+          "type": "BrowserDriver",
+          "required": true,
+          "desc": "The injected browser backend — required; there is no built-in driver."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "BrowserDriver",
+      "desc": "Injection seam for browser automation. Implement this over your backend of\nchoice and pass it to `createBrowserTools({ driver })`.",
+      "methods": [
+        {
+          "sig": "navigate(url: string, options: BrowserNavigateOptions | undefined): Promise<BrowserNavigationResult>",
+          "desc": "",
+          "params": [
+            {
+              "n": "url",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "options",
+              "t": "BrowserNavigateOptions | undefined",
+              "r": false,
+              "d": "BrowserNavigateOptions | undefined"
+            }
+          ],
+          "ret": "Promise<BrowserNavigationResult>"
+        },
+        {
+          "sig": "snapshot(): Promise<BrowserSnapshot>",
+          "desc": "",
+          "params": [],
+          "ret": "Promise<BrowserSnapshot>"
+        },
+        {
+          "sig": "click(selector: string): Promise<void>",
+          "desc": "",
+          "params": [
+            {
+              "n": "selector",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            }
+          ],
+          "ret": "Promise<void>"
+        },
+        {
+          "sig": "type(selector: string, text: string, options: BrowserTypeOptions | undefined): Promise<void>",
+          "desc": "",
+          "params": [
+            {
+              "n": "selector",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "text",
+              "t": "string",
+              "r": true,
+              "d": "string"
+            },
+            {
+              "n": "options",
+              "t": "BrowserTypeOptions | undefined",
+              "r": false,
+              "d": "BrowserTypeOptions | undefined"
+            }
+          ],
+          "ret": "Promise<void>"
+        },
+        {
+          "sig": "close(): Promise<void>",
+          "desc": "Optional cleanup — invoked by `browser_close` when the driver provides it.",
+          "params": [],
+          "ret": "Promise<void>"
+        }
+      ],
+      "props": []
+    },
+    {
+      "type": "type",
+      "name": "BrowserNavigateOptions",
+      "desc": "Options forwarded to {@link BrowserDriver.navigate}.",
+      "methods": [],
+      "props": [
+        {
+          "name": "waitUntil",
+          "type": "BrowserWaitUntil | undefined",
+          "required": false,
+          "desc": "Completion condition — semantics depend on the driver."
+        },
+        {
+          "name": "timeoutMs",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "Driver-specific navigation timeout in ms (driver decides defaults)."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "BrowserNavigationResult",
+      "desc": "Result of a successful navigation.",
+      "methods": [],
+      "props": [
+        {
+          "name": "url",
+          "type": "string",
+          "required": true,
+          "desc": "Final URL after redirects (driver-reported)."
+        },
+        {
+          "name": "title",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "status",
+          "type": "number | undefined",
+          "required": false,
+          "desc": "HTTP status of the main document when the driver exposes one."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "BrowserSnapshot",
+      "desc": "Page state captured by {@link BrowserDriver.snapshot}.",
+      "methods": [],
+      "props": [
+        {
+          "name": "url",
+          "type": "string",
+          "required": true,
+          "desc": ""
+        },
+        {
+          "name": "title",
+          "type": "string | undefined",
+          "required": false,
+          "desc": ""
+        },
+        {
+          "name": "content",
+          "type": "string",
+          "required": true,
+          "desc": "Serialized page content in whatever form the driver provides —\naccessibility tree, HTML, or markdown. Consumers treat it as opaque text."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "BrowserTypeOptions",
+      "desc": "Options forwarded to {@link BrowserDriver.type}.",
+      "methods": [],
+      "props": [
+        {
+          "name": "clear",
+          "type": "boolean | undefined",
+          "required": false,
+          "desc": "Clear the field before typing. Default: driver's behavior."
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "name": "BrowserWaitUntil",
+      "desc": "Browser driver seam (P2-8 / G7.3).\n\nThis package ships the TOOL LAYER only — no browser backend. Consumers\ninject any automation backend (Playwright, Puppeteer, raw CDP, a remote\nbrowser service) that implements {@link BrowserDriver}. Fail-closed by\ndefault: without a driver there are no browser tools to register.\nWhen navigation is considered complete — driver-defined capability, so the\nunion is open (`(string & {})`) and unknown values pass through to the\nbackend instead of being rejected here.",
+      "methods": [
+        {
+          "sig": "type BrowserWaitUntil = BrowserWaitUntil",
+          "desc": "Browser driver seam (P2-8 / G7.3).\n\nThis package ships the TOOL LAYER only — no browser backend. Consumers\ninject any automation backend (Playwright, Puppeteer, raw CDP, a remote\nbrowser service) that implements {@link BrowserDriver}. Fail-closed by\ndefault: without a driver there are no browser tools to register.\nWhen navigation is considered complete — driver-defined capability, so the\nunion is open (`(string & {})`) and unknown values pass through to the\nbackend instead of being rejected here.",
+          "params": []
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "createImageGenerationTool",
+      "desc": "Create a `generate_image` tool that POSTs to an OpenAI-compatible\n`/images/generations` endpoint. Risk `external` (permission floor asks by\ndefault); the run's abort signal is forwarded to `fetch`.",
+      "methods": [
+        {
+          "sig": "createImageGenerationTool(config: ImageGenerationConfig): ToolDefinition<unknown, unknown>",
+          "desc": "Create a `generate_image` tool that POSTs to an OpenAI-compatible\n`/images/generations` endpoint. Risk `external` (permission floor asks by\ndefault); the run's abort signal is forwarded to `fetch`.",
+          "params": [
+            {
+              "n": "config",
+              "t": "ImageGenerationConfig",
+              "r": true,
+              "d": "ImageGenerationConfig"
+            }
+          ],
+          "ret": "ToolDefinition<unknown, unknown>"
+        }
+      ],
+      "example": "```typescript\nconst tool = createImageGenerationTool({\n  baseUrl: process.env.IMAGE_API_BASE_URL!,\n  apiKey: process.env.IMAGE_API_KEY,\n  model: \"my-image-model\",\n});\n```"
+    },
+    {
+      "type": "type",
+      "name": "ImageGenerationConfig",
+      "desc": "Configuration for {@link createImageGenerationTool}.\n\nEverything time- or vendor-sensitive is injected: endpoint, model, key,\nextra params, and even the `fetch` implementation — nothing is hardcoded\n(AGENTS golden rule 2).",
+      "methods": [],
+      "props": [
+        {
+          "name": "baseUrl",
+          "type": "string",
+          "required": true,
+          "desc": "OpenAI-compatible images endpoint base (e.g. `https://api.openai.com/v1`).\nREQUIRED — this package ships no default URL. Trailing slashes are trimmed."
+        },
+        {
+          "name": "apiKey",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Bearer token; omit for unauthenticated/local gateways."
+        },
+        {
+          "name": "model",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Default model identifier (per-call `model` input overrides it)."
+        },
+        {
+          "name": "size",
+          "type": "string | undefined",
+          "required": false,
+          "desc": "Default image size (provider-specific string, e.g. `1024x1024`)."
+        },
+        {
+          "name": "defaultParams",
+          "type": "Record<string, unknown> | undefined",
+          "required": false,
+          "desc": "Extra body fields merged into every request (vendor-specific knobs)."
+        },
+        {
+          "name": "imageOutput",
+          "type": "\"url\" | \"base64\" | undefined",
+          "required": false,
+          "desc": "How to return generated images. `\"url\"` (default) prefers `url` and, when\nthe provider only returns `b64_json`, reports its size instead of the\npayload. `\"base64\"` returns the full `b64_json` data."
+        },
+        {
+          "name": "fetchImpl",
+          "type": "typeof fetch | undefined",
+          "required": false,
+          "desc": "Fetch override (tests, custom agents, instrumented HTTP). Default: global `fetch`."
         }
       ]
     }

@@ -131,31 +131,20 @@ const model = new OpenAICompatibleProvider({
 });
 ```
 
-## Provider Presets
+## Cấu hình provider tổng quát
 
-Sử dụng presets có sẵn cho các provider phổ biến:
+Package cung cấp provider OpenAI-compatible và factory preset có thể cấu hình. Preset riêng cho từng nhà cung cấp thuộc lớp ứng dụng.
 
 ```typescript
-import {
-  createDeepSeekProvider,
-  createAnthropicProvider,
-  createOllamaProvider,
-} from "@vinhnt-sdk/provider-openai-compatible";
+import { createProviderFromPreset } from "@vinhnt-sdk/provider-openai-compatible";
 
-// DeepSeek
-const deepseek = createDeepSeekProvider({
-  apiKey: process.env.DEEPSEEK_API_KEY!,
-});
-
-// Anthropic
-const anthropic = createAnthropicProvider({
-  apiKey: process.env.ANTHROPIC_API_KEY!,
-});
-
-// Ollama
-const ollama = createOllamaProvider({
-  model: "llama3",
-});
+const model = createProviderFromPreset({
+  name: process.env.MODEL_PROVIDER!,
+  baseUrl: process.env.MODEL_BASE_URL!,
+  defaultModel: process.env.MODEL_NAME!,
+  contextLimit: Number(process.env.MODEL_CONTEXT_LIMIT ?? 32000),
+  capabilities: { streaming: true, toolCalling: true },
+}, { apiKey: process.env.MODEL_API_KEY });
 ```
 
 ## Permission Rules

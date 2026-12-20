@@ -4,7 +4,7 @@ import type { ToolDefinition } from "@vinhnt-sdk/tools";
 export interface MemoryServiceSearchOptions {
   readonly limit?: number;
   readonly tier?: MemoryTier;
-  /** Optional vector query â€” used only when the backing store implements `searchSimilar`. */
+  /** Optional vector query — used only when the backing store implements `searchSimilar`. */
   readonly embedding?: number[];
   /** Visibility scope for cross-session recall. */
   readonly scope?: MemoryScopeFilter;
@@ -23,7 +23,7 @@ export interface MemoryService {
    * ADK `MemoryService.search` parity: keyword search over the session's
    * memories by default; when an `embedding` is supplied and the store
    * implements `searchSimilar`, vector search is used instead (the seam
-   * apps swap to plug in a real embedding backend â€” none is hardcoded).
+   * apps swap to plug in a real embedding backend — none is hardcoded).
    */
   search(query: string, sessionId: string, options?: MemoryServiceSearchOptions): Promise<MemoryServiceResult[]>;
 }
@@ -31,7 +31,7 @@ export interface MemoryService {
 /**
  * ADK-style `MemoryService` facade over the SDK `MemoryStore`.
  * Keeps apps decoupled from the raw store API so search backends can be
- * replaced (keyword â†’ vector) without touching call sites.
+ * replaced (keyword → vector) without touching call sites.
  */
 export function createMemoryService(store: MemoryStore): MemoryService {
   return {

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { RequestContext, RequestId, RunId, TraceId } from "@vinhnt-sdk/schema";
@@ -8,7 +8,7 @@ import { runLoop } from "../src/kernel/run-loop.js";
 import type { RunLoopDeps, RunLoopInput } from "../src/kernel/run-loop.js";
 import { ModelCaller } from "@vinhnt-sdk/llm";
 import { CircuitBreaker, PermissionGate, RunStateMachine, StepExecutor } from "@vinhnt-sdk/step-executor";
-import { ToolSaga, createWriteFileTool } from "@vinhnt-sdk/tools";
+import { FileReadTracker, ToolSaga, createReadFileTool, createWriteFileTool } from "@vinhnt-sdk/tools";
 import type { ToolDefinition } from "@vinhnt-sdk/tools";
 import { FakeRunEventStore } from "../src/fakes/fake-store.js";
 import { FakeModelProvider } from "../src/fakes/fake-model.js";
@@ -267,4 +267,94 @@ describe("E2E message → file creation (Definition of Done)", () => {
 
     expect(result.status).toBe("succeeded");
   });
+
+  it("C2. self-corrects the read-before-write precondition for an existing file", async () => {
+    writeFileSync(join(workspace, "index.html"), "old content");
+    const tracker = new FileReadTracker();
+    const model = new CapturingModel([
+      {
+        content: "",
+        finishReason: "tool-calls",
+        toolCalls: [{ id: "write-1", name: "write_file", args: { filePath: "index.html", content: HTML_CONTENT } }],
+      },
+      {
+        content: "",
+        finishReason: "tool-calls",
+        toolCalls: [{ id: "read-1", name: "read_file", args: { filePath: "index.html" } }],
+      },
+      {
+        content: "",
+        finishReason: "tool-calls",
+        toolCalls: [{ id: "write-2", name: "write_file", args: { filePath: "index.html", content: HTML_CONTENT } }],
+      },
+      { content: "File updated.", finishReason: "stop" },
+    ]);
+    const readTool = createReadFileTool(() => workspace, tracker);
+    const writeTool = createWriteFileTool(() => workspace, tracker);
+    const deps = makeDeps(model, [readTool, writeTool], stepEvents, { selfCorrectOnFailure: true });
+
+    const result = await runLoop(deps, makeInput(model, runEvents));
+
+    expect(readFileSync(join(workspace, "index.html"), "utf-8")).toBe(HTML_CONTENT);
+    expect(hasToolEvent(stepEvents, "tool.failed", "write_file")).toBe(true);
+    expect(hasToolEvent(stepEvents, "tool.self_correcting", "write_file")).toBe(true);
+    expect(hasToolEvent(stepEvents, "tool.completed", "read_file")).toBe(true);
+    expect(hasToolEvent(stepEvents, "tool.completed", "write_file")).toBe(true);
+    expect(result.status).toBe("succeeded");
+  });
+
+  it("D. model error finish reason cannot complete a no-tool run as succeeded", async () => {
+    const model = new CapturingModel([
+      { content: "I will create index.html for you.", finishReason: "error" },
+    ]);
+    const writeTool = createWriteFileTool(() => workspace);
+    const deps = makeDeps(model, [writeTool], stepEvents);
+
+    const result = await runLoop(deps, makeInput(model, runEvents));
+
+    expect(result.status).toBe("failed");
+    expect(result.error).toContain("finish_reason=error");
+    expect(existsSync(join(workspace, "index.html"))).toBe(false);
+    expect(runEvents.some((e) => e.type === "run.completed" && String(e.data.status) === "succeeded")).toBe(false);
+  });
+
+  it.each([
+    ["length", "partial response"],
+    ["content_filter", ""],
+    ["MALFORMED_FUNCTION_CALL", ""],
+    ["max_output_tokens", "partial response"],
+    ["max_completion_tokens", "partial response"],
+  ])("E. %s finish reason cannot complete a no-tool run as succeeded", async (finishReason, content) => {
+    const model = new CapturingModel([{ content, finishReason }]);
+    const writeTool = createWriteFileTool(() => workspace);
+    const deps = makeDeps(model, [writeTool], stepEvents);
+
+    const result = await runLoop(deps, makeInput(model, runEvents));
+
+    expect(result.status).toBe("failed");
+    expect(result.error).toContain(`finish_reason=${finishReason}`);
+    expect(existsSync(join(workspace, "index.html"))).toBe(false);
+    expect(runEvents.some((e) => e.type === "run.completed" && String(e.data.status) === "succeeded")).toBe(false);
+  });
+
+  it.each(["max_output_tokens", "max_completion_tokens"])(
+    "F. suppresses partial tool calls for %s finish reason",
+    async (finishReason) => {
+      const model = new CapturingModel([
+        {
+          content: "partial tool call",
+          finishReason,
+          toolCalls: [{ id: "partial-1", name: "write_file", args: { filePath: "index.html", content: "partial" } }],
+        },
+        { content: "I could not safely finish the file.", finishReason: "stop" },
+      ]);
+      const writeTool = createWriteFileTool(() => workspace);
+      const deps = makeDeps(model, [writeTool], stepEvents);
+
+      await runLoop(deps, makeInput(model, runEvents));
+
+      expect(existsSync(join(workspace, "index.html"))).toBe(false);
+      expect(hasToolEvent(stepEvents, "tool.invoked", "write_file")).toBe(false);
+    },
+  );
 });

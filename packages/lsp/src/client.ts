@@ -1,6 +1,6 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { createInterface, type Interface as ReadlineInterface } from "node:readline";
 import { KernelError, getLogger } from "@vinhnt-sdk/schema";
+import { encodeLspFrame, parseLspFrames } from "./framing.js";
 import type {
   JsonRpcRequest, JsonRpcResponse, JsonRpcNotification,
   LspInitializeResult, LspDiagnostic, LspDiagnosticParams,
@@ -25,9 +25,8 @@ export interface LspClientEvents {
 /** JSON-RPC client wrapping a single language server subprocess. */
 export class LspClient {
   private process: ChildProcess | null = null;
-  private rl: ReadlineInterface | null = null;
   private pending = new Map<number | string, { resolve: (v: unknown) => void; reject: (e: Error) => void; timer: ReturnType<typeof setTimeout> }>();
-  private buffer = "";
+  private buffer: Buffer = Buffer.alloc(0);
   private _connected = false;
   private _ready = false;
   private readonly events: LspClientEvents;
@@ -88,9 +87,11 @@ export class LspClient {
       // LSP servers often log debug info to stderr — ignore by default
     });
 
-    this.rl = createInterface({ input: this.process.stdout!, crlfDelay: Infinity });
-    this.rl.on("line", (line: string) => {
-      this.handleMessage(line);
+    // Raw bytes, not readline: readline strips CRLF, which the Content-Length
+    // header parser needs. parseLspFrames also handles UTF-8 byte lengths.
+    this.process.stdout!.on("data", (chunk: Buffer) => {
+      this.buffer = this.buffer.length === 0 ? chunk : Buffer.concat([this.buffer, chunk]);
+      this.drainMessages();
     });
 
     await this.initialize();
@@ -363,40 +364,22 @@ export class LspClient {
     if (!this.process?.stdin?.writable) {
       throw new KernelError("internal_error", "LSP server not connected");
     }
-    const json = JSON.stringify(msg);
-    const header = `Content-Length: ${Buffer.byteLength(json, "utf-8")}\r\n\r\n`;
-    this.process.stdin.write(header + json);
+    this.process.stdin.write(encodeLspFrame(msg));
   }
 
-  private handleMessage(line: string): void {
-    this.buffer += line;
+  private drainMessages(): void {
+    const { messages, rest } = parseLspFrames(this.buffer);
+    this.buffer = rest;
 
-    // LSP uses Content-Length headers
-    const lengthMatch = this.buffer.match(/Content-Length:\s*(\d+)/i);
-    if (!lengthMatch) return;
-
-    const contentLength = parseInt(lengthMatch[1]!, 10);
-    const headerEnd = this.buffer.indexOf("\r\n\r\n");
-    if (headerEnd === -1) return;
-
-    const contentStart = headerEnd + 4;
-    const content = this.buffer.slice(contentStart, contentStart + contentLength);
-
-    if (content.length < contentLength) return; // Wait for more data
-
-    this.buffer = this.buffer.slice(contentStart + contentLength);
-
-    try {
-      const msg = JSON.parse(content);
-
+    for (const msg of messages as Array<Record<string, unknown>>) {
       if (typeof msg.id !== "undefined" && "result" in msg) {
-        this.handleResponse(msg as JsonRpcResponse);
+        this.handleResponse(msg as unknown as JsonRpcResponse);
       } else if (typeof msg.id !== "undefined" && "error" in msg) {
-        this.handleError(msg as JsonRpcResponse);
+        this.handleError(msg as unknown as JsonRpcResponse);
       } else if (msg.method) {
-        this.handleNotification(msg as JsonRpcNotification);
+        this.handleNotification(msg as unknown as JsonRpcNotification);
       }
-    } catch { /* malformed JSON — skip */ }
+    }
   }
 
   private handleResponse(msg: JsonRpcResponse): void {

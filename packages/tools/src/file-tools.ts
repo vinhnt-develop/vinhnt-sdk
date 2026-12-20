@@ -1,5 +1,5 @@
 import { readFile, writeFile, readdir, stat, mkdir, realpath, rename, rm } from "node:fs/promises";
-import { join, relative, resolve, sep, dirname, basename } from "node:path";
+import { join, relative, resolve, sep, dirname, basename, isAbsolute } from "node:path";
 import type { ToolContext } from "./index.js";
 import type { FileReadTracker } from "./read-tracker.js";
 import { generateDiff, defineTool } from "./index.js";
@@ -112,6 +112,10 @@ async function atomicWriteFile(filePath: string, content: string): Promise<void>
 function isWithinWorkspace(target: string, workspace: string): boolean {
   const rel = relative(workspace, resolve(target));
   if (rel === "") return true;
+  // On Windows, `relative()` returns an absolute path when the two paths are on
+  // different drives (e.g. "C:\\Windows" from workspace "D:\\ws"). Such a value
+  // has no ".." prefix and would otherwise be treated as inside the workspace.
+  if (isAbsolute(rel)) return false;
   return !rel.startsWith("..") && !rel.split(sep).includes("..");
 }
 

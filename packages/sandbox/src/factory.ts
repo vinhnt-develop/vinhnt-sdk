@@ -21,7 +21,9 @@ export type SandboxBackends = Record<SandboxScope, SandboxBackendFactory | undef
  * @returns ProcessSandbox instance for the requested scope.
  */
 export function createSandbox(config: SandboxConfig, backends: SandboxBackends = {}): ProcessSandbox {
-  const scope: SandboxScope = config.scope ?? "host";
+  // Secure default: never silently fall back to "host" (no isolation) when the
+  // caller did not choose a scope.
+  const scope: SandboxScope = config.scope ?? "process";
   const factory = backends[scope];
   if (!factory) {
     const availableScopes = Object.keys(backends).filter((s) => backends[s] !== undefined);
