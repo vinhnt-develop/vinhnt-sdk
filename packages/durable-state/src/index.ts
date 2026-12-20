@@ -159,6 +159,12 @@ export {
   createInMemoryBinaryAttachmentStore,
 } from "./attachment/attachment-ref.js";
 
+// ===== Bridges (kernel RunEventStore ↔ Checkpointer) =====
+export {
+  withCheckpointer,
+  type CheckpointerRunEventStoreOptions,
+} from "./bridge/run-event-store.js";
+
 // ===== Errors =====
 export type { DurableStateDomain, DurableStateCategory } from "./errors.js";
 export {
