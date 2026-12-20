@@ -1,7 +1,7 @@
 ---
 title: "@vinhnt-sdk/mcp"
 description: "MCP client for Model Context Protocol 2026-07-28"
-version: "0.26.9"
+version: "0.27.0"
 lang: "en"
 type: "reference"
 category: "API Reference"

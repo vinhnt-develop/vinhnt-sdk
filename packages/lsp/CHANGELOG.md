@@ -1,5 +1,14 @@
 # @vinhnt-sdk/lsp
 
+## 0.27.0
+
+### Patch Changes
+
+- Updated dependencies [47649d6]
+- Updated dependencies [a139b89]
+  - @vinhnt-sdk/tools@0.27.0
+  - @vinhnt-sdk/schema@0.27.0
+
 ## 0.26.9
 
 ### Patch Changes

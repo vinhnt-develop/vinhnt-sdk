@@ -1,5 +1,20 @@
 # @vinhnt-sdk/step-executor
 
+## 0.27.0
+
+### Patch Changes
+
+- a139b89: Write-ahead saga: a tool invocation is recorded before execution and its compensation is registered the moment the tool declares it, so a tool that crashes after side effects can still be rolled back. A step is only rolled back when self-correction did not recover it, and rollback failures are surfaced through `RollbackReport` instead of being swallowed.
+- Updated dependencies [47649d6]
+- Updated dependencies [a139b89]
+  - @vinhnt-sdk/tools@0.27.0
+  - @vinhnt-sdk/llm@0.27.0
+  - @vinhnt-sdk/event@0.27.0
+  - @vinhnt-sdk/guard@0.27.0
+  - @vinhnt-sdk/permission@0.27.0
+  - @vinhnt-sdk/schema@0.27.0
+  - @vinhnt-sdk/session@0.27.0
+
 ## 0.26.9
 
 ### Patch Changes

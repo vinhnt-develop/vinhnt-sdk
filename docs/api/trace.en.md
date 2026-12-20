@@ -4,7 +4,7 @@ description: "Telemetry, timeline, cost tracking"
 lang: "en"
 type: "reference"
 category: "API Reference"
-version: "0.26.9"
+version: "0.27.0"
 sidebarLabel: "trace"
 ---
 

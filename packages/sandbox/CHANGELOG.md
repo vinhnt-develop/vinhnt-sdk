@@ -1,5 +1,13 @@
 # @vinhnt-sdk/sandbox
 
+## 0.27.0
+
+### Patch Changes
+
+- 9caf645: Fix Windows command execution: `echo`, `dir` and other cmd builtins were passed to `execFile` as if they were executables, failing with an empty exit 1. Simple builtin commands now run through `cmd.exe /c` (compound commands keep the original target so the shell cannot smuggle a second command), and spawn failures surface their message in `stderr` instead of being swallowed.
+- @vinhnt-sdk/guard@0.27.0
+  - @vinhnt-sdk/schema@0.27.0
+
 ## 0.26.9
 
 ### Patch Changes

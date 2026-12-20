@@ -1,5 +1,16 @@
 # @vinhnt-sdk/durable-state
 
+## 0.27.0
+
+### Minor Changes
+
+- aa72b6c: Durable-state hardening: `BaseCheckpointer` (implement 3 storage primitives, inherit checkpoint semantics) so applications can validate their own SQLite/Postgres/Redis adapters instead of the SDK shipping database-specific ones; `FileCheckpointer` as the reference durable adapter (atomic JSON); `getWrites`/`clearWrites` with executor replay of pending writes on resume; `fork()` for time-travel branches; `put()` assigns a `checkpointId` when missing; and checkpoint lineage fixes (the pre-checkpoint keeps the running node so a crash retries it, post-checkpoints chain `parentConfig`, and resume no longer reuses the source `checkpointId`). `SessionStoreCheckpointer.putWrites` is now implemented instead of a no-op.
+
+### Patch Changes
+
+- @vinhnt-sdk/schema@0.27.0
+  - @vinhnt-sdk/session@0.27.0
+
 ## 0.26.9
 
 ### Patch Changes

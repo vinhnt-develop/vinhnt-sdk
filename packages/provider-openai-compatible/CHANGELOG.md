@@ -1,5 +1,13 @@
 # @vinhnt-sdk/provider-openai-compatible
 
+## 0.27.0
+
+### Patch Changes
+
+- @vinhnt-sdk/config@0.27.0
+  - @vinhnt-sdk/guard@0.27.0
+  - @vinhnt-sdk/schema@0.27.0
+
 ## 0.26.9
 
 ### Patch Changes

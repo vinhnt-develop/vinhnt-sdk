@@ -1,7 +1,7 @@
 ---
 title: "@vinhnt-sdk/knowledge"
 description: "Memory, context compression, and prompt building for agentic workflows"
-version: "0.26.9"
+version: "0.27.0"
 lang: "en"
 type: "reference"
 category: "API Reference"

@@ -4,7 +4,7 @@ description: "Redact bí mật và phát hiện injection"
 lang: "vi"
 type: "reference"
 category: "API Reference"
-version: "0.26.9"
+version: "0.27.0"
 sidebarLabel: "security"
 ---
 

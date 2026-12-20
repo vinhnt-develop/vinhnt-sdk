@@ -5,7 +5,7 @@ lang: en
 type: "reference"
 category: "API Reference"
 sidebarLabel: guard
-version: "0.26.9"
+version: "0.27.0"
 ---
 
 # @vinhnt-sdk/guard

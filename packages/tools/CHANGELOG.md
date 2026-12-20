@@ -1,5 +1,16 @@
 # @vinhnt-sdk/tools
 
+## 0.27.0
+
+### Patch Changes
+
+- 47649d6: `ToolSaga` rollback hardening: compensations are retried once with backoff, timeout timers are cleared, and `rollbackStep`/`rollbackAll` return a structured `RollbackReport` (`rolledBack` + `failures`) instead of swallowing compensation errors in a log line.
+- a139b89: Write-ahead saga: a tool invocation is recorded before execution and its compensation is registered the moment the tool declares it, so a tool that crashes after side effects can still be rolled back. A step is only rolled back when self-correction did not recover it, and rollback failures are surfaced through `RollbackReport` instead of being swallowed.
+- Updated dependencies [9caf645]
+  - @vinhnt-sdk/sandbox@0.27.0
+  - @vinhnt-sdk/guard@0.27.0
+  - @vinhnt-sdk/schema@0.27.0
+
 ## 0.26.9
 
 ### Patch Changes
