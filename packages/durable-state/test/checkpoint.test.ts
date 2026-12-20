@@ -14,7 +14,7 @@ import {
   deserializeSnapshot,
 } from "../src/state/checkpoint.js";
 import type { GraphConfig, StateSnapshot } from "../src/state/checkpoint.js";
-import { runCheckpointerConformance } from "../src/testing/index.js";
+import { runCheckpointerConformance } from "./helpers/conformance.js";
 
 const baseConfig: GraphConfig = {
   threadId: "thread_1",

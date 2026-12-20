@@ -1,5 +1,5 @@
-import type { Checkpointer, GraphConfig, StateSnapshot } from "../state/checkpoint.js";
-import { createSnapshot } from "../state/checkpoint.js";
+import type { Checkpointer, GraphConfig, StateSnapshot } from "../../src/state/checkpoint.js";
+import { createSnapshot } from "../../src/state/checkpoint.js";
 
 export interface CheckpointerConformanceOptions {
   /** Create a fresh handle to the adapter under test. */
