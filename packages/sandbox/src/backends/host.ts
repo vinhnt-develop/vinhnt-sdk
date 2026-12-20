@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import type { SandboxConfig, SandboxResult, ProcessSandbox, ProcessSandboxExecuteOptions } from "../types.js";
-import { parseCommand } from "../shell-parser.js";
+import { parseCommand, resolveShellTarget } from "../shell-parser.js";
 import { treeKillSpawnOptions } from "../kill-tree.js";
 import { withTimeoutAndAbort } from "../timeout.js";
 import { sanitizeEnv } from "@vinhnt-sdk/guard";
@@ -12,7 +12,7 @@ class HostSandbox implements ProcessSandbox {
     const start = Date.now();
 
     return new Promise((resolve) => {
-      const parsed = parseCommand(options.command);
+      const parsed = resolveShellTarget(parseCommand(options.command), options.command);
       const child = execFile(
         parsed.file,
         parsed.args,
@@ -30,8 +30,11 @@ class HostSandbox implements ProcessSandbox {
           const durationMs = Date.now() - start;
           if (err) {
             const exitCode = typeof err.code === "number" ? err.code : 1;
+            // Never swallow a spawn failure (ENOENT, EACCES...) into an empty
+            // exit 1: consumers need the reason.
+            const errText = String(stderr ?? "") || (typeof err.code === "string" ? err.message : "");
             resolve({
-              result: { stdout: String(stdout ?? ""), stderr: String(stderr ?? ""), exitCode },
+              result: { stdout: String(stdout ?? ""), stderr: errText, exitCode },
               exitCode,
               durationMs,
               timedOut: handle.timedOut,

@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { realpath } from "node:fs/promises";
 import { relative, isAbsolute } from "node:path";
 import type { SandboxConfig, SandboxResult, ProcessSandbox, ProcessSandboxExecuteOptions } from "../types.js";
-import { parseCommand } from "../shell-parser.js";
+import { parseCommand, resolveShellTarget } from "../shell-parser.js";
 import { treeKillSpawnOptions } from "../kill-tree.js";
 import { withTimeoutAndAbort } from "../timeout.js";
 
@@ -113,9 +113,10 @@ class ProcessSandboxImpl implements ProcessSandbox {
     const maxBuffer = 10 * 1024 * 1024;
 
     return new Promise((resolve) => {
+      const target = resolveShellTarget(parsed, options.command);
       const child = execFile(
-        parsed.file,
-        [...execArgs, ...parsed.args],
+        target.file,
+        target === parsed ? [...execArgs, ...parsed.args] : target.args,
         {
           cwd: options.cwd,
           maxBuffer,
@@ -129,8 +130,10 @@ class ProcessSandboxImpl implements ProcessSandbox {
           const durationMs = Date.now() - start;
           if (err) {
             const exitCode = typeof err.code === "number" ? err.code : 1;
+            // Surface spawn failures instead of an empty exit 1.
+            const errText = String(stderr ?? "") || (typeof err.code === "string" ? err.message : "");
             resolve({
-              result: { stdout: String(stdout ?? ""), stderr: String(stderr ?? ""), exitCode },
+              result: { stdout: String(stdout ?? ""), stderr: errText, exitCode },
               exitCode, durationMs, timedOut: handle.timedOut,
             });
           } else {

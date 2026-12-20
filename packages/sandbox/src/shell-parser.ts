@@ -37,3 +37,37 @@ export function parseCommand(cmd: string): { file: string; args: string[] } {
   if (tokens.length === 0) return { file: "", args: [] };
   return { file: tokens[0]!, args: tokens.slice(1) };
 }
+
+/** Windows commands handled by cmd.exe itself (no executable on disk). */
+const WINDOWS_SHELL_BUILTINS = new Set([
+  "echo", "dir", "type", "copy", "move", "del", "set", "cd", "chdir",
+  "cls", "ver", "vol", "md", "mkdir", "rd", "rmdir", "ren", "rename",
+  "pause", "title", "color",
+]);
+
+function baseName(file: string): string {
+  return (file.split("/").pop()?.split("\\").pop() ?? file)
+    .toLowerCase()
+    .replace(/\.exe$/, "");
+}
+
+/**
+ * Resolve what to actually execute. On Windows, shell builtins (`echo`, `dir`,
+ * …) are not files, so `execFile("echo", …)` fails with ENOENT. Route ONLY a
+ * simple builtin command (no shell operators) through `cmd.exe /c`; anything
+ * containing `& | ; < > ^ ( )` keeps the original target so the shell cannot
+ * be used to smuggle a second command past a base-name allowlist.
+ */
+export function resolveShellTarget(
+  parsed: { file: string; args: string[] },
+  command: string,
+  platform: NodeJS.Platform = process.platform,
+): { file: string; args: string[] } {
+  if (platform !== "win32") return parsed;
+  if (!WINDOWS_SHELL_BUILTINS.has(baseName(parsed.file))) return parsed;
+  if (/[&|;<>^()]/.test(command)) return parsed;
+  return {
+    file: process.env.ComSpec ?? "cmd.exe",
+    args: ["/d", "/s", "/c", command],
+  };
+}

@@ -1,5 +1,32 @@
 import { describe, it, expect } from "vitest";
-import { parseCommand } from "../src/shell-parser.js";
+import { parseCommand, resolveShellTarget } from "../src/shell-parser.js";
+
+describe("resolveShellTarget", () => {
+  it("routes a simple Windows builtin through cmd.exe", () => {
+    const command = "echo hello";
+    const target = resolveShellTarget(parseCommand(command), command, "win32");
+    expect(target.file.toLowerCase()).toMatch(/cmd\.exe|comspec/);
+    expect(target.args).toEqual(["/d", "/s", "/c", command]);
+  });
+
+  it("does not route compound commands (no second command via the shell)", () => {
+    const command = "echo hi && node -e 1";
+    const parsed = parseCommand(command);
+    expect(resolveShellTarget(parsed, command, "win32")).toEqual(parsed);
+  });
+
+  it("leaves real executables untouched", () => {
+    const command = "node -v";
+    const parsed = parseCommand(command);
+    expect(resolveShellTarget(parsed, command, "win32")).toEqual(parsed);
+  });
+
+  it("is a no-op outside Windows", () => {
+    const command = "echo hello";
+    const parsed = parseCommand(command);
+    expect(resolveShellTarget(parsed, command, "linux")).toEqual(parsed);
+  });
+});
 
 describe("parseCommand", () => {
   it("splits simple unquoted commands", () => {
