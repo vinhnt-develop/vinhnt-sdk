@@ -303,9 +303,9 @@ export interface AgentKernelConfig {
   /** Model routing configuration for multi-model setups. */
   readonly modelRouting?: ModelRoutingConfig;
   /** Input guardrails — run before model calls. */
-  readonly inputGuardrails?: readonly import("@vinhnt-sdk/guardrails").Guardrail[];
+  readonly inputGuardrails?: readonly import("@vinhnt-sdk/guard").Guardrail[];
   /** Output guardrails — run after model responses. */
-  readonly outputGuardrails?: readonly import("@vinhnt-sdk/guardrails").Guardrail[];
+  readonly outputGuardrails?: readonly import("@vinhnt-sdk/guard").Guardrail[];
   /**
    * P3.1: monotonic tool guards — evaluated before each tool execution.
    * `deny` fails the call; `escalate` forces a user approval ask.

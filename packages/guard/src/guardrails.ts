@@ -8,7 +8,7 @@
  * @packageDocumentation
  */
 
-import type { GuardDecision } from "@vinhnt-sdk/guard";
+import type { GuardDecision } from "./circuit-breaker.js";
 
 // ---------------------------------------------------------------------------
 // Types

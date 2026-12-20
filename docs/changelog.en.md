@@ -18,7 +18,7 @@ sidebarPosition: 1
 - `CircuitBreakerOpenError` — extends `VntError` with `code: "CIRCUIT_BREAKER_OPEN"`, retryable
 - `CostMeter` — renamed from `TokenMeter` in trace package (tracks actual usage + cost)
 - `StreamChunkEvent` — named interface for `fromOpenAIStreamChunk` return type
-- `SecretPattern` — now exported from `@vinhnt-sdk/security`
+- `SecretPattern` — now exported from `@vinhnt-sdk/guard`
 - `streamWithReplayMixin` — shared mixin for event bus replay
 - `approximateTokens` — shared utility in `@vinhnt-sdk/knowledge/token-utils`
 - Config tests: `parseEnvFile`, `resolveCredentialMultiLayer`, `mergeLayers`

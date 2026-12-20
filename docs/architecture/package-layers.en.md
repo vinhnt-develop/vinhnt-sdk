@@ -9,7 +9,7 @@ sidebarPosition: 4
 
 # Packages
 
-The monorepo currently has **23 packages**. This grouping helps consumers choose packages by role; it does not mean every consumer must directly install every foundational package. Install the entry points you use and let the package manager resolve transitive dependencies.
+The monorepo currently has **18 packages**. This grouping helps consumers choose packages by role; it does not mean every consumer must directly install every foundational package. Install the entry points you use and let the package manager resolve transitive dependencies.
 
 ## Foundational runtime
 

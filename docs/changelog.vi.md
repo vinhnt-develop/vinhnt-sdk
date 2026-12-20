@@ -17,7 +17,7 @@ sidebarPosition: 1
 - `ToolTimeoutError` — kế thừa `VntError` với `code: "TOOL_TIMEOUT"`, không retry
 - `CostMeter` — đổi tên từ `TokenMeter` trong package trace (theo dõi usage + cost thực tế)
 - `StreamChunkEvent` — interface đặt tên cho kiểu trả về của `fromOpenAIStreamChunk`
-- `SecretPattern` — giờ export từ `@vinhnt-sdk/security`
+- `SecretPattern` — giờ export từ `@vinhnt-sdk/guard`
 - `streamWithReplayMixin` — mixin chia sẻ cho event bus replay
 - `approximateTokens` — tiện ích chia sẻ trong `@vinhnt-sdk/knowledge/token-utils`
 - Tests config: `parseEnvFile`, `resolveCredentialMultiLayer`, `mergeLayers`

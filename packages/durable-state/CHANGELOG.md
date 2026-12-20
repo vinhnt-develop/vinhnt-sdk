@@ -1,5 +1,12 @@
 # @vinhnt-sdk/durable-state
 
+## 0.28.0
+
+### Patch Changes
+
+- @vinhnt-sdk/session@0.28.0
+  - @vinhnt-sdk/schema@0.28.0
+
 ## 0.27.0
 
 ### Minor Changes

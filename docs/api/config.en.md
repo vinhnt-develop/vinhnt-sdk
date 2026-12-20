@@ -2,7 +2,7 @@
 title: "@vinhnt-sdk/config"
 description: "Credentials, env resolution, settings"
 lang: "en"
-version: "0.27.0"
+version: "0.28.0"
 type: "reference"
 category: "API Reference"
 sidebarLabel: "config"

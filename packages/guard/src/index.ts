@@ -27,3 +27,18 @@ export {
 export type { SecretRedactorConfig, SecretPattern } from "./secret-redactor.js";
 export { sanitizeForLLM, validateToolOutput, detectInjectionPatterns } from "./input-sanitizer.js";
 export { sanitizeEnv } from "./env-sanitizer.js";
+
+// Re-export guardrail tripwires (merged from @vinhnt-sdk/guardrails)
+export {
+  runGuardrails,
+  maxLengthGuardrail,
+  blocklistGuardrail,
+  secretDetectionGuardrail,
+} from "./guardrails.js";
+export type {
+  Guardrail,
+  GuardrailContext,
+  GuardrailResult,
+  GuardrailScope,
+  GuardrailPriority,
+} from "./guardrails.js";

@@ -1,7 +1,7 @@
 ---
 title: "@vinhnt-sdk/core"
 description: "AgentKernel, quản lý plugin, điều phối"
-version: "0.27.0"
+version: "0.28.0"
 lang: "vi"
 type: "reference"
 category: "API Reference"
@@ -223,7 +223,7 @@ Module cốt lõi phụ thuộc vào các gói sau của vinhnt-sdk:
 | `@vinhnt-sdk/step-executor` | Engine thực thi từng bước |
 | `@vinhnt-sdk/event` | Kiểu và giao diện sự kiện |
 | `@vinhnt-sdk/knowledge` | Tích hợp cơ sở tri thức |
-| `@vinhnt-sdk/security` | Chính sách và kiểm tra bảo mật |
+| `@vinhnt-sdk/guard` | Chính sách và kiểm tra bảo mật |
 
 ---
 

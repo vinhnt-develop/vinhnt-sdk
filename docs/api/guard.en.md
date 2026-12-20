@@ -5,7 +5,7 @@ lang: en
 type: "reference"
 category: "API Reference"
 sidebarLabel: guard
-version: "0.27.0"
+version: "0.28.0"
 ---
 
 # @vinhnt-sdk/guard
@@ -217,7 +217,7 @@ async function safeToolCall(toolId, toolFn) {
 
 ## Security Re-exports
 
-The guard package now includes security utilities (merged from `@vinhnt-sdk/security`):
+The guard package now includes security utilities (merged from `@vinhnt-sdk/guard`):
 
 ### `redactSecrets(text)`
 

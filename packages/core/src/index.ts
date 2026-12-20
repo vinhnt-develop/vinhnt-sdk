@@ -119,6 +119,9 @@ export type { PluginManifest, PluginContext, PluginHooks, Plugin, Disposable, Pl
 export { createDisposable } from "./plugin.js";
 export { DefaultPluginManager } from "./plugin/manager.js";
 export type { PluginManagerConfig } from "./plugin/manager.js";
+// Plugin registry + definePlugin (merged from @vinhnt-sdk/plugin)
+export { InMemoryPluginRegistry, definePlugin } from "./plugin/registry.js";
+export type { PluginRegistry, DefinePluginOptions } from "./plugin/registry.js";
 
 export type { ContextSourceValue, ContextSourceKey, ContextSnapshot, SystemContext, ReconcileResult, ContextRegistry } from "./system-context/types.js";
 export { createContextRegistry } from "./system-context/registry.js";
@@ -172,13 +175,13 @@ export type { GuardDecision, ToolGuard, ToolGuardContext, ToolGuardInput, ToolGu
 
 // === Workflow ===
 
-export { parallel, sequential, conditional } from "@vinhnt-sdk/workflow";
-export type { WorkflowStep, WorkflowContext, StepResult, ConditionalBranch } from "@vinhnt-sdk/workflow";
+export { parallel, sequential, conditional } from "./workflow/primitives.js";
+export type { WorkflowStep, WorkflowContext, StepResult, ConditionalBranch } from "./workflow/primitives.js";
 
 // === Guardrails ===
 
-export { runGuardrails, maxLengthGuardrail, blocklistGuardrail, secretDetectionGuardrail } from "@vinhnt-sdk/guardrails";
-export type { Guardrail, GuardrailContext, GuardrailResult, GuardrailScope } from "@vinhnt-sdk/guardrails";
+export { runGuardrails, maxLengthGuardrail, blocklistGuardrail, secretDetectionGuardrail } from "@vinhnt-sdk/guard";
+export type { Guardrail, GuardrailContext, GuardrailResult, GuardrailScope } from "@vinhnt-sdk/guard";
 
 // === Essential schema types ===
 

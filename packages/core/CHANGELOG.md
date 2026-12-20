@@ -1,5 +1,34 @@
 # @vinhnt-sdk/core
 
+## 0.28.0
+
+### Minor Changes
+
+- Consolidate the package set from 23 to 18 publishable packages (API of the removed packages is re-exported by their new home):
+  
+  - `workflow` primitives now live in `@vinhnt-sdk/core` (`core/src/workflow/primitives.ts`).
+  - `plugin` registry + `definePlugin` now live in `@vinhnt-sdk/core` (`core/src/plugin/registry.ts`).
+  - `guardrails` tripwires now live in `@vinhnt-sdk/guard` (`guard/src/guardrails.ts`).
+  - `security` was already a shim over `guard` and is removed.
+  - `test-utils` stays a private dev-only workspace package (never published again).
+  
+  `@vinhnt-sdk/{workflow,plugin,security,guardrails}` will be npm-deprecated pointing at their replacement. Migration is import-only for consumers.
+
+### Patch Changes
+
+- Updated dependencies
+  - @vinhnt-sdk/guard@0.28.0
+  - @vinhnt-sdk/sandbox@0.28.0
+  - @vinhnt-sdk/session@0.28.0
+  - @vinhnt-sdk/step-executor@0.28.0
+  - @vinhnt-sdk/tools@0.28.0
+  - @vinhnt-sdk/llm@0.28.0
+  - @vinhnt-sdk/event@0.28.0
+  - @vinhnt-sdk/knowledge@0.28.0
+  - @vinhnt-sdk/permission@0.28.0
+  - @vinhnt-sdk/schema@0.28.0
+  - @vinhnt-sdk/trace@0.28.0
+
 ## 0.27.0
 
 ### Patch Changes

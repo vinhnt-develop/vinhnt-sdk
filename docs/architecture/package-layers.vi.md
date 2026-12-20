@@ -9,7 +9,7 @@ sidebarPosition: 4
 
 # Các package
 
-Monorepo hiện có **23 package**. Bảng này chia theo vai trò để giúp chọn package; đây là phân nhóm hướng dẫn, không khẳng định mọi consumer phải cài trực tiếp tất cả package Core. Cài entry point bạn dùng và để package manager giải quyết dependency bắc cầu.
+Monorepo hiện có **18 package**. Bảng này chia theo vai trò để giúp chọn package; đây là phân nhóm hướng dẫn, không khẳng định mọi consumer phải cài trực tiếp tất cả package Core. Cài entry point bạn dùng và để package manager giải quyết dependency bắc cầu.
 
 ## Runtime nền tảng
 

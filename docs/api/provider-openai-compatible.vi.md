@@ -1,7 +1,7 @@
 ---
 title: "@vinhnt-sdk/provider-openai-compatible"
 description: "Provider OpenAI-compatible và generic preset factory"
-version: "0.27.0"
+version: "0.28.0"
 lang: "vi"
 type: "reference"
 category: "API Reference"

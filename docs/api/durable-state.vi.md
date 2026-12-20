@@ -5,7 +5,7 @@ lang: vi
 type: "reference"
 category: "API Reference"
 sidebarLabel: durable-state
-version: "0.27.0"
+version: "0.28.0"
 ---
 
 # @vinhnt-sdk/durable-state
@@ -17,7 +17,7 @@ Gói này mang **trạng thái có thể checkpoint** đến vinhnt-sdk như m�
 
 ## Tại sao là gói riêng?
 
-- `@vinhnt-sdk/workflow` là các nguyên thủy orchestration nhẹ (`parallel`, `sequential`, `conditional`) — không có trạng thái, không có checkpointing.
+- `@vinhnt-sdk/core` là các nguyên thủy orchestration nhẹ (`parallel`, `sequential`, `conditional`) — không có trạng thái, không có checkpointing.
 - Một gói riêng giữ mô hình immutable-delta + reducer-per-channel được tách biệt rõ ràng khỏi `SessionRuntimeState` có thể biến đổi được của vinhnt.
 - Gói này phụ thuộc nhẹ (chỉ `@vinhnt-sdk/schema`; `@vinhnt-sdk/session` là peer dep tùy chọn), nên người dùng chỉ cài khi cần durable state.
 

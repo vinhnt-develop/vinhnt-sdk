@@ -15,8 +15,8 @@ import type { CircuitBreaker, CircuitBreakerOpenError } from "@vinhnt-sdk/step-e
 import type { RunStateMachine } from "@vinhnt-sdk/step-executor";
 import { evaluateStopConditions, buildJudgeMessages, parseJudgeVerdict } from "@vinhnt-sdk/step-executor";
 import type { StopCondition, StepVerificationContext, TerminationPolicy, ToolCallOutcome } from "@vinhnt-sdk/step-executor";
-import type { Guardrail, GuardrailResult } from "@vinhnt-sdk/guardrails";
-import { runGuardrails } from "@vinhnt-sdk/guardrails";
+import type { Guardrail, GuardrailResult } from "@vinhnt-sdk/guard";
+import { runGuardrails } from "@vinhnt-sdk/guard";
 import type { RecentCall } from "@vinhnt-sdk/guard";
 import type { z } from "zod";
 import type { ResponseFormat } from "@vinhnt-sdk/schema";

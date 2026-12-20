@@ -53,9 +53,6 @@ importers:
       '@vinhnt-sdk/guard':
         specifier: workspace:*
         version: link:../guard
-      '@vinhnt-sdk/guardrails':
-        specifier: workspace:*
-        version: link:../guardrails
       '@vinhnt-sdk/knowledge':
         specifier: workspace:*
         version: link:../knowledge
@@ -83,9 +80,6 @@ importers:
       '@vinhnt-sdk/trace':
         specifier: workspace:*
         version: link:../trace
-      '@vinhnt-sdk/workflow':
-        specifier: workspace:*
-        version: link:../workflow
       zod:
         specifier: ^4.4.3
         version: 4.4.3
@@ -125,26 +119,13 @@ importers:
         specifier: ^3.2.7
         version: 3.2.7(@types/debug@4.1.13)(@types/node@26.1.2)(jiti@2.7.0)(lightningcss@1.32.0)(tsx@4.23.10)(yaml@2.9.1)
 
-  packages/guardrails:
-    dependencies:
-      '@vinhnt-sdk/guard':
-        specifier: workspace:*
-        version: link:../guard
-      '@vinhnt-sdk/schema':
-        specifier: workspace:*
-        version: link:../schema
-    devDependencies:
-      vitest:
-        specifier: ^3.2.7
-        version: 3.2.7(@types/debug@4.1.13)(@types/node@26.1.2)(jiti@2.7.0)(lightningcss@1.32.0)(tsx@4.23.10)(yaml@2.9.1)
-
   packages/knowledge:
     dependencies:
       '@vinhnt-sdk/schema':
         specifier: workspace:*
         version: link:../schema
       '@vinhnt-sdk/tools':
-        specifier: workspace:>=0.26.7
+        specifier: workspace:^
         version: link:../tools
 
   packages/llm:
@@ -190,12 +171,6 @@ importers:
         specifier: workspace:*
         version: link:../schema
 
-  packages/plugin:
-    dependencies:
-      '@vinhnt-sdk/core':
-        specifier: workspace:*
-        version: link:../core
-
   packages/provider-openai-compatible:
     dependencies:
       '@vinhnt-sdk/config':
@@ -222,12 +197,6 @@ importers:
       zod:
         specifier: ^4.4.3
         version: 4.4.3
-
-  packages/security:
-    dependencies:
-      '@vinhnt-sdk/guard':
-        specifier: workspace:*
-        version: link:../guard
 
   packages/session:
     dependencies:
@@ -303,16 +272,6 @@ importers:
         version: 3.2.7(@types/debug@4.1.13)(@types/node@26.1.2)(jiti@2.7.0)(lightningcss@1.32.0)(tsx@4.23.10)(yaml@2.9.1)
 
   packages/trace:
-    dependencies:
-      '@vinhnt-sdk/schema':
-        specifier: workspace:*
-        version: link:../schema
-    devDependencies:
-      vitest:
-        specifier: ^3.2.7
-        version: 3.2.7(@types/debug@4.1.13)(@types/node@26.1.2)(jiti@2.7.0)(lightningcss@1.32.0)(tsx@4.23.10)(yaml@2.9.1)
-
-  packages/workflow:
     dependencies:
       '@vinhnt-sdk/schema':
         specifier: workspace:*

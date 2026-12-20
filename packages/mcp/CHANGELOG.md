@@ -1,5 +1,12 @@
 # @vinhnt-sdk/mcp
 
+## 0.28.0
+
+### Patch Changes
+
+- @vinhnt-sdk/tools@0.28.0
+  - @vinhnt-sdk/schema@0.28.0
+
 ## 0.27.0
 
 ### Patch Changes

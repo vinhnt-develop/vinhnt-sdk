@@ -9,7 +9,7 @@
 
 `vinhnt-sdk` is the reusable agent runtime library. [`vinhnt-agent`](https://github.com/vinhnt-develop/vinhnt-agent) and [`vinhnt-webui`](https://github.com/vinhnt-develop/vinhnt-webui) are the reference product built with it: the agent service wires SDK capabilities into a local agent runtime, and the Web UI demonstrates how a client consumes that runtime's APIs and events. Together they show an end-to-end integration; they are not part of the SDK package itself.
 
-## Packages (23 packages)
+## Packages (18 packages)
 
 ### Core Layer (Required)
 
@@ -31,16 +31,11 @@
 
 | Package | Description |
 |---------|-------------|
-| `@vinhnt-sdk/plugin` | Plugin registry, manifest, lifecycle hooks |
 | `@vinhnt-sdk/knowledge` | Memory, context compression, skill system |
 | `@vinhnt-sdk/event` | Event bus, typed events, replay |
 | `@vinhnt-sdk/mcp` | Model Context Protocol client (2026-07-28) |
 | `@vinhnt-sdk/trace` | Telemetry, cost tracking, observability |
-| `@vinhnt-sdk/security` | Secret redactor, injection detection (deprecated → use guard) |
 | `@vinhnt-sdk/lsp` | Language Server Protocol integration |
-| `@vinhnt-sdk/guardrails` | Guardrail tripwires for inputs/outputs |
-| `@vinhnt-sdk/workflow` | Workflow primitives (parallel, sequential, conditional) |
-| `@vinhnt-sdk/test-utils` | Shared test utilities and mocks |
 | `@vinhnt-sdk/tools-browser` | Browser/computer-use + image-gen tools (driver-injected) |
 | `@vinhnt-sdk/durable-state` | Durable state management — StateChannel, Reducer, Checkpointer, Interrupt/Resume, AttachmentRef (beta) |
 

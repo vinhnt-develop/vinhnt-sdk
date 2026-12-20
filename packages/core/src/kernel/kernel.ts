@@ -165,8 +165,8 @@ export class AgentKernel {
   private readonly compactionRequests = new Map<RunId, boolean>();
   private readonly termination: TerminationPolicy | undefined;
   private circuitBreaker: CircuitBreaker;
-  private readonly inputGuardrails: readonly import("@vinhnt-sdk/guardrails").Guardrail[];
-  private readonly outputGuardrails: readonly import("@vinhnt-sdk/guardrails").Guardrail[];
+  private readonly inputGuardrails: readonly import("@vinhnt-sdk/guard").Guardrail[];
+  private readonly outputGuardrails: readonly import("@vinhnt-sdk/guard").Guardrail[];
   /** P3.1: monotonic tool guards wired into the step executor. */
   private readonly toolGuards: readonly import("@vinhnt-sdk/guard").ToolGuard[];
   /** P3.3: sandbox mode (`sandbox.mode`) forwarded to tools via ToolContext.sandboxScope. */

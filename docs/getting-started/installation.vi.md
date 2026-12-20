@@ -43,8 +43,8 @@ pnpm add -D typescript @types/node tsx
 | `@vinhnt-sdk/provider-openai-compatible` | OpenAI/DeepSeek/Ollama provider | **Luôn luôn** |
 | `@vinhnt-sdk/tools` | Built-in tools (file, shell, git) | Tùy chọn |
 | `@vinhnt-sdk/knowledge` | Memory, context compression | Tùy chọn |
-| `@vinhnt-sdk/security` | Prompt injection protection | Tùy chọn |
-| `@vinhnt-sdk/plugin` | Plugin SDK | Tùy chọn |
+| `@vinhnt-sdk/guard` | Prompt injection protection | Tùy chọn |
+| `@vinhnt-sdk/core` | Plugin SDK | Tùy chọn |
 | `@vinhnt-sdk/lsp` | Language Server Protocol | Tùy chọn |
 | `@vinhnt-sdk/mcp` | Model Context Protocol | Tùy chọn |
 | `@vinhnt-sdk/guard` | Circuit breaker, rate limiting | Tùy chọn |

@@ -17,7 +17,7 @@ Plugins extend agent behavior with hooks. Here's how to build them.
 ## Basic Plugin
 
 ```typescript
-import { definePlugin } from "@vinhnt-sdk/plugin";
+import { definePlugin } from "@vinhnt-sdk/core";
 import type { PluginManifest } from "@vinhnt-sdk/core";
 
 const manifest: PluginManifest = {

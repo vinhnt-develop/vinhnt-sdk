@@ -30,7 +30,7 @@ my-plugin/
 
 ```json
 {
-  "name": "@vinhnt-sdk/plugin-weather",
+  "name": "@vinhnt-sdk/core-weather",
   "version": "1.0.0",
   "type": "module",
   "main": "dist/index.js",
@@ -43,7 +43,7 @@ my-plugin/
   },
   "peerDependencies": {
     "@vinhnt-sdk/core": "^0.10.9",
-    "@vinhnt-sdk/plugin": "^0.4.2"
+    "@vinhnt-sdk/core": "^0.4.2"
   },
   "devDependencies": {
     "typescript": "^5.5.0",
@@ -55,7 +55,7 @@ my-plugin/
 ## Mã Nguồn Plugin (src/index.ts)
 
 ```typescript
-import { definePlugin } from "@vinhnt-sdk/plugin";
+import { definePlugin } from "@vinhnt-sdk/core";
 import { defineTool } from "@vinhnt-sdk/core";
 import { z } from "zod";
 
@@ -141,7 +141,7 @@ export const plugin = definePlugin(
 Hook quan sát chỉ đọc; hook biến đổi trả về `{ modified: value }` hoặc `null` để giữ nguyên giá trị.
 
 ```typescript
-import { definePlugin } from "@vinhnt-sdk/plugin";
+import { definePlugin } from "@vinhnt-sdk/core";
 
 export const plugin = definePlugin(
   { id: "weather", name: "Weather", version: "1.0.0" },

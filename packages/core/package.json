@@ -1,6 +1,6 @@
 {
   "name": "@vinhnt-sdk/core",
-  "version": "0.27.0",
+  "version": "0.28.0",
   "description": "Core agent engine for VNT Agent - kernel, tools, sessions, plugins, permissions, and knowledge",
   "license": "MIT",
   "type": "module",
@@ -55,7 +55,6 @@
   "dependencies": {
     "@vinhnt-sdk/event": "workspace:*",
     "@vinhnt-sdk/guard": "workspace:*",
-    "@vinhnt-sdk/guardrails": "workspace:*",
     "@vinhnt-sdk/knowledge": "workspace:*",
     "@vinhnt-sdk/llm": "workspace:*",
     "@vinhnt-sdk/permission": "workspace:*",
@@ -65,7 +64,6 @@
     "@vinhnt-sdk/step-executor": "workspace:*",
     "@vinhnt-sdk/tools": "workspace:*",
     "@vinhnt-sdk/trace": "workspace:*",
-    "@vinhnt-sdk/workflow": "workspace:*",
     "zod": "^4.4.3"
   }
 }

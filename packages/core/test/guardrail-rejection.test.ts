@@ -6,7 +6,7 @@ import type { RunLoopDeps, RunLoopInput } from "../src/kernel/run-loop.js";
 import { ModelCaller } from "@vinhnt-sdk/llm";
 import { PermissionGate, StepExecutor, CircuitBreaker, RunStateMachine } from "@vinhnt-sdk/step-executor";
 import { ToolSaga } from "@vinhnt-sdk/tools";
-import type { Guardrail } from "@vinhnt-sdk/guardrails";
+import type { Guardrail } from "@vinhnt-sdk/guard";
 import { FakeRunEventStore } from "../src/fakes/fake-store.js";
 import { FakeModelProvider } from "../src/fakes/fake-model.js";
 import { FakeTool } from "../src/fakes/fake-tool.js";

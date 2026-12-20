@@ -4,7 +4,7 @@ description: "LSP integration and diagnostics"
 lang: "en"
 type: "reference"
 category: "API Reference"
-version: "0.27.0"
+version: "0.28.0"
 sidebarLabel: "lsp"
 ---
 

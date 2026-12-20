@@ -5,7 +5,7 @@ lang: en
 type: "reference"
 category: "API Reference"
 sidebarLabel: durable-state
-version: "0.27.0"
+version: "0.28.0"
 ---
 
 # @vinhnt-sdk/durable-state
@@ -17,7 +17,7 @@ This package brings **durable, checkpointable state** to vinhnt-sdk as a separat
 
 ## Why a separate package?
 
-- `@vinhnt-sdk/workflow` is lightweight orchestration primitives (`parallel`, `sequential`, `conditional`) — not stateful, no checkpointing.
+- `@vinhnt-sdk/core` is lightweight orchestration primitives (`parallel`, `sequential`, `conditional`) — not stateful, no checkpointing.
 - A dedicated package keeps the immutable-delta + per-channel-reducer model cleanly separated from vinhnt's mutable `SessionRuntimeState`.
 - The package is dependency-light (only `@vinhnt-sdk/schema`; `@vinhnt-sdk/session` is an optional peer dep), so consumers install it only when they need durable state.
 

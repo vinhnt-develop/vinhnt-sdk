@@ -139,7 +139,7 @@ const kernel = new AgentKernel({
 Sử dụng plugins cho dynamic permissions:
 
 ```typescript
-import { definePlugin } from "@vinhnt-sdk/plugin";
+import { definePlugin } from "@vinhnt-sdk/core";
 
 const permissionPlugin = definePlugin(
   {

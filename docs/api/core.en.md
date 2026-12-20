@@ -1,7 +1,7 @@
 ---
 title: "@vinhnt-sdk/core"
 description: "AgentKernel, plugin manager, orchestration"
-version: "0.27.0"
+version: "0.28.0"
 lang: "en"
 type: "reference"
 category: "API Reference"
@@ -225,7 +225,7 @@ The core module depends on the following vinhnt-sdk packages:
 | `@vinhnt-sdk/step-executor` | Step-by-step execution engine |
 | `@vinhnt-sdk/event` | Event types and interfaces |
 | `@vinhnt-sdk/knowledge` | Knowledge base integration |
-| `@vinhnt-sdk/security` | Security policies and checks |
+| `@vinhnt-sdk/guard` | Security policies and checks |
 
 ---
 

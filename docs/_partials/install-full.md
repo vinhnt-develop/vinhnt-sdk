@@ -20,8 +20,8 @@ pnpm add @vinhnt-sdk/schema @vinhnt-sdk/config @vinhnt-sdk/llm \
   @vinhnt-sdk/tools @vinhnt-sdk/sandbox @vinhnt-sdk/guard \
   @vinhnt-sdk/session @vinhnt-sdk/permission @vinhnt-sdk/step-executor \
   @vinhnt-sdk/core @vinhnt-sdk/provider-openai-compatible \
-  @vinhnt-sdk/plugin @vinhnt-sdk/knowledge @vinhnt-sdk/event \
-  @vinhnt-sdk/mcp @vinhnt-sdk/trace @vinhnt-sdk/security @vinhnt-sdk/lsp
+  @vinhnt-sdk/core @vinhnt-sdk/knowledge @vinhnt-sdk/event \
+  @vinhnt-sdk/mcp @vinhnt-sdk/trace @vinhnt-sdk/guard @vinhnt-sdk/lsp
 ```
 
 </TabItem>

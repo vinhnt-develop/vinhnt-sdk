@@ -146,7 +146,7 @@ onRunCompleted
 ## Complete Example: Logging Plugin
 
 ```typescript
-import { definePlugin } from "@vinhnt-sdk/plugin";
+import { definePlugin } from "@vinhnt-sdk/core";
 
 export const loggingPlugin = definePlugin(
   {
