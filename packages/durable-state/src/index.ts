@@ -126,6 +126,10 @@ export {
   FileCheckpointer,
   createFileCheckpointer,
 } from "./state/file-checkpointer.js";
+export {
+  BaseCheckpointer,
+  type CheckpointThreadRecord,
+} from "./state/base-checkpointer.js";
 
 // ===== Executor =====
 export {

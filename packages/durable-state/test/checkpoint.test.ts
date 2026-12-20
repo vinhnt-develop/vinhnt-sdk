@@ -14,11 +14,22 @@ import {
   deserializeSnapshot,
 } from "../src/state/checkpoint.js";
 import type { GraphConfig, StateSnapshot } from "../src/state/checkpoint.js";
+import { runCheckpointerConformance } from "../src/testing/index.js";
 
 const baseConfig: GraphConfig = {
   threadId: "thread_1",
   checkpointNs: "",
 };
+
+describe("MemoryCheckpointer conformance", () => {
+  it("passes the public checkpointer conformance suite", async () => {
+    const results = await runCheckpointerConformance({
+      make: () => new MemoryCheckpointer(),
+      persistent: false,
+    });
+    expect(results.filter((r) => !r.ok).map((r) => `${r.name}: ${r.error}`)).toEqual([]);
+  });
+});
 
 describe("TC28_memory_checkpointer", () => {
   it("TC28_01_put_and_getTuple_latest", async () => {

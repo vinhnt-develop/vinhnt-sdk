@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { FileCheckpointer } from "../src/state/file-checkpointer.js";
 import { createSnapshot } from "../src/state/checkpoint.js";
+import { runCheckpointerConformance } from "../src/testing/index.js";
 import type { GraphConfig } from "../src/state/checkpoint.js";
 
 let dir: string;
@@ -52,6 +53,14 @@ describe("FileCheckpointer (durable local adapter)", () => {
     expect((await new FileCheckpointer(dir).getWrites(c))).toEqual([["node2", { y: 2 }]]);
     await cp.clearWrites(c);
     expect(await cp.getWrites(c)).toEqual([]);
+  });
+
+  it("passes the public checkpointer conformance suite", async () => {
+    const results = await runCheckpointerConformance({
+      make: () => new FileCheckpointer(dir),
+      persistent: true,
+    });
+    expect(results.filter((r) => !r.ok).map((r) => `${r.name}: ${r.error}`)).toEqual([]);
   });
 
   it("lists newest first and deletes a thread", async () => {

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { StateValues } from "./graph-state.js";
 import type { TraceId } from "@vinhnt-sdk/schema";
 import { CheckpointError } from "../errors.js";
@@ -123,9 +124,13 @@ export class MemoryCheckpointer implements Checkpointer {
   }
 
   async put(config: GraphConfig, snapshot: StateSnapshot): Promise<void> {
+    // Every stored checkpoint must be addressable (time-travel/resume).
+    const ensured = snapshot.config.checkpointId
+      ? snapshot
+      : { ...snapshot, config: { ...snapshot.config, checkpointId: `cp_${randomUUID()}` } };
     const key = this.key(config);
     const existing = this.snapshots.get(key) ?? [];
-    this.snapshots.set(key, [...existing, snapshot]);
+    this.snapshots.set(key, [...existing, ensured]);
   }
 
   async putWrites(config: GraphConfig, writes: readonly [string, unknown][]): Promise<void> {
