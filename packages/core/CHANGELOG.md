@@ -1,5 +1,23 @@
 # @vinhnt-sdk/core
 
+## 0.28.1
+
+### Patch Changes
+
+- d604787: Compaction trigger now honors `ContextBudget.maxContextTokens` (the documented compaction budget) instead of only the provider context window, so lowering the budget actually enables compaction. Added a unit test for both the budget and provider-window paths.
+- Updated dependencies [b8df4d6]
+  - @vinhnt-sdk/step-executor@0.28.1
+  - @vinhnt-sdk/event@0.28.1
+  - @vinhnt-sdk/guard@0.28.1
+  - @vinhnt-sdk/knowledge@0.28.1
+  - @vinhnt-sdk/llm@0.28.1
+  - @vinhnt-sdk/permission@0.28.1
+  - @vinhnt-sdk/sandbox@0.28.1
+  - @vinhnt-sdk/schema@0.28.1
+  - @vinhnt-sdk/session@0.28.1
+  - @vinhnt-sdk/tools@0.28.1
+  - @vinhnt-sdk/trace@0.28.1
+
 ## 0.28.0
 
 ### Minor Changes

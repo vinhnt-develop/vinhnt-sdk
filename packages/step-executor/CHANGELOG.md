@@ -1,5 +1,18 @@
 # @vinhnt-sdk/step-executor
 
+## 0.28.1
+
+### Patch Changes
+
+- b8df4d6: `auto` permission mode now runs the risk classifier even when the legacy `autoApprovalEnabled` toggle is on. Previously the blanket auto-approval short-circuited first, so the `auto` classifier was unreachable and `auto` behaved like a full bypass. Legacy auto-approval still applies to non-`auto` modes.
+- @vinhnt-sdk/event@0.28.1
+  - @vinhnt-sdk/guard@0.28.1
+  - @vinhnt-sdk/llm@0.28.1
+  - @vinhnt-sdk/permission@0.28.1
+  - @vinhnt-sdk/schema@0.28.1
+  - @vinhnt-sdk/session@0.28.1
+  - @vinhnt-sdk/tools@0.28.1
+
 ## 0.28.0
 
 ### Patch Changes

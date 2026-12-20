@@ -1,7 +1,7 @@
 ---
 title: "@vinhnt-sdk/core"
 description: "AgentKernel, plugin manager, orchestration"
-version: "0.28.0"
+version: "0.28.1"
 lang: "en"
 type: "reference"
 category: "API Reference"

@@ -4,7 +4,7 @@ description: "Session state management and stores"
 lang: "en"
 type: "reference"
 category: "API Reference"
-version: "0.28.0"
+version: "0.28.1"
 sidebarLabel: "session"
 ---
 

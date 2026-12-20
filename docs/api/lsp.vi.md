@@ -4,7 +4,7 @@ description: "Tích hợp LSP và chẩn đoán"
 lang: "vi"
 type: "reference"
 category: "API Reference"
-version: "0.28.0"
+version: "0.28.1"
 sidebarLabel: "lsp"
 ---
 
