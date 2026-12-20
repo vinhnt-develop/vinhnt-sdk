@@ -1,12 +1,17 @@
 import type { ChatMessage } from "@vinhnt-sdk/schema";
 
 export interface CompactionWindowOptions {
-  /** Always keep this many messages at the start. */
-  readonly headCount: number;
+  /** Always keep this many messages at the start (default 0). */
+  readonly headCount?: number;
   /** Always keep this many messages at the end. */
   readonly tailCount: number;
   /** Pin every system message, wherever it is (default true). */
   readonly pinSystem?: boolean;
+  /**
+   * Pin the first user message (the original task statement) wherever it is
+   * (default true). This replaces the arbitrary "keep N first messages".
+   */
+  readonly keepFirstUser?: boolean;
 }
 
 export interface CompactionWindow {
@@ -30,7 +35,7 @@ export function selectCompactionWindow(
   messages: readonly ChatMessage[],
   options: CompactionWindowOptions,
 ): CompactionWindow {
-  const headEnd = Math.min(Math.max(options.headCount, 0), messages.length);
+  const headEnd = Math.min(Math.max(options.headCount ?? 0, 0), messages.length);
   let tailStart = Math.max(headEnd, messages.length - Math.max(options.tailCount, 0));
 
   // Pair-safe tail: never split assistant(toolCalls) from its tool results.
@@ -56,12 +61,17 @@ export function selectCompactionWindow(
   const middleAll = messages.slice(headEnd, tailStart);
 
   const pinSystem = options.pinSystem !== false;
-  const pinned = pinSystem
-    ? middleAll.filter((message) => message.role === "system")
-    : [];
-  const middle = pinSystem
-    ? middleAll.filter((message) => message.role !== "system")
-    : middleAll;
+  // Index in the ORIGINAL list: the first user message is usually already in
+  // the head, and must not cause a second, unrelated message to be pinned.
+  const firstUserIndex = messages.findIndex((message) => message.role === "user");
+  const isPinned = (message: ChatMessage, index: number): boolean => {
+    const globalIndex = headEnd + index;
+    if (pinSystem && message.role === "system") return true;
+    if (options.keepFirstUser !== false && globalIndex === firstUserIndex) return true;
+    return false;
+  };
+  const pinned = middleAll.filter((message, index) => isPinned(message, index));
+  const middle = middleAll.filter((message, index) => !isPinned(message, index));
 
   return { head, middle, tail, pinned };
 }

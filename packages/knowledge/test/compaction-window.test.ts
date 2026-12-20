@@ -43,8 +43,26 @@ describe("selectCompactionWindow", () => {
       headCount: 0,
       tailCount: 0,
       pinSystem: false,
+      keepFirstUser: false,
     });
     expect(window.pinned).toHaveLength(0);
     expect(window.middle).toHaveLength(3);
+  });
+
+  it("pins the first user message (task statement) instead of a fixed head count", () => {
+    const messages = [
+      msg("user", "TASK: fix categories"),
+      msg("assistant", "working"),
+      msg("user", "more"),
+      msg("assistant", "more work"),
+      msg("user", "latest"),
+    ];
+
+    const window = selectCompactionWindow(messages, { tailCount: 1 });
+
+    expect(window.head).toHaveLength(0);
+    expect(window.pinned.map((m) => m.content)).toEqual(["TASK: fix categories"]);
+    expect(window.tail.map((m) => m.content)).toEqual(["latest"]);
+    expect(window.middle.map((m) => m.content)).toEqual(["working", "more", "more work"]);
   });
 });
