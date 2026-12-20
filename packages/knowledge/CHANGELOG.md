@@ -1,5 +1,12 @@
 # @vinhnt-sdk/knowledge
 
+## 0.26.9
+
+### Patch Changes
+
+- @vinhnt-sdk/schema@0.26.9
+  - @vinhnt-sdk/tools@0.26.9
+
 ## 0.26.8
 
 ### Patch Changes

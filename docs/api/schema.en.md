@@ -2,7 +2,7 @@
 title: "@vinhnt-sdk/schema"
 description: "Foundational types, contracts, branded IDs"
 lang: "en"
-version: "0.26.7"
+version: "0.26.9"
 type: "reference"
 category: "API Reference"
 sidebarLabel: "schema"

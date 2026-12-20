@@ -1,5 +1,24 @@
 # @vinhnt-sdk/core
 
+## 0.26.9
+
+### Patch Changes
+
+- Updated dependencies
+  - @vinhnt-sdk/permission@0.26.9
+  - @vinhnt-sdk/step-executor@0.26.9
+  - @vinhnt-sdk/event@0.26.9
+  - @vinhnt-sdk/guard@0.26.9
+  - @vinhnt-sdk/guardrails@0.26.9
+  - @vinhnt-sdk/knowledge@0.26.9
+  - @vinhnt-sdk/llm@0.26.9
+  - @vinhnt-sdk/sandbox@0.26.9
+  - @vinhnt-sdk/schema@0.26.9
+  - @vinhnt-sdk/session@0.26.9
+  - @vinhnt-sdk/tools@0.26.9
+  - @vinhnt-sdk/trace@0.26.9
+  - @vinhnt-sdk/workflow@0.26.9
+
 ## 0.26.8
 
 ### Patch Changes

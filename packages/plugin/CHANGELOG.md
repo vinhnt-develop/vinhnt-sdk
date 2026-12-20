@@ -1,5 +1,11 @@
 # @vinhnt-sdk/plugin
 
+## 0.26.9
+
+### Patch Changes
+
+- @vinhnt-sdk/core@0.26.9
+
 ## 0.26.8
 
 ### Patch Changes

@@ -4,7 +4,7 @@ description: "Execution kernel and self-correction"
 lang: "en"
 type: "reference"
 category: "API Reference"
-version: "0.26.7"
+version: "0.26.9"
 sidebarLabel: "step-executor"
 ---
 

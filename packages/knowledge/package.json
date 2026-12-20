@@ -1,6 +1,6 @@
 {
   "name": "@vinhnt-sdk/knowledge",
-  "version": "0.26.8",
+  "version": "0.26.9",
   "description": "Memory and knowledge management for VNT Agent - bounded memory, context compression, learning engine",
   "license": "MIT",
   "type": "module",

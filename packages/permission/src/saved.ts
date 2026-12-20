@@ -35,6 +35,12 @@ export interface ApprovalStore {
   checkApproval(resource: string, action: string, agentId?: string): boolean;
   saveRejection(resource: string, action: string, agentId?: string): void;
   checkRejection(resource: string, action: string, agentId?: string): boolean;
+  /**
+   * Drop remembered rejections (keep saved approvals). A rejection is meant to
+   * be terminal for the current run's ask loop, not forever: hosts call this at
+   * the start of a new run so a past "reject" cannot disable a tool eternally.
+   */
+  clearRejections?(): void;
 }
 
 /** In-memory {@link ApprovalStore} implementation. */
@@ -135,6 +141,10 @@ export class InMemoryApprovalStore implements ApprovalStore {
 
   saveRejection(resource: string, action: string, agentId?: string): void {
     this.savedRejections.push({ resource, action, ...(agentId !== undefined ? { agentId } : {}) });
+  }
+
+  clearRejections(): void {
+    this.savedRejections = [];
   }
 
   /**

@@ -1,5 +1,12 @@
 # @vinhnt-sdk/permission
 
+## 0.26.9
+
+### Patch Changes
+
+- Add `ApprovalStore.clearRejections()`: hosts can drop remembered rejections (keeping saved approvals) at the start of a run, so one past "reject" cannot disable a tool for every later session or process restart.
+- @vinhnt-sdk/schema@0.26.9
+
 ## 0.26.8
 
 ### Patch Changes

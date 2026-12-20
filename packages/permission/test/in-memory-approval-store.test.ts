@@ -176,6 +176,25 @@ describe("InMemoryApprovalStore", () => {
     expect(store.checkApproval("anything", "anything")).toBe(false);
   });
 
+  it("clearRejections drops remembered rejections but keeps approvals", () => {
+    const store = new InMemoryApprovalStore();
+    store.saveApproval({ resource: "*.ts", action: "edit" });
+    store.saveRejection("tool.shell", "shell");
+
+    expect(store.checkRejection("tool.shell", "shell")).toBe(true);
+    store.clearRejections?.();
+    expect(store.checkRejection("tool.shell", "shell")).toBe(false);
+    expect(store.checkApproval("*.ts", "edit")).toBe(true);
+  });
+
+  it("checkRejection matches action and agent scope", () => {
+    const store = new InMemoryApprovalStore();
+    store.saveRejection("tool.shell", "shell", "agent-1");
+    expect(store.checkRejection("tool.shell", "shell", "agent-1")).toBe(true);
+    expect(store.checkRejection("tool.shell", "shell", "agent-2")).toBe(false);
+    expect(store.checkRejection("tool.shell", "other", "agent-1")).toBe(false);
+  });
+
   it("handles multiple pending requests concurrently", async () => {
     const store = new InMemoryApprovalStore();
     const p1 = store.awaitReply(makeRequest({ id: id("r1"), toolId: "t1" }));

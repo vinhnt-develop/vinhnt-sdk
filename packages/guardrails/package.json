@@ -1,6 +1,6 @@
 {
   "name": "@vinhnt-sdk/guardrails",
-  "version": "0.26.8",
+  "version": "0.26.9",
   "description": "Guardrail tripwires for agent inputs/outputs - pattern-based safety",
   "license": "MIT",
   "type": "module",
