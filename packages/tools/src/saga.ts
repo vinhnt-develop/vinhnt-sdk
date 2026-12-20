@@ -23,6 +23,21 @@ export interface CompensationAction {
 }
 
 const COMPENSATION_TIMEOUT = 5_000;
+const COMPENSATION_ATTEMPTS = 2;
+const COMPENSATION_BACKOFF_MS = 250;
+
+/** One compensation that could not be completed. */
+export interface RollbackFailure {
+  toolId: string;
+  toolName: string;
+  error: Error;
+}
+
+/** Result of a rollback: what succeeded and what still needs manual repair. */
+export interface RollbackReport {
+  rolledBack: number;
+  failures: RollbackFailure[];
+}
 
 /** Tracks tool calls per step and rolls back compensating actions in reverse order. */
 export class ToolSaga {
@@ -48,33 +63,63 @@ export class ToolSaga {
     return all;
   }
 
-  async rollbackStep(step: number): Promise<void> {
+  async rollbackStep(step: number): Promise<RollbackReport> {
+    const report: RollbackReport = { rolledBack: 0, failures: [] };
     const entries = this.steps.get(step);
-    if (!entries) return;
+    if (!entries) return report;
+
     for (let i = entries.length - 1; i >= 0; i--) {
       const entry = entries[i]!;
       if (this.rolledBack.has(entry.toolId)) continue;
       const action = this.compensations.get(entry.toolId);
       if (action) {
-        try {
-          await Promise.race([
-            action.compensate(),
-            new Promise<void>((_, reject) => setTimeout(() => reject(new Error("Compensation timed out")), COMPENSATION_TIMEOUT)),
-          ]);
-        } catch (err) {
-          getLogger().warn(`[saga] Compensation failed for ${entry.toolName}(${entry.toolId}):`, err);
+        let lastError: Error | undefined;
+        for (let attempt = 1; attempt <= COMPENSATION_ATTEMPTS; attempt++) {
+          let timer: ReturnType<typeof setTimeout> | undefined;
+          try {
+            await Promise.race([
+              action.compensate(),
+              new Promise<void>((_, reject) => {
+                timer = setTimeout(
+                  () => reject(new Error("Compensation timed out")),
+                  COMPENSATION_TIMEOUT,
+                );
+              }),
+            ]);
+            lastError = undefined;
+            break;
+          } catch (err) {
+            lastError = err instanceof Error ? err : new Error(String(err));
+            if (attempt < COMPENSATION_ATTEMPTS) {
+              await new Promise((resolve) => setTimeout(resolve, COMPENSATION_BACKOFF_MS));
+            }
+          } finally {
+            if (timer !== undefined) clearTimeout(timer);
+          }
+        }
+        if (lastError) {
+          // Never swallow: the caller gets a report and decides how to repair.
+          report.failures.push({ toolId: entry.toolId, toolName: entry.toolName, error: lastError });
+          getLogger().warn(`[saga] Compensation failed for ${entry.toolName}(${entry.toolId}):`, lastError);
+        } else {
+          report.rolledBack++;
         }
       }
       this.rolledBack.add(entry.toolId);
     }
     this.steps.delete(step);
+    return report;
   }
 
-  async rollbackAll(): Promise<void> {
+  async rollbackAll(): Promise<RollbackReport> {
+    const report: RollbackReport = { rolledBack: 0, failures: [] };
     const sorted = [...this.steps.keys()].sort((a, b) => b - a);
     for (const step of sorted) {
-      await this.rollbackStep(step);
+      const stepReport = await this.rollbackStep(step);
+      report.rolledBack += stepReport.rolledBack;
+      report.failures.push(...stepReport.failures);
     }
+    return report;
   }
 
   clear(): void {
