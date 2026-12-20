@@ -1,5 +1,12 @@
 # @vinhnt-sdk/session
 
+## 0.26.8
+
+### Patch Changes
+
+- @vinhnt-sdk/guard@0.26.8
+  - @vinhnt-sdk/schema@0.26.8
+
 ## 0.26.7
 
 ### Patch Changes

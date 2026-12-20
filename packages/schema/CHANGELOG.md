@@ -1,5 +1,9 @@
 # @vinhnt-sdk/schema
 
+## 0.26.8
+
+No changes in this release.
+
 ## 0.26.7
 
 No changes in this release.

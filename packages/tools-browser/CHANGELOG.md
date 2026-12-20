@@ -1,5 +1,14 @@
 # @vinhnt-sdk/tools-browser
 
+## 0.26.8
+
+### Patch Changes
+
+- Updated dependencies [61cf265]
+  - @vinhnt-sdk/tools@0.26.8
+  - @vinhnt-sdk/guard@0.26.8
+  - @vinhnt-sdk/schema@0.26.8
+
 ## 0.26.7
 
 ### Patch Changes
