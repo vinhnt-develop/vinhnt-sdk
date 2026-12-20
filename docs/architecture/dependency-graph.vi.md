@@ -11,7 +11,7 @@ sidebarPosition: 2
 
 ## Tổng quan
 
-vinhnt-sdk bao gồm **18 package** được tổ chức theo kiến trúc phân lớp chặt chẽ. Đồ thị phụ thuộc tuân theo cấu trúc Directed Acyclic Graph (DAG) không có phụ thuộc vòng.
+vinhnt-sdk bao gồm **23 package** được tổ chức theo kiến trúc phân lớp chặt chẽ. Đồ thị phụ thuộc tuân theo cấu trúc Directed Acyclic Graph (DAG) không có phụ thuộc vòng.
 
 ```mermaid
 graph TD

@@ -205,10 +205,41 @@ export class SessionStoreCheckpointer implements Checkpointer {
   }
 
   async putWrites(
-    _config: GraphConfig,
-    _writes: readonly [string, unknown][],
+    config: GraphConfig,
+    writes: readonly [string, unknown][],
   ): Promise<void> {
-    return;
+    const row = await this.eventStore.getSnapshot(config.threadId);
+    if (!row) return;
+    const snapshot = this.deserialize(row.state);
+    await this.eventStore.saveSnapshot(config.threadId, {
+      ...snapshot,
+      metadata: {
+        ...snapshot.metadata,
+        pendingWrites: [
+          ...((snapshot.metadata.pendingWrites as readonly [string, unknown][]) ?? []),
+          ...writes,
+        ],
+      },
+    });
+  }
+
+  async getWrites(config: GraphConfig): Promise<readonly [string, unknown][]> {
+    const row = await this.eventStore.getSnapshot(config.threadId);
+    if (!row) return [];
+    const snapshot = this.deserialize(row.state);
+    return (snapshot.metadata.pendingWrites as readonly [string, unknown][]) ?? [];
+  }
+
+  async clearWrites(config: GraphConfig, nodeId?: string): Promise<void> {
+    const row = await this.eventStore.getSnapshot(config.threadId);
+    if (!row) return;
+    const snapshot = this.deserialize(row.state);
+    const writes = ((snapshot.metadata.pendingWrites as readonly [string, unknown][]) ?? [])
+      .filter(([id]) => nodeId === undefined || id !== nodeId);
+    await this.eventStore.saveSnapshot(config.threadId, {
+      ...snapshot,
+      metadata: { ...snapshot.metadata, pendingWrites: writes },
+    });
   }
 
   async getTuple(config: GraphConfig): Promise<StateSnapshot | null> {

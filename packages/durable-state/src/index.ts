@@ -122,6 +122,10 @@ export {
   deserializeSnapshot,
   createSnapshot,
 } from "./state/checkpoint.js";
+export {
+  FileCheckpointer,
+  createFileCheckpointer,
+} from "./state/file-checkpointer.js";
 
 // ===== Executor =====
 export {

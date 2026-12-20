@@ -97,6 +97,10 @@ export interface Checkpointer {
   put(config: GraphConfig, snapshot: StateSnapshot): Promise<void>;
   /** Save intermediate writes (node outputs) before the next checkpoint. */
   putWrites(config: GraphConfig, writes: readonly [string, unknown][]): Promise<void>;
+  /** Read pending writes (node outputs not yet covered by a checkpoint). */
+  getWrites?(config: GraphConfig): Promise<readonly [string, unknown][]>;
+  /** Drop pending writes, optionally only those of one node. */
+  clearWrites?(config: GraphConfig, nodeId?: string): Promise<void>;
   /** Get the latest snapshot for a thread. */
   getTuple(config: GraphConfig): Promise<StateSnapshot | null>;
   /** List snapshots for a thread (newest first). */
@@ -128,6 +132,21 @@ export class MemoryCheckpointer implements Checkpointer {
     const key = this.key(config);
     const existing = this.writes.get(key) ?? [];
     this.writes.set(key, [...existing, ...writes]);
+  }
+
+  async getWrites(config: GraphConfig): Promise<readonly [string, unknown][]> {
+    return this.writes.get(this.key(config)) ?? [];
+  }
+
+  async clearWrites(config: GraphConfig, nodeId?: string): Promise<void> {
+    const key = this.key(config);
+    if (nodeId === undefined) {
+      this.writes.delete(key);
+      return;
+    }
+    const remaining = (this.writes.get(key) ?? []).filter(([id]) => id !== nodeId);
+    if (remaining.length === 0) this.writes.delete(key);
+    else this.writes.set(key, remaining);
   }
 
   async getTuple(config: GraphConfig): Promise<StateSnapshot | null> {

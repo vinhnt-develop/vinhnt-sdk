@@ -71,9 +71,12 @@ export class StateGraphExecutor {
           { threadId: config.threadId, checkpointId },
         );
       }
-      current = { ...existing.values };
+      current = await this.consumePendingWrites(config, { ...existing.values });
       next = [...existing.next];
       parentConfig = existing.config;
+      // Branch from that checkpoint: new snapshots get NEW ids, otherwise the
+      // resumed branch overwrites the original checkpoint in history.
+      config = { ...config, checkpointId: undefined };
     } else {
       current = this.initialState();
       next = [entryNode];
@@ -109,8 +112,10 @@ export class StateGraphExecutor {
         );
       }
 
+      // Include the node being executed: if the process dies mid-node, resume
+      // must retry it (the pre-checkpoint is the recovery point).
       const preSnapshot = this.ensureCheckpointId(
-        this.makeSnapshot(config, current, next, parentConfig, tasks),
+        this.makeSnapshot(config, current, [nodeId, ...next], parentConfig, tasks),
         config,
       );
       await this.checkpointer.put(config, preSnapshot);
@@ -142,13 +147,17 @@ export class StateGraphExecutor {
           continue;
         }
 
+        // Pending write BEFORE applying: if the process dies before the
+        // post-snapshot lands, resume can replay this node's result.
+        await this.checkpointer.putWrites?.(config, [[nodeId, { at: Date.now(), result }]]);
         current = this.applyDelta(current, result);
 
         const postSnapshot = this.ensureCheckpointId(
-          this.makeSnapshot(config, current, next, config, tasks),
+          this.makeSnapshot(config, current, next, preSnapshot.config, tasks),
           config,
         );
         await this.checkpointer.put(config, postSnapshot);
+        await this.checkpointer.clearWrites?.(config, nodeId);
 
         completed = next.length === 0;
         output = result;
@@ -199,8 +208,10 @@ export class StateGraphExecutor {
       );
     }
 
-    let current = { ...existing.values };
+    let current = await this.consumePendingWrites(config, { ...existing.values });
     let next = [...existing.next];
+    // Resume creates a new branch: never reuse the source checkpointId.
+    config = { ...config, checkpointId: undefined };
 
     if (command.update !== undefined) {
       current = this.applyDelta(current, command.update);
@@ -239,7 +250,7 @@ export class StateGraphExecutor {
       }
 
       const preSnapshot = this.ensureCheckpointId(
-        this.makeSnapshot(config, current, next, config, tasks),
+        this.makeSnapshot(config, current, [nodeId, ...next], existing.config, tasks),
         config,
       );
       await this.checkpointer.put(config, preSnapshot);
@@ -289,13 +300,17 @@ export class StateGraphExecutor {
           continue;
         }
 
+        // Pending write BEFORE applying: if the process dies before the
+        // post-snapshot lands, resume can replay this node's result.
+        await this.checkpointer.putWrites?.(config, [[nodeId, { at: Date.now(), result }]]);
         current = this.applyDelta(current, result);
 
         const postSnapshot = this.ensureCheckpointId(
-          this.makeSnapshot(config, current, next, config, tasks),
+          this.makeSnapshot(config, current, next, preSnapshot.config, tasks),
           config,
         );
         await this.checkpointer.put(config, postSnapshot);
+        await this.checkpointer.clearWrites?.(config, nodeId);
 
         completed = next.length === 0;
         output = result;
@@ -333,8 +348,75 @@ export class StateGraphExecutor {
   }
 
   /** List all snapshots for a thread (time-travel history). */
-  async history(threadId: string): Promise<readonly StateSnapshot[]> {
-    return this.checkpointer.list(threadId);
+  async history(threadId: string, checkpointNs?: string): Promise<readonly StateSnapshot[]> {
+    const all = await this.checkpointer.list(threadId);
+    if (checkpointNs === undefined) return all;
+    return all.filter((s) => (s.config.checkpointNs ?? "") === checkpointNs);
+  }
+
+  /**
+   * Fork a new thread from an existing checkpoint (time-travel branch).
+   * The source thread is untouched; the returned snapshot is the first
+   * checkpoint of `newThreadId`.
+   */
+  async fork(
+    config: GraphConfig,
+    checkpointId: string,
+    newThreadId: string,
+  ): Promise<StateSnapshot> {
+    const source = await this.checkpointer.getTuple({ ...config, checkpointId });
+    if (source === null) {
+      throw new CheckpointError(`Checkpoint not found: ${checkpointId}`, {
+        threadId: config.threadId,
+        checkpointId,
+      });
+    }
+    const targetConfig: GraphConfig = {
+      threadId: newThreadId,
+      checkpointNs: config.checkpointNs ?? "",
+      ...(config.traceId !== undefined ? { traceId: config.traceId } : {}),
+      ...(config.requestId !== undefined ? { requestId: config.requestId } : {}),
+    };
+    const forked = this.ensureCheckpointId(
+      {
+        ...source,
+        config: targetConfig,
+        parentConfig: source.config,
+        createdAt: new Date().toISOString(),
+        metadata: { ...source.metadata, forkedFrom: checkpointId },
+      },
+      targetConfig,
+    );
+    await this.checkpointer.put(targetConfig, forked);
+    return forked;
+  }
+
+  /**
+   * Replay pending writes left by a crash: a write whose timestamp is newer
+   * than the latest snapshot was never reflected in a checkpoint, so its node
+   * result is applied on top of the restored state. Older writes are dropped
+   * (the snapshot already includes them).
+   */
+  private async consumePendingWrites(
+    config: GraphConfig,
+    current: StateValues,
+  ): Promise<StateValues> {
+    const writes = (await this.checkpointer.getWrites?.(config)) ?? [];
+    if (writes.length === 0) return current;
+    const latest = await this.checkpointer.getTuple(config);
+    const latestAt = latest ? Date.parse(latest.createdAt) : 0;
+    let next = current;
+    for (const [nodeId, payload] of writes) {
+      const wrapped =
+        typeof payload === "object" && payload !== null && "result" in (payload as Record<string, unknown>);
+      const at = wrapped ? Number((payload as { at?: unknown }).at ?? 0) : 0;
+      const result = wrapped ? (payload as { result: unknown }).result : payload;
+      if (at === 0 || latestAt < at) {
+        if (!this.isCommandLike(result)) next = this.applyDelta(next, result as PartialState);
+      }
+      await this.checkpointer.clearWrites?.(config, nodeId);
+    }
+    return next;
   }
 
   private initialState(): StateValues {

@@ -11,7 +11,7 @@ sidebarPosition: 2
 
 ## Overview
 
-vinhnt-sdk is composed of **18 packages** organized in a strict layered architecture. The dependency graph follows a Directed Acyclic Graph (DAG) structure with no circular dependencies.
+vinhnt-sdk is composed of **23 packages** organized in a strict layered architecture. The dependency graph follows a Directed Acyclic Graph (DAG) structure with no circular dependencies.
 
 ```mermaid
 graph TD

@@ -87,4 +87,58 @@ describe("TC32_integration_time_travel_resume", () => {
     expect(resumed.completed).toBe(true);
     expect(resumed.snapshot.values.answer).toBe("yes");
   });
+
+  it("TC32_03 fork creates an independent branch from a checkpoint", async () => {
+    const builder = new StateGraphBuilder("fork-graph", "Fork Graph");
+    builder.addChannel("counter", createChannelWithReducer("counter", overwriteReducer<number>(), 0));
+    const def = builder.build();
+    const cp = createMemoryCheckpointer();
+    const executor = new StateGraphExecutor(def, cp);
+    const config: GraphConfig = { threadId: "fork-source", checkpointNs: "" };
+    executor.addNode("inc", async (state) => ({ counter: (state.counter as number) + 1 }));
+
+    const first = await executor.run("inc", config);
+    expect(first.snapshot.values.counter).toBe(1);
+    const checkpointId = first.snapshot.config.checkpointId!;
+
+    const forked = await executor.fork(config, checkpointId, "fork-target");
+    expect(forked.config.threadId).toBe("fork-target");
+    expect(forked.metadata.forkedFrom).toBe(checkpointId);
+    expect((await cp.getTuple({ threadId: "fork-target", checkpointNs: "" }))?.values).toEqual(first.snapshot.values);
+    // Source thread is untouched.
+    expect((await cp.getTuple(config))?.values).toEqual(first.snapshot.values);
+  });
+
+  it("TC32_04 replays a pending write that is newer than the last checkpoint", async () => {
+    const builder = new StateGraphBuilder("write-graph", "Write Graph");
+    builder.addChannel("counter", createChannelWithReducer("counter", overwriteReducer<number>(), 0));
+    const def = builder.build();
+    const cp = createMemoryCheckpointer();
+    const executor = new StateGraphExecutor(def, cp);
+    const config: GraphConfig = { threadId: "write-session", checkpointNs: "" };
+    executor.addNode("a", async () => ({ counter: 1 }));
+
+    await executor.run("a", config);
+    await cp.putWrites(config, [["a", { at: Date.now() + 1000, result: { counter: 42 } }]]);
+
+    const resumed = await executor.resume(config, Command.update({}));
+    expect(resumed.snapshot.values.counter).toBe(42);
+    expect(await cp.getWrites(config)).toEqual([]);
+  });
+
+  it("TC32_05 drops a pending write already covered by a snapshot", async () => {
+    const builder = new StateGraphBuilder("write-old-graph", "Write Old Graph");
+    builder.addChannel("counter", createChannelWithReducer("counter", overwriteReducer<number>(), 0));
+    const def = builder.build();
+    const cp = createMemoryCheckpointer();
+    const executor = new StateGraphExecutor(def, cp);
+    const config: GraphConfig = { threadId: "write-old-session", checkpointNs: "" };
+    executor.addNode("a", async () => ({ counter: 1 }));
+
+    await executor.run("a", config);
+    await cp.putWrites(config, [["a", { at: Date.now() - 60_000, result: { counter: 99 } }]]);
+
+    const resumed = await executor.resume(config, Command.update({}));
+    expect(resumed.snapshot.values.counter).toBe(1);
+  });
 });
