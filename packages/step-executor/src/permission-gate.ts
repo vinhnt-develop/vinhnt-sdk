@@ -361,24 +361,28 @@ export class PermissionGate {
     signal?: AbortSignal,
     options?: AskForToolOptions,
   ): Promise<PermissionReply> {
-    if (this.autoApproval && !options?.forceAsk) return "once";
-
     // G5 `auto`: classify risk-floor asks before opening the dialog. Explicit
     // rule asks (and callers that did not report a source) always prompt — a
-    // throwing classifier fails closed to the dialog.
-    if (this.mode === "auto" && options?.source === "risk" && !options?.forceAsk) {
-      let classification: PermissionClassification = "ask";
-      try {
-        classification = await (this.classifier ?? this.fallbackClassifier).classify({
-          toolName,
-          risk: options?.risk,
-          args: options?.args,
-          source: options?.source,
-        });
-      } catch {
-        classification = "ask";
+    // throwing classifier fails closed to the dialog. The legacy blanket
+    // autoApproval toggle must NOT short-circuit `auto`: that made the
+    // classifier unreachable and turned "auto" into a full bypass.
+    if (this.mode === "auto" && !options?.forceAsk) {
+      if (options?.source === "risk") {
+        let classification: PermissionClassification = "ask";
+        try {
+          classification = await (this.classifier ?? this.fallbackClassifier).classify({
+            toolName,
+            risk: options?.risk,
+            args: options?.args,
+            source: options?.source,
+          });
+        } catch {
+          classification = "ask";
+        }
+        if (classification === "allow") return "once";
       }
-      if (classification === "allow") return "once";
+    } else if (this.autoApproval && !options?.forceAsk) {
+      return "once";
     }
 
     // Safety valve: cap the number of dialogs per run — beyond the limit the

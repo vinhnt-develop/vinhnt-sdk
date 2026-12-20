@@ -162,14 +162,20 @@ describe("PermissionGate auto classification (G5)", () => {
     expect(classify).not.toHaveBeenCalled();
   });
 
-  it("legacy autoApprovalEnabled still short-circuits before classification", async () => {
+  it("auto mode classifies even when legacy autoApprovalEnabled is on", async () => {
     const classify = vi.fn(async () => "ask" as const);
     const gate = makeGate({
       permissionMode: mode,
       autoApprovalEnabled: true,
       permissionClassifier: createCallbackPermissionClassifier(classify),
     });
-    await expect(ask(gate, { risk: "destructive", source: "risk" })).resolves.toBe("once");
-    expect(classify).not.toHaveBeenCalled();
+    // Classifier said ask → dialog → reject without a store.
+    await expect(ask(gate, { risk: "write", source: "risk" })).resolves.toBe("reject");
+    expect(classify).toHaveBeenCalled();
+  });
+
+  it("legacy autoApprovalEnabled short-circuits only when mode is not auto", async () => {
+    const gate = makeGate({ autoApprovalEnabled: true });
+    await expect(ask(gate, { risk: "write", source: "risk" })).resolves.toBe("once");
   });
 });
