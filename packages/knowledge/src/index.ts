@@ -14,6 +14,11 @@ export { approximateTokens } from "./token-utils.js";
 // === Context compression ===
 export { ContextCompressor } from "./compressor.js";
 export { LlmCompactor } from "./llm-compactor.js";
+export type { LlmCompactorOptions } from "./llm-compactor.js";
+export { TwoStageCompactor } from "./composite-compactor.js";
+export type { TwoStageCompactorOptions } from "./composite-compactor.js";
+export { selectCompactionWindow } from "./compaction-window.js";
+export type { CompactionWindow, CompactionWindowOptions } from "./compaction-window.js";
 
 // === Prompt building ===
 export { buildPrompt } from "./prompt-builder.js";

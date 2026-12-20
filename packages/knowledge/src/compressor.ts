@@ -1,6 +1,7 @@
 import type { CompressionSummary, ChatMessage, ConversationCompactor } from "@vinhnt-sdk/schema";
 import { getTextContent } from "@vinhnt-sdk/schema";
 import { approximateTokens } from "./token-utils.js";
+import { selectCompactionWindow } from "./compaction-window.js";
 
 /** Tuning for {@link ContextCompressor}: protected message counts and token budget. */
 export interface CompressorOptions {
@@ -94,9 +95,10 @@ export class ContextCompressor implements ConversationCompactor {
       };
     }
 
-    const head = pruned.slice(0, this.opts.headCount);
-    const tail = pruned.slice(-this.opts.tailCount);
-    const middle = pruned.slice(this.opts.headCount, -this.opts.tailCount);
+    const { head, middle, tail, pinned } = selectCompactionWindow(pruned, {
+      headCount: this.opts.headCount,
+      tailCount: this.opts.tailCount,
+    });
 
     const middleContent = middle
       .map((m) => `[${m.role}] ${getTextContent(m.content).slice(0, 200)}`)
@@ -107,6 +109,7 @@ export class ContextCompressor implements ConversationCompactor {
 
     const result: ChatMessage[] = [
       ...head,
+      ...pinned,
       ...(summary ? [{ role: "system" as const, content: `--- compressed context: ${summary.slice(0, 300)} ---` }] : []),
       ...tail,
     ];
