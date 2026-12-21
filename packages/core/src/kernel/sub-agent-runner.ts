@@ -1,4 +1,5 @@
 import type { RequestContext, RequestId, AgentId, AgentConfig, KnownRunEvent, RunId, SubAgentExecution } from "@vinhnt-sdk/schema";
+import { getLogger } from "@vinhnt-sdk/schema";
 import type { SessionRuntimeState } from "@vinhnt-sdk/session";
 import type { RunEventStore } from "@vinhnt-sdk/session";
 import type { AgentRegistry } from "../agent/agent-registry.js";
@@ -260,9 +261,14 @@ export async function runAgentsParallel(
       }),
     );
 
-    const outputs = results.map((r) => {
-      if (r.status === "fulfilled") return `[OK] ${r.value}`;
-      return `[ERROR] ${r.reason instanceof Error ? r.reason.message : String(r.reason)}`;
+    const outputs = results.map((r, i) => {
+      const agentId = tasks[i]!.agentId;
+      if (r.status === "fulfilled") return `[OK] ${agentId}: ${r.value}`;
+      const reason = r.reason instanceof Error ? r.reason.message : String(r.reason);
+      // Never let a failed sub-agent disappear into the parent's summary:
+      // log it and name it in the tool result the model receives.
+      getLogger().warn(`[sub-agent] ${agentId} failed: ${reason}`);
+      return `[ERROR] ${agentId} failed: ${reason}`;
     });
 
     return outputs.join("\n---\n");
