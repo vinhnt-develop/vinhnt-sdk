@@ -33,7 +33,9 @@ export const DEFAULT_COMPACTION_THRESHOLD = 0.75;
 /** Default ratios derived from `maxContextTokens` (chars ≈ tokens * 4). */
 export const DEFAULT_CONTEXT_BUDGET: ContextBudget = {
   maxContextTokens: 128_000,
-  maxToolOutputChars: 500,
+  // 500 chars (~125 tokens) made models re-call tools to see the rest of an
+  // output; 4k keeps a useful result in one shot without dominating the window.
+  maxToolOutputChars: 4_000,
   maxSubagentOutputChars: 4096,
   sanitizeLimitChars: 128_000,
   compactionThreshold: DEFAULT_COMPACTION_THRESHOLD,

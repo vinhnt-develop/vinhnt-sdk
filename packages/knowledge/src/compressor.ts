@@ -20,7 +20,7 @@ export interface CompressorOptions {
 const DEFAULT_OPTS: CompressorOptions = {
   headCount: 3,
   tailCount: 20,
-  maxToolOutputLength: 500,
+  maxToolOutputLength: 4_000,
   tokenBudget: 32000,
   charsPerToken: 4,
 };

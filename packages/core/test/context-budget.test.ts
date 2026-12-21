@@ -10,7 +10,7 @@ describe("ContextBudget", () => {
   describe("DEFAULT_CONTEXT_BUDGET", () => {
     it("has the coordinated defaults", () => {
       expect(DEFAULT_CONTEXT_BUDGET.maxContextTokens).toBe(128_000);
-      expect(DEFAULT_CONTEXT_BUDGET.maxToolOutputChars).toBe(500);
+      expect(DEFAULT_CONTEXT_BUDGET.maxToolOutputChars).toBe(4000);
       expect(DEFAULT_CONTEXT_BUDGET.maxSubagentOutputChars).toBe(4096);
       expect(DEFAULT_CONTEXT_BUDGET.sanitizeLimitChars).toBe(128_000);
       expect(DEFAULT_CONTEXT_BUDGET.compactionThreshold).toBe(0.75);
@@ -47,7 +47,7 @@ describe("ContextBudget", () => {
   describe("budgetToCompressorFields", () => {
     it("maps budget → compressor options", () => {
       const fields = budgetToCompressorFields(DEFAULT_CONTEXT_BUDGET);
-      expect(fields.maxToolOutputLength).toBe(500);
+      expect(fields.maxToolOutputLength).toBe(4000);
       // tokenBudget = floor(maxContextTokens * compactionThreshold)
       expect(fields.tokenBudget).toBe(Math.floor(128_000 * 0.75));
       expect(fields.tokenBudget).toBe(96_000);
