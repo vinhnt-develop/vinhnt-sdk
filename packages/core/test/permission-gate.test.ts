@@ -165,7 +165,7 @@ describe("PermissionGate", () => {
       expect(result.allowed).toBe(true);
     });
 
-    it("handles ruleset with no matching rule — falls through to ask", () => {
+    it("falls through to the risk default when no rule matches", () => {
       const { gate } = makeGate();
       const agent = makeAgent({
         permissions: {
@@ -174,10 +174,9 @@ describe("PermissionGate", () => {
           },
         },
       });
+      // read risk defaults to allow: an unmatched ruleset must not force an ask
       const result = gate.checkTool("read_file", "read", undefined, agent);
-      expect(result.allowed).toBe(false);
-      expect(result.needsApproval).toBe(true);
-      expect(result.reason).toContain("No matching rule");
+      expect(result.allowed).toBe(true);
     });
   });
 
@@ -541,14 +540,13 @@ describe("PermissionGate", () => {
       expect(result.needsApproval).toBe(true);
     });
 
-    it("does not deny a different tool", () => {
+    it("does not deny or force approval on a different tool (risk default applies)", () => {
       const { gate } = makeGate();
       gate.setGlobalRules({ delete_file: "deny" });
       const result = gate.checkTool("read_file", "read", undefined, undefined);
-      // Unmatched tools under global rules fall through to default "ask"
-      // (never hard-denied) so they remain visible in tools[] snapshot.
-      expect(result.needsApproval).toBe(true);
-      expect(result.reason).not.toContain("Denied");
+      // Unmatched tools fall through to the risk default: read → allow.
+      expect(result.allowed).toBe(true);
+      expect(result.reason ?? "").not.toContain("Denied");
     });
   });
 });

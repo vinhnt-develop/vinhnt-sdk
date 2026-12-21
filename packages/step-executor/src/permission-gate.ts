@@ -261,7 +261,11 @@ export class PermissionGate {
     if (this.globalPermissionRules && this.globalPermissionRules.length > 0) {
       const globalResult = evaluatePermission({ rules: this.globalPermissionRules }, `tool.${name}`, args);
       if (globalResult.decision === "deny") return this.decide("deny", "rules", name, risk, globalResult.reason);
-      if (globalResult.decision === "ask") return this.decide("ask", "rules", name, risk, globalResult.reason);
+      // An ask caused by the ABSENCE of a rule is not an explicit rule ask:
+      // fall through to the risk default so `acceptEdits`/`auto` can shape it.
+      if (globalResult.decision === "ask" && !globalResult.unmatched) {
+        return this.decide("ask", "rules", name, risk, globalResult.reason);
+      }
     }
 
     // Phase 1.5: Top-level allow/deny/ask pattern lists ("Tool(glob)")
@@ -286,11 +290,15 @@ export class PermissionGate {
       if (perms.ruleset) {
         const result = evaluatePermission(perms.ruleset, `tool.${name}`, args);
         if (result.decision === "deny") return this.decide("deny", "rules", name, risk, result.reason);
-        if (result.decision === "ask") return this.decide("ask", "rules", name, risk, result.reason);
+        if (result.decision === "ask" && !result.unmatched) {
+          return this.decide("ask", "rules", name, risk, result.reason);
+        }
         if (perms.ruleset.allowedRisks && !checkRiskAllowed(perms.ruleset, risk)) {
           return this.decide("deny", "rules", name, risk, `Tool "${name}" has risk "${risk}" which exceeds agent's allowed risks`);
         }
-        return this.decide("allow", "rules", name, risk);
+        if (result.decision === "allow") return this.decide("allow", "rules", name, risk);
+        // Unmatched ask → keep evaluating the agent constraints below, then
+        // let the risk-based default (Phase 4) decide.
       }
 
       if (perms.deniedTools?.some((p) => wildcardMatch(p, name))) {

@@ -155,6 +155,13 @@ describe("PermissionGate auto classification (G5)", () => {
     expect(classify).not.toHaveBeenCalled();
   });
 
+  it("acceptEdits lifts a risk-floor write ask even when a global rule set has no match", () => {
+    const gate = makeGate({ permissionMode: "acceptEdits" });
+    gate.setGlobalRules({ fetch_url: "ask" });
+    const result = gate.checkTool("write_file", "write", { filePath: "a.txt" });
+    expect(result).toMatchObject({ allowed: true });
+  });
+
   it("without mode 'auto' the classifier is never consulted", async () => {
     const classify = vi.fn(async () => "allow" as const);
     const gate = makeGate({ permissionClassifier: createCallbackPermissionClassifier(classify) });

@@ -1832,13 +1832,12 @@ describe("AgentKernel", () => {
       expect(invoked).toBeDefined();
     });
 
-    it("no matching rule defaults to 'ask'", async () => {
+    it("no matching rule falls through to the risk default (read is allowed)", async () => {
       const model = new FakeModelProvider([
         { content: "", toolCalls: [{ id: "call_1", name: "read_file", args: { path: "test.txt" } }] },
       ]);
       const store = new FakeRunEventStore();
       const approvalStore = new FakeApprovalStore();
-      approvalStore.queueReply("reject");
 
       const readFile: ToolDefinition = {
         id: "read_file", description: "Read", risk: "read",
@@ -1866,9 +1865,10 @@ describe("AgentKernel", () => {
 
       const events = await store.list(handle.runId);
       const types = events.map((e) => e.type);
-      expect(types).toContain("permission.requested");
-      expect(types).toContain("permission.replied");
-      expect(types).not.toContain("tool.invoked");
+      // An unmatched ruleset is not an explicit ask: the risk default (read →
+      // allow) decides, so no approval dialog is opened.
+      expect(types).not.toContain("permission.requested");
+      expect(types).toContain("tool.invoked");
     });
 
     it("no approvalStore configured rejects all asks", async () => {

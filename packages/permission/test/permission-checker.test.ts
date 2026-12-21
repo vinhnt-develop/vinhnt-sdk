@@ -135,10 +135,11 @@ describe("evaluatePermission", () => {
     expect(evaluatePermission(ruleset, "tool.write_file").decision).toBe("deny");
   });
 
-  it("asks when no rule matches", () => {
-    const result = evaluatePermission(ruleset, "tool.git_status") as { decision: "ask"; reason: string };
+  it("asks (unmatched) when no rule matches", () => {
+    const result = evaluatePermission(ruleset, "tool.git_status") as { decision: "ask"; reason: string; unmatched?: boolean };
     expect(result.decision).toBe("ask");
     expect(result.reason).toMatch(/matching/);
+    expect(result.unmatched).toBe(true);
   });
 
   it("no ruleset means ask (safe default)", () => {

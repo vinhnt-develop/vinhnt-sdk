@@ -7,7 +7,16 @@ import { matchPermission } from "./evaluator.js";
 export type PermissionResult =
   | { decision: "allow" }
   | { decision: "deny"; reason: string }
-  | { decision: "ask"; reason: string };
+  | {
+      decision: "ask";
+      reason: string;
+      /**
+       * True when the ask comes from the ABSENCE of a matching rule, not from
+       * an explicit `ask` rule. Callers must fall through to their risk-based
+       * default so permission modes (`acceptEdits`, `auto`) can shape it.
+       */
+      unmatched?: boolean;
+    };
 
 /** Convert AgentRule to PermissionRule for the evaluator. */
 function toPermissionRule(rule: AgentRule): PermissionRule {
@@ -109,7 +118,7 @@ export function evaluatePermission(
   args?: Record<string, unknown>,
 ): PermissionResult {
   if (!ruleset?.rules || ruleset.rules.length === 0) {
-    return { decision: "ask", reason: "No permission rules configured" };
+    return { decision: "ask", reason: "No permission rules configured", unmatched: true };
   }
 
   const context = args ? JSON.stringify(args) : undefined;
@@ -118,7 +127,7 @@ export function evaluatePermission(
   const { effect, matchedRule } = matchPermission(permRules, resource, context);
 
   if (!matchedRule) {
-    return { decision: "ask", reason: `No matching rule for "${resource}"` };
+    return { decision: "ask", reason: `No matching rule for "${resource}"`, unmatched: true };
   }
 
   // matchedRule is the converted PermissionRule; original reason (if any)
