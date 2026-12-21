@@ -325,11 +325,19 @@ export class PermissionGate {
     }
 
     // Phase 4: Risk-based default fallback (merged from ToolPolicy)
-    // Unknown risk MUST NOT fall through to allow — treat as write (needs approval).
-    const decision =
+    // Unknown risk/decision MUST NOT fall through to allow.
+    const rawDecision =
       this.riskOverrides?.[risk] ??
       RISK_DECISIONS[risk] ??
-      ("approval_required" as const);
+      "approval_required";
+    // Apps may send "ask" (or a typo): anything that is not an explicit
+    // allow/deny is an approval, never an allow (fail closed).
+    const decision =
+      rawDecision === "allow"
+        ? "allow"
+        : rawDecision === "deny"
+          ? "deny"
+          : "approval_required";
     if (decision === "deny") return this.decide("deny", "risk", name, risk, `Tool "${name}" (risk: ${risk}) is denied`);
     if (decision === "approval_required") return this.decide("ask", "risk", name, risk, `Tool "${name}" (risk: ${risk}) requires approval`);
     return this.decide("allow", "risk", name, risk);

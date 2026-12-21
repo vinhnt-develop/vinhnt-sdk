@@ -155,6 +155,13 @@ describe("PermissionGate auto classification (G5)", () => {
     expect(classify).not.toHaveBeenCalled();
   });
 
+  it("an unknown/ask risk override fails closed to approval, never allow", () => {
+    const gate = makeGate();
+    gate.setRiskOverrides({ destructive: "ask" as never });
+    const result = gate.checkTool("rm", "destructive");
+    expect(result).toMatchObject({ allowed: false, needsApproval: true });
+  });
+
   it("acceptEdits lifts a risk-floor write ask even when a global rule set has no match", () => {
     const gate = makeGate({ permissionMode: "acceptEdits" });
     gate.setGlobalRules({ fetch_url: "ask" });
