@@ -70,6 +70,40 @@ describe("StepExecutor", () => {
       expect(result.recentCalls[0]!.id).toBe("read_file");
     });
 
+    it("enforces the parent permission ceiling for sub-agent runs", async () => {
+      const execute = vi.fn().mockResolvedValue("written");
+      (deps.findTool as ReturnType<typeof vi.fn>).mockReturnValue({ execute, risk: "write" });
+      deps.agentForRun = (runId: RunId) =>
+        runId === ("parent1" as RunId)
+          ? ({ id: "parent", profile: { name: "Parent", description: "" } } as never)
+          : ({ id: "child", profile: { name: "Child", description: "" } } as never);
+      deps.permissionGate = {
+        checkTool: vi.fn((_name: string, _risk: string, _args: unknown, agent?: { id?: string }) =>
+          agent?.id === "parent"
+            ? { allowed: false, needsApproval: false, reason: "parent denied" }
+            : { allowed: true }),
+        askForTool: vi.fn(),
+        checkSavedApproval: vi.fn().mockReturnValue(false),
+        hasSavedRejection: vi.fn().mockReturnValue(false),
+        saveApproval: vi.fn(),
+      } as never;
+
+      const result = await executor.executeToolCalls(
+        [makeToolCall({ toolName: "write_file", args: { filePath: "a.txt", content: "x" } })],
+        [], 1, "child-run" as RunId,
+        { traceId: "trace1", parentRunId: "parent1" } as never,
+        new AbortController(), "sess1", { model: "fake" } as never,
+      );
+
+      expect(execute).not.toHaveBeenCalled();
+      expect(deps.permissionGate.checkTool).toHaveBeenCalledWith(
+        "write_file",
+        "write",
+        expect.anything(),
+        expect.objectContaining({ id: "parent" }),
+      );
+    });
+
     it("respects maxToolCallsPerStep limit", async () => {
       deps.maxToolCallsPerStep = 1;
       const executor2 = new StepExecutor(deps);

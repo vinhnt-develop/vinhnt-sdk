@@ -406,6 +406,26 @@ export class StepExecutor {
         }
 
         // P1-F: onBeforeToolExecution fired below — right before tool.execute.
+        // Monotonic sub-agent permissions: a child run can never exceed its
+        // parent's ceiling, even if its own ruleset is wider.
+        if (ctx.parentRunId) {
+          const parentAgent = this.agentFor(ctx.parentRunId as RunId);
+          if (parentAgent) {
+            const parentPerm = this.deps.permissionGate.checkTool(
+              tc.toolName, tool.risk, tc.args as Record<string, unknown>, parentAgent,
+            );
+            if (!parentPerm.allowed && !parentPerm.needsApproval) {
+              const reason = `Sub-agent denied: parent is not allowed to run "${tc.toolName}"`;
+              await safeEmit(this.deps.store, {
+                id: crypto.randomUUID(), runId, type: "tool.failed",
+                occurredAt: new Date().toISOString(), traceId: ctx.traceId,
+                data: { toolId: tc.toolId, toolName: tc.toolName, domain: toolDomain(tc.toolName), decision: "deny", error: reason },
+              });
+              return { tc, result: "denied" as const, reason };
+            }
+          }
+        }
+
         const permResult = this.deps.permissionGate.checkTool(
           tc.toolName, tool.risk, tc.args as Record<string, unknown>, this.agentFor(runId),
         );
