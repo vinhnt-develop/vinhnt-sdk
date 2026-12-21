@@ -1,5 +1,17 @@
 # @vinhnt-sdk/step-executor
 
+## 0.29.2
+
+### Patch Changes
+
+- @vinhnt-sdk/event@0.29.2
+  - @vinhnt-sdk/guard@0.29.2
+  - @vinhnt-sdk/llm@0.29.2
+  - @vinhnt-sdk/permission@0.29.2
+  - @vinhnt-sdk/schema@0.29.2
+  - @vinhnt-sdk/session@0.29.2
+  - @vinhnt-sdk/tools@0.29.2
+
 ## 0.29.1
 
 ### Patch Changes

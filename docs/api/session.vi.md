@@ -4,7 +4,7 @@ description: "Quản lý trạng thái session và store"
 lang: "vi"
 type: "reference"
 category: "API Reference"
-version: "0.29.1"
+version: "0.29.2"
 sidebarLabel: "session"
 ---
 

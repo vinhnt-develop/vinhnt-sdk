@@ -1,7 +1,7 @@
 ---
 title: "@vinhnt-sdk/core"
 description: "AgentKernel, quản lý plugin, điều phối"
-version: "0.29.1"
+version: "0.29.2"
 lang: "vi"
 type: "reference"
 category: "API Reference"
