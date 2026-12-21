@@ -1,5 +1,11 @@
 # @vinhnt-sdk/permission
 
+## 0.29.0
+
+### Patch Changes
+
+- @vinhnt-sdk/schema@0.29.0
+
 ## 0.28.1
 
 ### Patch Changes

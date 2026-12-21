@@ -2,7 +2,7 @@
 title: "@vinhnt-sdk/llm"
 description: "LLM adapter abstraction, registry, retry"
 lang: "en"
-version: "0.28.1"
+version: "0.29.0"
 type: "reference"
 category: "API Reference"
 sidebarLabel: "llm"

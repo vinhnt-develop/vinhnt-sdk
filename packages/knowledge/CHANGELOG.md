@@ -1,5 +1,16 @@
 # @vinhnt-sdk/knowledge
 
+## 0.29.0
+
+### Minor Changes
+
+- df8bb37: Compaction quality: `TwoStageCompactor` (prune tool output → LLM summary with deadline → rule-based fallback), `selectCompactionWindow()` which pins system messages by role instead of a fixed head count and keeps tool-call/tool-result pairs together, and `LlmCompactorOptions.maxInputChars` to bound the summarizer prompt.
+
+### Patch Changes
+
+- @vinhnt-sdk/schema@0.29.0
+  - @vinhnt-sdk/tools@0.29.0
+
 ## 0.28.1
 
 ### Patch Changes

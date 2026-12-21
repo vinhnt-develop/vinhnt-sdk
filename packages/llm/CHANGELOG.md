@@ -1,5 +1,13 @@
 # @vinhnt-sdk/llm
 
+## 0.29.0
+
+### Patch Changes
+
+- @vinhnt-sdk/config@0.29.0
+  - @vinhnt-sdk/schema@0.29.0
+  - @vinhnt-sdk/tools@0.29.0
+
 ## 0.28.1
 
 ### Patch Changes

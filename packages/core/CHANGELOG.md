@@ -1,5 +1,23 @@
 # @vinhnt-sdk/core
 
+## 0.29.0
+
+### Patch Changes
+
+- 0505b14: `run.started` now includes the effective `maxSteps`. The event schema already had the field, but the emitter omitted it, so step-limit failures were not debuggable from the run log.
+- Updated dependencies [df8bb37]
+  - @vinhnt-sdk/knowledge@0.29.0
+  - @vinhnt-sdk/event@0.29.0
+  - @vinhnt-sdk/guard@0.29.0
+  - @vinhnt-sdk/llm@0.29.0
+  - @vinhnt-sdk/permission@0.29.0
+  - @vinhnt-sdk/sandbox@0.29.0
+  - @vinhnt-sdk/schema@0.29.0
+  - @vinhnt-sdk/session@0.29.0
+  - @vinhnt-sdk/step-executor@0.29.0
+  - @vinhnt-sdk/tools@0.29.0
+  - @vinhnt-sdk/trace@0.29.0
+
 ## 0.28.1
 
 ### Patch Changes
