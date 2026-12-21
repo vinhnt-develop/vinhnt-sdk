@@ -1,5 +1,21 @@
 # @vinhnt-sdk/step-executor
 
+## 0.29.1
+
+### Patch Changes
+
+- fa5e9cc: Sub-agent runs now enforce a monotonic permission ceiling: before a tool executes, the parent run's effective permission is checked and a child can never run a tool the parent would be denied, regardless of the child's own ruleset. Covered by a step-executor test with a parent/child run pair.
+- 67d4b4a: Risk-level overrides now fail closed: values other than an explicit `"allow"`/`"deny"` (for example the app-level `"ask"` or a typo) are treated as `approval_required` instead of silently allowing the tool. Previously `permissionRiskDefaults: { destructive: "ask" }` produced `allowed: true`.
+- a267a3f: Permission asks caused by the ABSENCE of a matching rule are now marked `unmatched` and fall through to the risk-based default instead of being treated as explicit rule asks. This makes the `acceptEdits` and `auto` modes effective for tools without explicit rules; previously any configured global ruleset silently disabled those modes. Explicit `ask`/`deny` rules keep their current behavior.
+- Updated dependencies [a267a3f]
+  - @vinhnt-sdk/permission@0.29.1
+  - @vinhnt-sdk/event@0.29.1
+  - @vinhnt-sdk/guard@0.29.1
+  - @vinhnt-sdk/llm@0.29.1
+  - @vinhnt-sdk/schema@0.29.1
+  - @vinhnt-sdk/session@0.29.1
+  - @vinhnt-sdk/tools@0.29.1
+
 ## 0.29.0
 
 ### Patch Changes

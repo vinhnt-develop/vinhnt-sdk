@@ -1,5 +1,26 @@
 # @vinhnt-sdk/core
 
+## 0.29.1
+
+### Patch Changes
+
+- a06204e: Raise the default tool-output budget from 500 to 4 000 chars in `ContextBudget` (and the matching `ContextCompressor` default). 500 chars (~125 tokens) forced models to re-call tools to see the rest of a result, inflating both steps and cost; 4k keeps a useful result in one shot without dominating the window.
+- Updated dependencies [fa5e9cc]
+- Updated dependencies [67d4b4a]
+- Updated dependencies [a06204e]
+- Updated dependencies [a267a3f]
+  - @vinhnt-sdk/step-executor@0.29.1
+  - @vinhnt-sdk/knowledge@0.29.1
+  - @vinhnt-sdk/permission@0.29.1
+  - @vinhnt-sdk/event@0.29.1
+  - @vinhnt-sdk/guard@0.29.1
+  - @vinhnt-sdk/llm@0.29.1
+  - @vinhnt-sdk/sandbox@0.29.1
+  - @vinhnt-sdk/schema@0.29.1
+  - @vinhnt-sdk/session@0.29.1
+  - @vinhnt-sdk/tools@0.29.1
+  - @vinhnt-sdk/trace@0.29.1
+
 ## 0.29.0
 
 ### Patch Changes

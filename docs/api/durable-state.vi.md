@@ -5,7 +5,7 @@ lang: vi
 type: "reference"
 category: "API Reference"
 sidebarLabel: durable-state
-version: "0.29.0"
+version: "0.29.1"
 ---
 
 # @vinhnt-sdk/durable-state

@@ -2,7 +2,7 @@
 title: "@vinhnt-sdk/llm"
 description: "Trừu tượng hóa adapter LLM, registry, thử lại"
 lang: "vi"
-version: "0.29.0"
+version: "0.29.1"
 type: "reference"
 category: "API Reference"
 sidebarLabel: "llm"

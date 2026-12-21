@@ -1,5 +1,12 @@
 # @vinhnt-sdk/permission
 
+## 0.29.1
+
+### Patch Changes
+
+- a267a3f: Permission asks caused by the ABSENCE of a matching rule are now marked `unmatched` and fall through to the risk-based default instead of being treated as explicit rule asks. This makes the `acceptEdits` and `auto` modes effective for tools without explicit rules; previously any configured global ruleset silently disabled those modes. Explicit `ask`/`deny` rules keep their current behavior.
+- @vinhnt-sdk/schema@0.29.1
+
 ## 0.29.0
 
 ### Patch Changes

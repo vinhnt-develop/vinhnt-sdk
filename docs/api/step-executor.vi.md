@@ -4,7 +4,7 @@ description: "Hạt nhân thực thi và tự sửa lỗi"
 lang: "vi"
 type: "reference"
 category: "API Reference"
-version: "0.29.0"
+version: "0.29.1"
 sidebarLabel: "step-executor"
 ---
 

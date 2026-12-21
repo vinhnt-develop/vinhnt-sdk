@@ -1,7 +1,7 @@
 ---
 title: "@vinhnt-sdk/event"
 description: "Typed event bus with durable replay for agentic workflows"
-version: "0.29.0"
+version: "0.29.1"
 lang: "en"
 type: "reference"
 category: "API Reference"

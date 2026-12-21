@@ -2,7 +2,7 @@
 title: "@vinhnt-sdk/config"
 description: "Thông tin xác thực, phân giải môi trường, cài đặt"
 lang: "vi"
-version: "0.29.0"
+version: "0.29.1"
 type: "reference"
 category: "API Reference"
 sidebarLabel: "config"
